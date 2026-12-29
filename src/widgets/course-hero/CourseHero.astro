@@ -1,6 +1,5 @@
 ---
 import type { Category, Course, UiCopy } from '@/shared/api/content/types';
-import CourseCover from '@/entities/course-cover/CourseCover.astro';
 import CourseFacts from '@/entities/course-facts/CourseFacts.astro';
 import { routes } from '@/shared/config/routes';
 import { badgeVariants } from '@/shared/ui/badge';
@@ -46,7 +45,18 @@ const { course, category, ui, breadcrumbs, breadcrumbsLabel } = Astro.props;
         </div>
       </div>
       <ImageFrame tone="accent" rounded="xl" class="p-2 sm:p-4">
-        <CourseCover cover={course.cover} priority rounded="lg" />
+        <ImageFrame tone="muted" rounded="lg" class="aspect-[16/10] w-full">
+          <img
+            src={course.cover.src}
+            alt={course.cover.alt}
+            width={course.cover.width ?? 480}
+            height={course.cover.height ?? 360}
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+            class="block h-full w-full object-contain p-4 md:p-6"
+          />
+        </ImageFrame>
       </ImageFrame>
     </div>
   </Container>

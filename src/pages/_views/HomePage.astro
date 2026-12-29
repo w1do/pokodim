@@ -11,6 +11,7 @@ import FaqSection from '@/widgets/faq-section/FaqSection.astro';
 import FeaturedCoursesSection from '@/widgets/featured-courses-section/FeaturedCoursesSection.astro';
 import FeaturesSection from '@/widgets/features-section/FeaturesSection.astro';
 import HeroSection from '@/widgets/hero-section/HeroSection.astro';
+import NewsSection from '@/widgets/news-section/NewsSection.astro';
 import PricingSection from '@/widgets/pricing-section/PricingSection.astro';
 import RoleTracksSection from '@/widgets/role-tracks-section/RoleTracksSection.astro';
 import StepsSection from '@/widgets/steps-section/StepsSection.astro';
@@ -142,6 +143,15 @@ const jsonLd = [
       items={page.faq.items}
       ui={ui}
       showAll
+    />
+  )}
+  {page.news && (
+    <NewsSection
+      eyebrow={page.news.eyebrow}
+      heading={page.news.title}
+      lead={page.news.lead}
+      text={page.news.text}
+      ui={ui}
     />
   )}
   {page.cta && (

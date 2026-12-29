@@ -25,6 +25,7 @@ const REQUIRED_ROUTES = [
   '/about/',
   '/mentors/',
   '/contacts/',
+  '/404/',
 ];
 const COURSE_ROUTE_PATTERN = /^\/courses\/([^/]+)\/$/;
 
@@ -354,7 +355,7 @@ const courseRoutes = [...allRoutes]
 if (courseRoutes.length === 0) {
   fail('dist', 'не найдено ни одной страницы курса');
 }
-const keyRoutes = ['/', '/courses/', courseRoutes[0], '/faq/', '/pricing/'].filter(Boolean);
+const auditRoutes = [...allRoutes].sort((a, b) => a.localeCompare(b));
 
 const woff2Files = walkAllFiles(distDir).filter((file) => file.endsWith('.woff2'));
 if (woff2Files.length > LIMIT_WOFF2) {
@@ -408,10 +409,10 @@ for (const file of htmlFiles) {
 }
 
 const results = [];
-for (const route of keyRoutes) {
+for (const route of auditRoutes) {
   const page = readPage(route);
   if (!page) {
-    fail(route, 'ключевая страница отсутствует в dist');
+    fail(route, 'страница отсутствует в dist');
     continue;
   }
   const result = analyzePage(page);
@@ -434,6 +435,7 @@ console.log('Бюджеты: KB = 1024 байта; HTML/CSS/JS — gzip, шри�
 console.log(
   `Лимиты: JS первого экрана <= ${formatKb(LIMIT_JS)} KB gzip, CSS <= ${formatKb(LIMIT_CSS)} KB gzip, первый экран <= ${formatKb(LIMIT_FIRST_SCREEN)} KB, woff2 <= ${LIMIT_WOFF2} файла`,
 );
+console.log(`Проверено HTML-страниц: ${results.length} из ${allRoutes.size}`);
 console.log(
   'Страница                  JS gzip   CSS gzip   HTML gzip   Шрифты    Картинки   Первый экран   Отложенный JS',
 );

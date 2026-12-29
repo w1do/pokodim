@@ -375,6 +375,10 @@ export interface FaqSection extends SectionHeading {
   items: FaqItem[];
 }
 
+export interface NewsContent extends SectionHeading {
+  text: string;
+}
+
 export interface CtaSection {
   title: string;
   lead?: string;
@@ -393,6 +397,7 @@ export interface PageContent {
   steps?: StepsSection;
   pricing?: SectionHeading;
   faq?: FaqSection;
+  news?: NewsContent;
   cta?: CtaSection;
   sections?: PageSection[];
   seoText?: string;

@@ -1,10 +1,11 @@
 ---
 import type { Category, Course, UiCopy } from '@/shared/api/content/types';
 import { coursePath } from '@/shared/config/routes';
+import { formatDuration, pluralRu } from '@/shared/lib/format';
 import { badgeVariants } from '@/shared/ui/badge';
+import Icon from '@/shared/ui/icon/Icon.astro';
+import ImageFrame from '@/shared/ui/image-frame/ImageFrame.astro';
 import LinkArrow from '@/shared/ui/link-arrow/LinkArrow.astro';
-import CourseCover from '../course-cover/CourseCover.astro';
-import CourseMeta from '../course-meta/CourseMeta.astro';
 
 interface Props {
   course: Course;
@@ -20,6 +21,14 @@ const Heading = headingLevel;
 const href = coursePath(course.slug);
 const hasFreeLesson = course.program.some((module) => module.isFree === true);
 const ctaLabel = linkLabel ?? ui.moreDetails;
+const coverWidth = course.cover.width ?? 480;
+const coverHeight = course.cover.height ?? 360;
+const lessonsLabel = `${course.lessonCount} ${pluralRu(course.lessonCount, [
+  ui.lessonOne,
+  ui.lessonFew,
+  ui.lessonMany,
+])}`;
+const durationLabel = formatDuration(course.totalMinutes);
 ---
 
 <article
@@ -31,7 +40,17 @@ const ctaLabel = linkLabel ?? ui.moreDetails;
     className,
   ]}
 >
-  <CourseCover cover={course.cover} rounded="none" />
+  <ImageFrame tone="muted" rounded="none" class="aspect-[16/10] w-full">
+    <img
+      src={course.cover.src}
+      alt={course.cover.alt}
+      width={coverWidth}
+      height={coverHeight}
+      loading="lazy"
+      decoding="async"
+      class="block h-full w-full object-contain p-4 md:p-6"
+    />
+  </ImageFrame>
   <div class="flex flex-1 flex-col gap-3 p-5 md:p-6">
     {category && (
       <div>
@@ -47,7 +66,20 @@ const ctaLabel = linkLabel ?? ui.moreDetails;
       </a>
     </Heading>
     <p class="text-sm leading-relaxed text-muted-foreground">{course.summary}</p>
-    <CourseMeta course={course} ui={ui} class="mt-auto" />
+    <ul class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+      <li class="inline-flex items-center gap-1.5">
+        <Icon name="layers" size={16} />
+        <span>{ui.levelLabels[course.level]}</span>
+      </li>
+      <li class="inline-flex items-center gap-1.5">
+        <Icon name="book" size={16} />
+        <span>{lessonsLabel}</span>
+      </li>
+      <li class="inline-flex items-center gap-1.5">
+        <Icon name="clock" size={16} />
+        <span>{durationLabel}</span>
+      </li>
+    </ul>
     <div class="flex flex-wrap items-center gap-3 border-t border-border pt-4">
       {hasFreeLesson && (
         <span class={badgeVariants({ variant: 'highlight' })}>{ui.firstLessonFree}</span>

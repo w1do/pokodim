@@ -1,7 +1,7 @@
 ---
 import type { PricingPlan, UiCopy } from '@/shared/api/content/types';
+import Icon from '@/shared/ui/icon/Icon.astro';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
-import PlanFeatureList from '../plan-feature-list/PlanFeatureList.astro';
 
 interface Props {
   plan: PricingPlan;
@@ -48,7 +48,14 @@ const priceText = plan.price
     )}
     {plan.price?.note && <p class="text-sm text-muted-foreground">{plan.price.note}</p>}
   </div>
-  <PlanFeatureList items={plan.features} />
+  <ul class="flex flex-col gap-3">
+    {plan.features.map((item) => (
+      <li class="flex gap-2.5">
+        <Icon name="check" size={18} class="mt-0.5 text-primary" />
+        <span class="text-sm leading-relaxed text-foreground md:text-base">{item}</span>
+      </li>
+    ))}
+  </ul>
   <div class="mt-auto flex flex-col gap-3">
     <LinkButton href={plan.cta.href} external={isExternal} class="w-full">
       {plan.cta.label}

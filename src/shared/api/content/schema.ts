@@ -437,6 +437,11 @@ const faqSectionSchema = z.strictObject({
   items: z.array(faqItemSchema).min(1),
 });
 
+const newsContentSchema = z.strictObject({
+  ...sectionHeadingShape,
+  text: nonEmpty('news.text'),
+});
+
 const ctaSectionSchema = z.strictObject({
   title: nonEmpty('title'),
   lead: nonEmpty('lead').optional(),
@@ -460,6 +465,7 @@ export const pageContentSchema = z.strictObject({
   steps: stepsSectionSchema.optional(),
   pricing: z.strictObject(sectionHeadingShape).optional(),
   faq: faqSectionSchema.optional(),
+  news: newsContentSchema.optional(),
   cta: ctaSectionSchema.optional(),
   sections: z.array(pageSectionSchema).min(1).optional(),
   seoText: nonEmpty('seoText').optional(),
