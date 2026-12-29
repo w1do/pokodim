@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getContentRepository } from '@/shared/api/content';
+import CoursePage from '../_views/CoursePage.astro';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const repository = getContentRepository();
+  const courses = await repository.listCourses();
+  return courses.map((course) => ({ params: { slug: course.slug } }));
+};
+
+const slug = Astro.params.slug ?? '';
+---
+
+<CoursePage slug={slug} />

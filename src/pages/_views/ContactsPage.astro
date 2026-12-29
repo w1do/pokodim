@@ -1,0 +1,66 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getContentRepository } from '@/shared/api/content';
+import { routes } from '@/shared/config/routes';
+import { breadcrumbSchema } from '@/shared/seo/jsonld';
+import PageHero from '@/shared/ui/page-hero/PageHero.astro';
+import ContactsContent from '@/widgets/contacts-content/ContactsContent.astro';
+import CtaSection from '@/widgets/cta-section/CtaSection.astro';
+
+const repository = getContentRepository();
+const [site, pages, categories] = await Promise.all([
+  repository.getSite(),
+  repository.listPages(),
+  repository.listCategories(),
+]);
+const page = pages.find((item) => item.route === routes.contacts);
+if (!page) {
+  throw new Error(`В контент-слое нет страницы для маршрута ${routes.contacts}`);
+}
+const ui = site.ui;
+const channelsSection = page.sections?.find((section) => section.id === 'contacts-channels');
+const requisitesSection = page.sections?.find((section) => section.id === 'contacts-requisites');
+const breadcrumbs = [
+  { label: ui.homeLabel, href: routes.home },
+  { label: page.hero.eyebrow ?? page.hero.title },
+];
+const jsonLd = [breadcrumbSchema(breadcrumbs, routes.contacts)];
+---
+
+<PageLayout
+  seo={page.seo}
+  path={routes.contacts}
+  ogImage="/og/contacts.png"
+  ogImageAlt={page.hero.title}
+  jsonLd={jsonLd}
+  site={site}
+  categories={categories}
+>
+  <PageHero
+    eyebrow={page.hero.eyebrow}
+    title={page.hero.title}
+    lead={page.hero.lead}
+    breadcrumbs={breadcrumbs}
+    breadcrumbsLabel={ui.breadcrumbsLabel}
+  />
+  <ContactsContent
+    emails={site.contacts.emails}
+    telegram={site.contacts.telegram}
+    address={site.contacts.address}
+    legal={site.contacts.legal}
+    ui={ui}
+    channelsHeading={channelsSection?.title}
+    requisitesHeading={requisitesSection?.title}
+    channelsId={channelsSection?.id}
+    requisitesId={requisitesSection?.id}
+  />
+  {page.cta && (
+    <CtaSection
+      heading={page.cta.title}
+      text={page.cta.lead}
+      primaryLabel={page.cta.label}
+      primaryHref={page.cta.href}
+      ui={ui}
+    />
+  )}
+</PageLayout>

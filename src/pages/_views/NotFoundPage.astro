@@ -1,0 +1,37 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getContentRepository } from '@/shared/api/content';
+import { routes } from '@/shared/config/routes';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+import PageHero from '@/shared/ui/page-hero/PageHero.astro';
+
+const repository = getContentRepository();
+const [site, pages, categories] = await Promise.all([
+  repository.getSite(),
+  repository.listPages(),
+  repository.listCategories(),
+]);
+const page = pages.find((item) => item.route === routes.notFound);
+if (!page) {
+  throw new Error(`В контент-слое нет страницы для маршрута ${routes.notFound}`);
+}
+const ui = site.ui;
+---
+
+<PageLayout
+  seo={page.seo}
+  path={routes.notFound}
+  ogImage="/og/notFound.png"
+  ogImageAlt={page.hero.title}
+  site={site}
+  categories={categories}
+>
+  <PageHero title={page.hero.title} lead={page.hero.lead} breadcrumbsLabel={ui.breadcrumbsLabel}>
+    <LinkButton slot="actions" href={routes.home}>
+      {ui.notFoundCtaHome}
+    </LinkButton>
+    <LinkButton slot="actions" href={routes.courses} variant="outline">
+      {ui.notFoundCtaCatalog}
+    </LinkButton>
+  </PageHero>
+</PageLayout>

@@ -1,0 +1,156 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getContentRepository } from '@/shared/api/content';
+import { routes } from '@/shared/config/routes';
+import { absoluteUrl } from '@/shared/config/site';
+import { pluralRu } from '@/shared/lib/format';
+import { organizationSchema, websiteSchema } from '@/shared/seo/jsonld';
+import CategoriesSection from '@/widgets/categories-section/CategoriesSection.astro';
+import CtaSection from '@/widgets/cta-section/CtaSection.astro';
+import FaqSection from '@/widgets/faq-section/FaqSection.astro';
+import FeaturedCoursesSection from '@/widgets/featured-courses-section/FeaturedCoursesSection.astro';
+import FeaturesSection from '@/widgets/features-section/FeaturesSection.astro';
+import HeroSection from '@/widgets/hero-section/HeroSection.astro';
+import PricingSection from '@/widgets/pricing-section/PricingSection.astro';
+import RoleTracksSection from '@/widgets/role-tracks-section/RoleTracksSection.astro';
+import StepsSection from '@/widgets/steps-section/StepsSection.astro';
+
+const repository = getContentRepository();
+const [site, pages, courses, categories, pricing] = await Promise.all([
+  repository.getSite(),
+  repository.listPages(),
+  repository.listCourses(),
+  repository.listCategories(),
+  repository.listPricing(),
+]);
+const page = pages.find((item) => item.route === routes.home);
+if (!page) {
+  throw new Error(`В контент-слое нет страницы для маршрута ${routes.home}`);
+}
+const ui = site.ui;
+const plan = pricing[0];
+const planPrice = plan?.price ?? null;
+const priceText = planPrice
+  ? new Intl.NumberFormat('ru-RU', {
+      style: 'currency',
+      currency: planPrice.currency,
+      maximumFractionDigits: 0,
+    }).format(planPrice.amount)
+  : null;
+const lessonCount = courses.reduce((sum, course) => sum + course.lessonCount, 0);
+const facts = [
+  {
+    value: String(courses.length),
+    label: pluralRu(courses.length, [ui.courseOne, ui.courseFew, ui.courseMany]),
+  },
+  {
+    value: String(categories.length),
+    label: pluralRu(categories.length, [ui.directionOne, ui.directionFew, ui.directionMany]),
+  },
+  {
+    value: String(lessonCount),
+    label: pluralRu(lessonCount, [ui.lessonOne, ui.lessonFew, ui.lessonMany]),
+  },
+  ...(priceText ? [{ value: priceText, label: ui.perMonth }] : []),
+];
+const steps =
+  page.steps?.items.map((item) => ({ title: item.title, text: item.description })) ?? [];
+const jsonLd = [
+  organizationSchema(site, absoluteUrl(routes.home)),
+  websiteSchema(site, absoluteUrl(routes.home)),
+];
+---
+
+<PageLayout
+  seo={page.seo}
+  path={routes.home}
+  ogImage="/og/home.png"
+  ogImageAlt={page.hero.title}
+  jsonLd={jsonLd}
+  site={site}
+  categories={categories}
+>
+  <HeroSection
+    hero={page.hero}
+    ui={ui}
+    facts={facts}
+    image="/assets/illustrations/ai-assistant.svg"
+  />
+  {page.categories && (
+    <CategoriesSection
+      eyebrow={page.categories.eyebrow}
+      heading={page.categories.title}
+      lead={page.categories.lead}
+      categories={categories}
+      courses={courses}
+      ui={ui}
+    />
+  )}
+  {page.courses && (
+    <FeaturedCoursesSection
+      eyebrow={page.courses.eyebrow}
+      heading={page.courses.title}
+      lead={page.courses.lead}
+      courses={courses}
+      categories={categories}
+      ui={ui}
+    />
+  )}
+  {page.roleTracks && (
+    <RoleTracksSection
+      eyebrow={page.roleTracks.eyebrow}
+      heading={page.roleTracks.title}
+      lead={page.roleTracks.lead}
+      items={page.roleTracks.items}
+      courses={courses}
+      ui={ui}
+    />
+  )}
+  {page.steps && (
+    <StepsSection
+      eyebrow={page.steps.eyebrow}
+      heading={page.steps.title}
+      lead={page.steps.lead}
+      items={steps}
+      ui={ui}
+    />
+  )}
+  {page.features && (
+    <FeaturesSection
+      eyebrow={page.features.eyebrow}
+      heading={page.features.title}
+      lead={page.features.lead}
+      items={page.features.items}
+      ui={ui}
+    />
+  )}
+  {plan && page.pricing && (
+    <PricingSection
+      eyebrow={page.pricing.eyebrow}
+      heading={page.pricing.title}
+      lead={page.pricing.lead}
+      plan={plan}
+      ui={ui}
+      showMore
+    />
+  )}
+  {page.faq && (
+    <FaqSection
+      eyebrow={page.faq.eyebrow}
+      heading={page.faq.title}
+      lead={page.faq.lead}
+      items={page.faq.items}
+      ui={ui}
+      showAll
+    />
+  )}
+  {page.cta && (
+    <CtaSection
+      heading={page.cta.title}
+      text={page.cta.lead}
+      primaryLabel={page.cta.label}
+      primaryHref={page.cta.href}
+      ui={ui}
+    />
+  )}
+</PageLayout>

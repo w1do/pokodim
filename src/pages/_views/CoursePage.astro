@@ -1,0 +1,103 @@
+---
+import CourseTabsNav from '@/features/course-tabs-nav/CourseTabsNav.astro';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getContentRepository } from '@/shared/api/content';
+import { coursePath, routes } from '@/shared/config/routes';
+import { absoluteUrl } from '@/shared/config/site';
+import { breadcrumbSchema, courseSchema, faqPageSchema } from '@/shared/seo/jsonld';
+import { ogImagePathForRoute } from '@/shared/seo/og';
+import CourseHero from '@/widgets/course-hero/CourseHero.astro';
+import CourseInfoSection from '@/widgets/course-info-section/CourseInfoSection.astro';
+import CourseInstructorsSection from '@/widgets/course-instructors-section/CourseInstructorsSection.astro';
+import CourseProgramSection from '@/widgets/course-program-section/CourseProgramSection.astro';
+import CourseReviewsSection from '@/widgets/course-reviews-section/CourseReviewsSection.astro';
+import CtaSection from '@/widgets/cta-section/CtaSection.astro';
+import FaqSection from '@/widgets/faq-section/FaqSection.astro';
+import RelatedCoursesSection from '@/widgets/related-courses-section/RelatedCoursesSection.astro';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const repository = getContentRepository();
+const [site, pages, courses, categories, course] = await Promise.all([
+  repository.getSite(),
+  repository.listPages(),
+  repository.listCourses(),
+  repository.listCategories(),
+  repository.getCourse(slug),
+]);
+if (!course) {
+  throw new Error(`В контент-слое нет курса со slug «${slug}»`);
+}
+const ui = site.ui;
+const homePage = pages.find((item) => item.route === routes.home);
+const coursesPage = pages.find((item) => item.route === routes.courses);
+const cta = homePage?.cta ?? coursesPage?.cta;
+const path = coursePath(course.slug);
+const category = categories.find((item) => course.categoryIds.includes(item.id));
+const breadcrumbs = [
+  { label: ui.homeLabel, href: routes.home },
+  { label: ui.catalogTitle, href: routes.courses },
+  { label: course.title },
+];
+const tabs = [
+  { id: 'info', label: ui.tabInfo },
+  { id: 'program', label: ui.tabProgram },
+  { id: 'instructors', label: ui.tabInstructors },
+  { id: 'reviews', label: ui.tabReviews },
+];
+const otherCourses = courses.filter((item) => item.slug !== course.slug);
+const sameCategoryCourses = otherCourses.filter((item) =>
+  item.categoryIds.some((categoryId) => course.categoryIds.includes(categoryId)),
+);
+const restCourses = otherCourses.filter((item) => !sameCategoryCourses.includes(item));
+const relatedCourses = [...sameCategoryCourses, ...restCourses].slice(0, 3);
+const jsonLd = [
+  breadcrumbSchema(breadcrumbs, path),
+  courseSchema(course, site, absoluteUrl(routes.home)),
+  ...(course.faq.length > 0 ? [faqPageSchema(course.faq)] : []),
+];
+---
+
+<PageLayout
+  seo={course.seo}
+  path={path}
+  ogImage={ogImagePathForRoute(path)}
+  ogImageAlt={course.title}
+  jsonLd={jsonLd}
+  site={site}
+  categories={categories}
+>
+  <CourseHero
+    course={course}
+    category={category}
+    ui={ui}
+    breadcrumbs={breadcrumbs}
+    breadcrumbsLabel={ui.breadcrumbsLabel}
+  />
+  <CourseTabsNav items={tabs} ariaLabel={ui.tabsLabel} class="px-5 md:px-8 lg:px-10" />
+  <CourseInfoSection id="info" heading={ui.tabInfo} course={course} ui={ui} />
+  <CourseProgramSection id="program" heading={ui.programTitle} course={course} ui={ui} />
+  <CourseInstructorsSection id="instructors" heading={ui.mentorsTitle} ui={ui} />
+  <CourseReviewsSection id="reviews" heading={ui.reviewsTitle} ui={ui} />
+  {relatedCourses.length > 0 && (
+    <RelatedCoursesSection
+      heading={ui.relatedCoursesTitle}
+      courses={relatedCourses}
+      categories={categories}
+      ui={ui}
+    />
+  )}
+  {course.faq.length > 0 && <FaqSection heading={ui.faqTitle} items={course.faq} ui={ui} />}
+  {cta && (
+    <CtaSection
+      heading={cta.title}
+      text={cta.lead}
+      primaryLabel={cta.label}
+      primaryHref={cta.href}
+      ui={ui}
+    />
+  )}
+</PageLayout>
