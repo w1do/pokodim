@@ -18,12 +18,13 @@
 | Что менять | Где |
 |---|---|
 | Рецепт секций по маршрутам | `src/shared/theme/manifest.ts` (`recipe`), документация — `docs/design/recipe.md`; фактическая композиция — `src/pages/_views/*.astro`. |
-| Кит и инвентарь компонентов | `src/shared/theme/manifest.ts` (`kit`), `docs/design/kit.md`, `STRUCTURE.md`. В `kit` 74 записи по всем слоям; при добавлении компонента обновляйте и кит, и инвентарь. |
+| Кит и инвентарь компонентов | `src/shared/theme/manifest.ts` (`kit`), `docs/design/kit.md`, `STRUCTURE.md`. В `kit` 72 записи по всем слоям; при добавлении компонента обновляйте и кит, и инвентарь. |
 | Тексты кнопок, подписи, aria-метки | `src/content/site.ts` (`uiCopy`). |
-| Переиспользуемый компонент | `src/shared/ui/<name>/` — базовый примитив; `src/entities/<name>/` — доменный элемент; `src/features/<name>/` — действие; `src/widgets/<name>/` — секция. Правила — в `docs/design/kit.md`. |
+| Переиспользуемый компонент | `src/shared/ui/<name>/` — базовый примитив; `src/entities/<name>/` — доменный элемент; `src/features/<name>/` — действие; `src/widgets/<name>/` — секция. В папке обязателен `index.ts`. Правила — в `docs/design/kit.md`; границы проверяет `npm run check:fsd`. |
 | Шапка и футер | `src/widgets/site-header/SiteHeader.astro`, `src/widgets/site-footer/SiteFooter.astro`; состав меню — `src/content/site.ts` (`nav`, `footerNav`), контакты — `site.contacts`. |
 | Мобильное меню | `src/features/mobile-menu/MobileMenu.astro` (нативный `details` + скрипт: Escape, клик вне, `aria-label`); десктопное мега-меню — `details[data-nav-menu]` в `SiteHeader.astro` с inline-скриптом (одно открыто, Escape, клик вне). |
 | FAQ-аккордеон | `src/features/faq-accordion/FaqAccordion.astro` и `src/entities/faq-row/FaqRow.astro`. |
+| Новости на главной | `src/content/pages.ts` (`news`), `src/widgets/news-section/NewsSection.astro`; ссылки ведут только на `/courses/` и `/faq/`. |
 | CTA-баннер | `src/widgets/cta-section/CtaSection.astro`; тексты и ссылки — `src/content/pages.ts` (`cta`). |
 
 ## Контент
@@ -78,7 +79,7 @@
   страницу из `pages`.
 - Блог: маршрутов `/blog/` и `/blog/[slug]/` сейчас нет. Массив `articles` пуст, добавление
   статей в контент само по себе страниц не создаёт — нужны маршруты, views и `BlogPosting`
-  в JSON-LD.
+  в JSON-LD. На главной сейчас только нейтральный блок новостей из `pages.ts` (`news`).
 
 ## SEO
 
@@ -104,14 +105,15 @@
 
 | Задача | Команда / файл |
 |---|---|
-| Линт | `npm run lint`; `eslint.config.js` |
+| Линт | `npm run lint`; `eslint.config.js` + `scripts/check-fsd.mjs` |
+| Границы FSD | `npm run check:fsd`; `scripts/check-fsd.mjs` |
 | Типы | `npm run typecheck` |
 | Сборка | `npm run build` |
-| Бюджеты | `npm run budget`; `scripts/check-budget.mjs` |
+| Бюджеты | `npm run budget`; `scripts/check-budget.mjs` (все 14 HTML-страниц, включая 404) |
 | SEO-инварианты | `npm run seo:check`; `scripts/check-seo.mjs` |
 | Lighthouse | `npm run lhci`; `scripts/lighthouse.mjs`; `lighthouserc.json` (нужен Chrome) |
 | Всё, включая Lighthouse | `npm run check` (нужен Chrome) |
-| CI | `.github/workflows/ci.yml`: install → lint → typecheck → build → budget → seo:check → Chrome → lhci |
+| CI | `.github/workflows/ci.yml`: install → lint (ESLint + FSD) → typecheck → build → budget → seo:check → Chrome → lhci |
 | Форматирование | `npm run format` / `npm run format:check` |
 
 При изменении порогов правьте одновременно `scripts/check-budget.mjs` или
@@ -144,6 +146,11 @@
 **Почему нет отзывов и рейтингов?** `reviews` пуст, `aggregateRating`/`review` запрещены
 проверкой `seo:check`. После появления реальных отзывов с `sourceUrl` их можно вывести и
 добавить разметку.
+
+**Почему нет статей и новостей?** `articles` пуст, маршрутов `/blog/` нет. На главной
+выводится нейтральный `NewsSection` из `src/content/pages.ts` (`news`); его ссылки ведут
+только на `/courses/` и `/faq/`. После появления статей понадобятся маршруты, views и
+`BlogPosting`.
 
 **Где страницы уроков?** Их нет: сайт без LMS. «Первый урок бесплатно» и подписка — факты
 контента, а CTA ведут в каталог/тариф/контакты.

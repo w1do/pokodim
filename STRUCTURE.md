@@ -47,6 +47,7 @@
 │   └── fonts/{OFL.txt, onest-cyrillic.woff2, onest-latin.woff2}
 ├── scripts/
 │   ├── check-budget.mjs
+│   ├── check-fsd.mjs
 │   ├── check-seo.mjs
 │   └── lighthouse.mjs
 └── src/
@@ -100,7 +101,7 @@
 |---|---|---|
 | `src/content/index.ts` | Сборка `contentBundle` из остальных файлов | — |
 | `src/content/site.ts` | Бренд, навигация, футер, контакты, реквизиты, `uiCopy` | 1 сайт |
-| `src/content/pages.ts` | Тексты и SEO страниц | 8 (7 индексируемых + 404) |
+| `src/content/pages.ts` | Тексты и SEO страниц, включая `news` главной | 8 (7 индексируемых + 404) |
 | `src/content/hub.ts` | Тексты главной/каталога, роли, шаги, FAQ, ключи | 1 хаб |
 | `src/content/categories.ts` | Направления: описание, SEO, FAQ, ключи | 7 |
 | `src/content/courses.ts` | Курсы: программа, обложки, SEO, FAQ, ключи | 6 |
@@ -118,39 +119,45 @@
 | Файл | Команда | Назначение |
 |---|---|---|
 | `scripts/check-seo.mjs` | `npm run seo:check` | SEO-инварианты собранного `dist/` |
-| `scripts/check-budget.mjs` | `npm run budget` | Бюджеты JS/CSS/первого экрана/woff2 |
+| `scripts/check-budget.mjs` | `npm run budget` | Бюджеты JS/CSS/первого экрана/woff2 на всех 14 HTML-страницах, включая 404 |
+| `scripts/check-fsd.mjs` | `npm run check:fsd` (также в `npm run lint`) | Порядок слоёв FSD и запрет межслайсовых импортов в entities/features/widgets |
 | `scripts/lighthouse.mjs` | `npm run lhci` | Локальный сервер над `dist/` + `@lhci/cli` |
 | `package.json` (`check`) | `npm run check` | lint → typecheck → build → budget → seo:check → lhci; для lhci нужен Chrome |
-| `.github/workflows/ci.yml` | — | CI: Node 22, install, lint, typecheck, build, budget, seo:check, Chrome, lhci |
+| `.github/workflows/ci.yml` | — | CI: Node 22, install, lint (ESLint + FSD), typecheck, build, budget, seo:check, Chrome, lhci |
 
 ## Методика подсчёта компонентов
 
-Считаются файлы компонентов (`.astro` и `.tsx`) в слоях `src/shared/ui`, `src/entities`,
-`src/features`, `src/widgets`, `src/layouts`. Не считаются: маршрутные файлы `src/pages/**`,
-страницы-композиции `src/pages/_views/**`, публичные входы `index.ts`, данные иконок
-`icons.ts`, стили, конфиги, контент.
+Считаются папки компонентов и файлы компонентов (`.astro` и `.tsx`) в слоях `src/shared/ui`,
+`src/entities`, `src/features`, `src/widgets`, `src/layouts`. Не считаются: маршрутные файлы
+`src/pages/**`, страницы-композиции `src/pages/_views/**`, публичные входы `index.ts`, данные
+иконок `icons.ts`, стили, конфиги, контент.
 
-| Слой | Файлов компонентов | Уникальных имён |
-|---|---:|---:|
-| `shared/ui` | 25 | 24 (`Icon` имеет Astro- и React-реализации) |
-| `entities` | 15 | 15 |
-| `features` | 5 | 5 |
-| `widgets` | 22 | 22 |
-| `layouts` | 2 | 2 |
-| **Итого** | **69** | **68** |
+| Слой | Папок | Файлов компонентов | Уникальных имён |
+|---|---:|---:|---:|
+| `shared/ui` | 24 | 25 | 24 (`Icon` имеет Astro- и React-реализации) |
+| `entities` | 12 | 12 | 12 |
+| `features` | 5 | 5 | 5 |
+| `widgets` | 23 | 23 | 23 |
+| `layouts` | — (2 файла слоя) | 2 | 2 |
+| **Итого** | **64 папки** | **67 файлов** | **66** |
 
-Без учёта `layouts` — 67 файлов / 66 уникальных имён. В обоих случаях требование «не менее
-50» выполнено. `Card.tsx` экспортирует шесть именованных примитивов (`Card`, `CardHeader`,
-`CardTitle`, `CardDescription`, `CardContent`, `CardFooter`) и в базовом подсчёте считается
-одним файлом/одним именем; при развороте на экспорты прибавляется ещё 5 имён. Страницы
+Все 64 папки слоёв `shared/ui`, `entities`, `features` и `widgets` имеют публичный вход
+`index.ts` (57 добавлено, 7 было ранее): Astro-компоненты реэкспортируют `default`, React —
+именованные экспорты. `layouts` — два файла слоя без папок и `index.ts`. Без учёта `layouts`
+— 64 папки, 65 файлов / 64 уникальных имени; требование «не менее 50» выполнено. Страницы
 `_views` (9 файлов) в счёт не входят.
+
+`Card.tsx` экспортирует шесть именованных примитивов (`Card`, `CardHeader`, `CardTitle`,
+`CardDescription`, `CardContent`, `CardFooter`) и в базовом подсчёте считается одним
+файлом/одним именем; при развороте на экспорты прибавляется ещё 5 имён (66 + 5 = 71
+уникальное имя, что совпадает с уникальными именами `kit`).
 
 `Icon` (`Icon.astro` + `Icon.tsx`) — один компонент с двумя рендерами; в таблицах ниже он
 указан одной строкой.
 
 ## Инвентарь компонентов
 
-### shared/ui — 25 файлов, 24 имени
+### shared/ui — 24 папки, 25 файлов, 24 имени
 
 | Компонент | Путь | Назначение и варианты |
 |---|---|---|
@@ -164,10 +171,10 @@
 | Field | `src/shared/ui/field/Field.astro` | Обёртка `label` + подсказка/ошибка; не используется (`CatalogFilter` собирает поля сам). |
 | IconBadge | `src/shared/ui/icon-badge/IconBadge.astro` | Иконка в круглой подложке; `size`: `sm`, `md`, `lg`; `tone`: `accent`, `highlight`, `muted`; используется в `FeatureCard`, `ContactChannel`. |
 | Icon | `src/shared/ui/icon/Icon.astro`, `Icon.tsx` | Инлайн-SVG из карты `icons.ts` (16 иконок); Astro- и React-версии; `name`, `size`, `strokeWidth`, `label`; используется в шапке/футере, карточках, меню, крошках, CTA. |
-| ImageFrame | `src/shared/ui/image-frame/ImageFrame.astro` | Рамка изображения с мягким mesh-фоном; `tone`: `plain`, `accent`, `muted`, `ink`; `rounded`: `none`, `sm`, `md`, `lg`, `xl`, `2xl`, `full`; используется в `HeroSection`, `CourseHero`, `CourseCover`. |
+| ImageFrame | `src/shared/ui/image-frame/ImageFrame.astro` | Рамка изображения с мягким mesh-фоном; `tone`: `plain`, `accent`, `muted`, `ink`; `rounded`: `none`, `sm`, `md`, `lg`, `xl`, `2xl`, `full`; используется в `HeroSection`, `CourseHero`, `CourseCard`. |
 | Input | `src/shared/ui/input/Input.tsx` | Поле ввода; используется в `CatalogFilter`. |
 | Label | `src/shared/ui/label/Label.tsx` | Label на Radix; используется в `CatalogFilter`. |
-| LinkArrow | `src/shared/ui/link-arrow/LinkArrow.astro` | Текстовая ссылка со стрелкой; внутренняя/внешняя; используется в `RoleTrackCard`, `CourseHero`, `CourseInstructorsSection`, `RelatedCoursesSection`, `FaqSection`, `PricingSection`, `FeaturedCoursesSection`, `MentorsNotice`. |
+| LinkArrow | `src/shared/ui/link-arrow/LinkArrow.astro` | Текстовая ссылка со стрелкой; внутренняя/внешняя; используется в `RoleTrackCard`, `CourseCard`, `CourseHero`, `CourseInstructorsSection`, `RelatedCoursesSection`, `FaqSection`, `PricingSection`, `FeaturedCoursesSection`, `MentorsNotice`, `NewsSection`. |
 | LinkButton | `src/shared/ui/link-button/LinkButton.astro` | Ссылка в стиле кнопки; варианты и размеры берёт из `buttonVariants`; используется в `HeroSection`, `CtaSection`, `PlanCard`, `CourseHero`, `SiteHeader`, `MentorsNotice`, `NotFoundPage`. |
 | Logo | `src/shared/ui/logo/Logo.astro` | Логотип-ссылка; не используется: шапка и футер рисуют `img` напрямую. |
 | PageHero | `src/shared/ui/page-hero/PageHero.astro` | Hero внутренней страницы: крошки, eyebrow, H1, лид, слот действий; используется в `CoursesPage`, `PricingPage`, `FaqPage`, `AboutPage`, `MentorsPage`, `ContactsPage`, `NotFoundPage`. |
@@ -179,21 +186,18 @@
 | TagList | `src/shared/ui/tag-list/TagList.astro` | Список тегов; `variant`: `soft`, `outline`; не используется. |
 | VisuallyHidden | `src/shared/ui/visually-hidden/VisuallyHidden.astro` | Визуально скрытый текст; не используется. |
 
-### entities — 15 компонентов
+### entities — 12 компонентов
 
 | Компонент | Путь | Назначение | Где используется |
 |---|---|---|---|
 | CategoryCard | `src/entities/category-card/CategoryCard.astro` | Карточка направления: иконка, название, число курсов, ссылка на фильтр | `CategoriesSection` |
 | ContactChannel | `src/entities/contact-channel/ContactChannel.astro` | Канал связи: иконка, подпись, значение, ссылка, примечание | `ContactChannels` |
-| CourseCard | `src/entities/course-card/CourseCard.astro` | Карточка курса: обложка, направление, название, мета, CTA | `FeaturedCoursesSection`, `CatalogGrid`, `RelatedCoursesSection` |
-| CourseCover | `src/entities/course-cover/CourseCover.astro` | Обложка курса в `ImageFrame`, `priority`, `rounded` | `CourseCard`, `CourseHero` |
+| CourseCard | `src/entities/course-card/CourseCard.astro` | Карточка курса: обложка в `ImageFrame`, направление, название, лид, мета (уровень, уроки, длительность), бейдж бесплатного урока, CTA | `FeaturedCoursesSection`, `CatalogGrid`, `RelatedCoursesSection` |
 | CourseFacts | `src/entities/course-facts/CourseFacts.astro` | Факты курса: уровень, уроки, длительность, формат, бесплатный урок | `CourseHero` |
-| CourseMeta | `src/entities/course-meta/CourseMeta.astro` | Компактная мета курса: уровень, уроки, длительность | `CourseCard` |
 | FaqRow | `src/entities/faq-row/FaqRow.astro` | Один вопрос на нативном `details`/`summary` | `FaqAccordion` |
 | FeatureCard | `src/entities/feature-card/FeatureCard.astro` | Преимущество: иконка, заголовок, текст | `FeaturesSection`, `PricingPage`, `AboutContent` |
 | LessonItem | `src/entities/lesson-item/LessonItem.astro` | Урок программы: номер, название, темы, длительность, бейдж «бесплатно» | `CourseProgramSection` |
-| PlanCard | `src/entities/plan-card/PlanCard.astro` | Карточка тарифа: цена, описание, преимущества, CTA | `PricingSection`, `PricingPage` |
-| PlanFeatureList | `src/entities/plan-feature-list/PlanFeatureList.astro` | Список преимуществ тарифа с галочками | `PlanCard` |
+| PlanCard | `src/entities/plan-card/PlanCard.astro` | Карточка тарифа: название, описание, цена или «стоимость уточняется», список преимуществ с галочками (разметка внутри), CTA | `PricingSection`, `PricingPage` |
 | RoleTrackCard | `src/entities/role-track-card/RoleTrackCard.astro` | Строка редакционного списка ролей: номер, роль, задача, ссылка | `RoleTracksSection` |
 | SeoText | `src/entities/seo-text/SeoText.astro` | HTML-текст в `Prose`, опциональная ARIA-метка | `CourseInfoSection`, `SeoSection` |
 | StatCard | `src/entities/stat-card/StatCard.astro` | Карточка статистики | `AboutContent` |
@@ -209,7 +213,7 @@
 | FaqAccordion | `src/features/faq-accordion/FaqAccordion.astro` | Список `FaqRow` с общей ARIA-меткой | `FaqSection` |
 | MobileMenu | `src/features/mobile-menu/MobileMenu.astro` | Astro-компонент с нативным `details` и скриптом: Escape, клик вне, возврат фокуса, обновление `aria-label`; без директивы гидрации | `SiteHeader` |
 
-### widgets — 22 компонента
+### widgets — 23 компонента
 
 | Компонент | Путь | Назначение | Где используется |
 |---|---|---|---|
@@ -217,7 +221,7 @@
 | CatalogGrid | `src/widgets/catalog-grid/CatalogGrid.astro` | Сетка карточек курса и пустое состояние | `CoursesPage` |
 | CategoriesSection | `src/widgets/categories-section/CategoriesSection.astro` | Секция направлений | `HomePage` |
 | ContactsContent | `src/widgets/contacts-content/ContactsContent.astro` | Каналы связи и реквизиты | `ContactsPage` |
-| CourseHero | `src/widgets/course-hero/CourseHero.astro` | Hero курса: крошки, направление, H1, лид, факты, CTA, обложка | `CoursePage` |
+| CourseHero | `src/widgets/course-hero/CourseHero.astro` | Hero курса: крошки, направление, H1, лид, факты, CTA, обложка в `ImageFrame` (разметка внутри) | `CoursePage` |
 | CourseInfoSection | `src/widgets/course-info-section/CourseInfoSection.astro` | Раздел «О курсе» с HTML-описанием и SEO-текстом | `CoursePage` |
 | CourseInstructorsSection | `src/widgets/course-instructors-section/CourseInstructorsSection.astro` | Нейтральный блок «Преподаватели и менторы» со ссылкой на `/mentors/` | `CoursePage` |
 | CourseProgramSection | `src/widgets/course-program-section/CourseProgramSection.astro` | Программа курса из `LessonItem` | `CoursePage` |
@@ -228,6 +232,7 @@
 | FeaturesSection | `src/widgets/features-section/FeaturesSection.astro` | Преимущества в колонках | `HomePage` |
 | HeroSection | `src/widgets/hero-section/HeroSection.astro` | Split-hero главной: заголовок, лид, CTA, метрики, иллюстрация | `HomePage` |
 | MentorsNotice | `src/widgets/mentors-notice/MentorsNotice.astro` | Уведомление «состав уточняется» с CTA | `MentorsPage` |
+| NewsSection | `src/widgets/news-section/NewsSection.astro` | Нейтральный блок «Статьи и новости»: заголовок, текст, ссылки на `/courses/` и `/faq/` | `HomePage` |
 | PricingSection | `src/widgets/pricing-section/PricingSection.astro` | Секция тарифа с `PlanCard` | `HomePage`, `CoursesPage` |
 | RelatedCoursesSection | `src/widgets/related-courses-section/RelatedCoursesSection.astro` | Похожие курсы | `CoursePage` |
 | RoleTracksSection | `src/widgets/role-tracks-section/RoleTracksSection.astro` | Редакционный список ролей | `HomePage` |
@@ -251,13 +256,13 @@
 
 ## Сверка с `kit` в манифесте
 
-`src/shared/theme/manifest.ts` содержит `kit` из **74 записей** (73 уникальных имени) по всем
-слоям: `shared` — 30, `entities` — 15, `features` — 5, `widgets` — 22, `layouts` — 2.
-Фактический инвентарь — 69 файлов / 68 уникальных имён. Разница объясняется тем, что `Card`
-развёрнут в 6 записей (`Card` + 5 подкомпонентов), а `Icon` указан дважды — `Icon.astro` и
-`Icon.tsx`: 68 фактических имён + 5 подкомпонентов `Card` = 73 уникальных имени в ките, а с
-повторным `Icon` — 74 записи. Все фактические компоненты в ките перечислены; путей к
-несуществующим компонентам нет.
+`src/shared/theme/manifest.ts` содержит `kit` из **72 записей** (71 уникальное имя) по всем
+слоям: `shared` — 30, `entities` — 12, `features` — 5, `widgets` — 23, `layouts` — 2.
+Фактический инвентарь — 64 папки, 65 файлов компонентов + 2 файла `layouts` = 67 файлов /
+66 уникальных имён. Разница объясняется тем, что `Card` развёрнут в 6 записей (`Card` + 5
+подкомпонентов), а `Icon` указан дважды — `Icon.astro` и `Icon.tsx`: 66 фактических имён +
+5 подкомпонентов `Card` = 71 уникальное имя в ките, а с повторным `Icon` — 72 записи. Все
+фактические компоненты в ките перечислены; путей к несуществующим компонентам нет.
 
 Наблюдения по содержанию кита:
 
@@ -271,12 +276,16 @@
   совпадает с кодом.
 - **`Icon.tsx`.** В ките две записи `Icon`: у `.astro`-версии заполнен `usedIn`, у
   `.tsx`-версии — пусто; React-версия в текущих островах не импортируется.
+- **`NewsSection`.** Виджет в ките есть (`usedIn: /`), но в `usedIn` общих примитивов
+  `Container`, `Section`, `SectionHeader` и `LinkArrow` секция `news` не добавлена, хотя
+  `NewsSection` их использует. Это остаточная неточность манифеста.
 - **Варианты.** Button, Badge, Section, SectionHeader, ImageFrame, LinkButton, TagList и
   IconBadge в ките соответствуют фактическим `variant`/`size`/`tone`; у Card, Container,
   PageHero и других вариантов в ките нет, и это совпадает с кодом.
-- **Публичные входы.** Кит перечисляет компоненты, но фактически `index.ts` есть только у
-  React-примитивов и острова `CatalogFilter`; Astro-компоненты импортируются напрямую по
-  пути файла. Требование «каждый компонент в своей папке с публичным входом» выполнено не
-  для всех.
+- **Публичные входы.** У всех 64 папок компонентов есть `index.ts`: Astro-компоненты
+  реэкспортируют `default`, React — именованные экспорты. `shared/ui/icon/index.ts`
+  экспортирует React-реализацию `Icon`; Astro-версия импортируется из `Icon.astro`.
+  Часть импортов по-прежнему идёт напрямую к `.astro`-файлу. `layouts` — два файла слоя без
+  папок и `index.ts`. Кит это не регламентирует.
 
 Документация сверена с текущим манифестом; код и манифест этим воркером не правились.

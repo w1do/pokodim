@@ -52,10 +52,11 @@ npm run preview
 | `npm run dev` | Локальный сервер Astro с горячей перезагрузкой. |
 | `npm run build` | Собирает статические страницы, `sitemap.xml`, `robots.txt` и OG-карточки в `dist/`. |
 | `npm run preview` | Отдаёт собранный `dist/` локально. |
-| `npm run lint` | ESLint по TypeScript, React, Astro и скриптам. |
+| `npm run lint` | ESLint по TypeScript, React, Astro и скриптам, затем проверка границ FSD (`scripts/check-fsd.mjs`). |
+| `npm run check:fsd` | Только проверка FSD: порядок слоёв shared → entities → features → widgets → layouts → pages и запрет импортов вышестоящих слоёв и межслайсовых импортов в entities/features/widgets. |
 | `npm run typecheck` | `astro check`: типы и диагностика `.astro`/`.ts`/`.tsx`. |
 | `npm run format` / `format:check` | Prettier: запись или проверка форматирования. |
-| `npm run budget` | Проверяет бюджеты собранного `dist/`: JS первого экрана ≤ 70 КБ gzip, CSS ≤ 50 КБ gzip, первый экран ≤ 500 КБ, woff2 ≤ 2 файла. |
+| `npm run budget` | Проверяет бюджеты всех 14 HTML-страниц собранного `dist/` (7 маршрутов, 6 курсов, 404): JS первого экрана ≤ 70 КБ gzip, CSS ≤ 50 КБ gzip, первый экран ≤ 500 КБ, woff2 ≤ 2 файла. |
 | `npm run seo:check` | Проверяет SEO-инварианты HTML: маршруты, H1 и иерархию, title/description 50–60/140–160, уникальность, canonical, robots, OG/Twitter, JSON-LD, ссылки, якоря, изображения, sitemap и robots.txt. |
 | `npm run lhci` | Поднимает локальный сервер над `dist/`, находит Chrome и запускает `@lhci/cli` по `lighthouserc.json`: mobile, 3 прогона, 13 URL. |
 | `npm run check` | Последовательно: lint → typecheck → build → budget → seo:check → lhci. Для последнего шага нужен установленный Chrome; в CI он ставится отдельным шагом. |
@@ -63,8 +64,8 @@ npm run preview
 Пороговые значения Lighthouse в `lighthouserc.json`: performance ≥ 0.9, accessibility ≥ 0.95,
 best-practices ≥ 0.95, SEO = 1, LCP ≤ 2 500 мс, CLS ≤ 0.1, TBT ≤ 200 мс.
 
-CI-пайплайн — `.github/workflows/ci.yml`: `npm ci`, lint, typecheck, build, budget,
-seo:check, установка Chrome и `npm run lhci`. Любая ошибка останавливает job.
+CI-пайплайн — `.github/workflows/ci.yml`: `npm ci`, lint (ESLint + FSD), typecheck, build,
+budget, seo:check, установка Chrome и `npm run lhci`. Любая ошибка останавливает job.
 
 ## Переменные окружения
 
@@ -139,7 +140,9 @@ seo:check, установка Chrome и `npm run lhci`. Любая ошибка 
   уведомление «состав уточняется». Рейтинги, `aggregateRating` и `review` не выводятся.
 - Направление «Промпт-инжиниринг» открыто текстом, но курса в нём пока нет: фильтр каталога
   по `prompts` показывает пустое состояние.
-- Блог и новости не реализованы: статей нет, ссылок на несуществующие страницы нет.
+- Блог не реализован: статей нет. На главной после FAQ есть блок «Статьи и новости» с
+  нейтральным текстом; его ссылки ведут только на `/courses/` и `/faq/`, отдельных
+  маршрутов новостей нет.
 - Один тариф-подписка; отдельной покупки курса нет.
 - Контент-слой готов к CMS-адаптеру `/api/v1/content/*`, но реальная CMS не подключена.
 - Адрес продакшена задаётся `SITE_URL`; если он не передан, canonical, sitemap, robots и OG
