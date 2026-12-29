@@ -1,0 +1,16 @@
+---
+interface Props {
+  value: string | number;
+  label: string;
+  class?: string;
+}
+
+const { value, label, class: className } = Astro.props;
+---
+
+<div class:list={['flex flex-col gap-1', className]}>
+  <p class="text-3xl font-semibold leading-none tracking-tight text-foreground md:text-4xl">
+    {value}
+  </p>
+  <p class="text-sm leading-snug text-muted-foreground">{label}</p>
+</div>

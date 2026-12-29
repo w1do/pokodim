@@ -1,0 +1,43 @@
+---
+import Icon from '../icon/Icon.astro';
+import type { IconName } from '../icon/icons';
+
+interface Props {
+  icon: IconName;
+  size?: 'sm' | 'md' | 'lg';
+  tone?: 'accent' | 'highlight' | 'muted';
+  class?: string;
+}
+
+const { icon, size = 'md', tone = 'accent', class: className } = Astro.props;
+
+const sizeClasses = {
+  sm: 'size-9',
+  md: 'size-12',
+  lg: 'size-16',
+};
+
+const iconSizes = {
+  sm: 18,
+  md: 22,
+  lg: 28,
+};
+
+const toneClasses = {
+  accent: 'bg-accent text-accent-foreground',
+  highlight: 'bg-highlight text-highlight-foreground',
+  muted: 'bg-secondary text-foreground',
+};
+---
+
+<span
+  aria-hidden="true"
+  class:list={[
+    'inline-flex shrink-0 items-center justify-center rounded-full',
+    sizeClasses[size],
+    toneClasses[tone],
+    className,
+  ]}
+>
+  <Icon name={icon} size={iconSizes[size]} />
+</span>

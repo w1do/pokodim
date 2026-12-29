@@ -1,0 +1,56 @@
+---
+import Eyebrow from '../eyebrow/Eyebrow.astro';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  align?: 'left' | 'center';
+  as?: 'h2' | 'h3';
+  titleId?: string;
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  lead,
+  align = 'left',
+  as: Heading = 'h2',
+  titleId,
+  class: className,
+} = Astro.props;
+const isCentered = align === 'center';
+const hasActions = Astro.slots.has('actions');
+---
+
+<div
+  class:list={[
+    'flex flex-col gap-4',
+    isCentered ? 'items-center text-center' : 'items-start text-left',
+    className,
+  ]}
+>
+  {eyebrow && <Eyebrow text={eyebrow} />}
+  <Heading
+    id={titleId}
+    class:list={[
+      'font-semibold tracking-tight text-foreground text-balance',
+      Heading === 'h2' ? 'text-h2' : 'text-h3',
+    ]}
+  >
+    {title}
+  </Heading>
+  {lead && (
+    <p
+      class:list={['max-w-2xl text-lead text-muted-foreground', isCentered ? 'mx-auto' : undefined]}
+    >
+      {lead}
+    </p>
+  )}
+  {hasActions && (
+    <div class:list={['mt-2 flex flex-wrap gap-3', isCentered ? 'justify-center' : undefined]}>
+      <slot name="actions" />
+    </div>
+  )}
+</div>

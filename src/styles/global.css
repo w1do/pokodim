@@ -3,7 +3,7 @@
 @font-face {
   font-family: 'Onest';
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 100 900;
   font-display: swap;
   src: url('/fonts/onest-cyrillic.woff2') format('woff2');
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
@@ -12,7 +12,7 @@
 @font-face {
   font-family: 'Onest';
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 100 900;
   font-display: swap;
   src: url('/fonts/onest-latin.woff2') format('woff2');
   unicode-range:
@@ -29,8 +29,162 @@
   line-gap-override: 0%;
 }
 
+:root {
+  --background: #f6f7fb;
+  --foreground: #17181c;
+  --card: #ffffff;
+  --card-foreground: #17181c;
+  --popover: #ffffff;
+  --popover-foreground: #17181c;
+  --primary: #5b4be0;
+  --primary-hover: #4c3fd6;
+  --primary-active: #3f33b8;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f7;
+  --secondary-foreground: #17181c;
+  --muted: #eef0f7;
+  --muted-foreground: #5b6472;
+  --accent: #ebe8ff;
+  --accent-hover: #ded8ff;
+  --accent-active: #cfc8ff;
+  --accent-foreground: #2f25a8;
+  --highlight: #d6f85e;
+  --highlight-foreground: #17181c;
+  --destructive: #c63b3b;
+  --destructive-foreground: #ffffff;
+  --border: #e3e6ef;
+  --input: #7a8294;
+  --ring: #5b4be0;
+  --radius: 20px;
+  --shadow-soft: 0 8px 24px rgb(23 24 28 / 0.08);
+  --shadow-card: 0 2px 8px rgb(23 24 28 / 0.04);
+  --mesh-primary: rgb(91 75 224 / 0.16);
+  --mesh-highlight: rgb(214 248 94 / 0.38);
+  --mesh-accent: rgb(235 232 255 / 0.9);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --container-page: 1280px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-active: var(--accent-active);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: 'Onest', 'Onest Fallback', system-ui, sans-serif;
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+  --radius-2xl: 44px;
+  --radius-full: 9999px;
+  --shadow-soft: 0 8px 24px rgb(23 24 28 / 0.08);
+  --shadow-card: 0 2px 8px rgb(23 24 28 / 0.04);
+  --text-display: clamp(2.75rem, 2.1rem + 3vw, 4.5rem);
+  --text-display--line-height: 1.05;
+  --text-h2: clamp(2rem, 1.55rem + 2vw, 3rem);
+  --text-h2--line-height: 1.1;
+  --text-h3: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-lead: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  --text-lead--line-height: 1.55;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+}
+
 @layer base {
   html {
-    font-family: 'Onest', 'Onest Fallback', system-ui, sans-serif;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
   }
+
+  body {
+    min-height: 100vh;
+    overflow-x: clip;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: 'Onest', 'Onest Fallback', system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.625;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility bg-mesh-soft {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(60% 55% at 8% 0%, var(--mesh-primary) 0%, transparent 70%),
+    radial-gradient(50% 50% at 96% 4%, var(--mesh-highlight) 0%, transparent 72%),
+    radial-gradient(55% 60% at 50% 100%, var(--mesh-accent) 0%, transparent 75%);
 }

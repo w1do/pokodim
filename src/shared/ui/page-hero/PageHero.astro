@@ -1,0 +1,43 @@
+---
+import Breadcrumbs from '../breadcrumbs/Breadcrumbs.astro';
+import Container from '../container/Container.astro';
+import Eyebrow from '../eyebrow/Eyebrow.astro';
+
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  breadcrumbsLabel: string;
+  class?: string;
+}
+
+const { eyebrow, title, lead, breadcrumbs, breadcrumbsLabel, class: className } = Astro.props;
+const hasBreadcrumbs = Array.isArray(breadcrumbs) && breadcrumbs.length > 0;
+const hasActions = Astro.slots.has('actions');
+---
+
+<section class:list={['relative isolate overflow-hidden bg-mesh-soft', className]}>
+  <Container class="py-[clamp(3rem,2.5rem+3vw,5.5rem)]">
+    {hasBreadcrumbs && (
+      <Breadcrumbs items={breadcrumbs} ariaLabel={breadcrumbsLabel} class="mb-6" />
+    )}
+    <div class="flex max-w-3xl flex-col items-start gap-4">
+      {eyebrow && <Eyebrow text={eyebrow} />}
+      <h1 class="text-display font-semibold tracking-tight text-foreground text-balance">
+        {title}
+      </h1>
+      {lead && <p class="text-lead text-muted-foreground">{lead}</p>}
+      {hasActions && (
+        <div class="mt-2 flex flex-wrap gap-3">
+          <slot name="actions" />
+        </div>
+      )}
+    </div>
+  </Container>
+</section>

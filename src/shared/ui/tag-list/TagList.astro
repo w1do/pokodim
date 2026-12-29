@@ -1,0 +1,25 @@
+---
+interface Props {
+  items: string[];
+  ariaLabel?: string;
+  variant?: 'soft' | 'outline';
+  class?: string;
+}
+
+const { items, ariaLabel, variant = 'soft', class: className } = Astro.props;
+---
+
+<ul aria-label={ariaLabel} class:list={['flex flex-wrap gap-2', className]}>
+  {items.map((item) => (
+    <li
+      class:list={[
+        'inline-flex items-center rounded-full px-3 py-1 text-xs font-medium leading-none',
+        variant === 'outline'
+          ? 'border border-border text-muted-foreground'
+          : 'bg-secondary text-secondary-foreground',
+      ]}
+    >
+      {item}
+    </li>
+  ))}
+</ul>

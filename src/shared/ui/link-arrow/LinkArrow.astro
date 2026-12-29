@@ -1,0 +1,29 @@
+---
+import Icon from '../icon/Icon.astro';
+
+interface Props {
+  href: string;
+  label: string;
+  class?: string;
+  external?: boolean;
+}
+
+const { href, label, class: className, external = false } = Astro.props;
+const iconName = external ? 'arrow-up-right' : 'arrow-right';
+const iconMotion = external
+  ? 'transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5'
+  : 'transition-transform duration-200 group-hover:translate-x-0.5';
+---
+
+<a
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  class:list={[
+    'group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary transition-colors hover:text-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    className,
+  ]}
+>
+  <span>{label}</span>
+  <Icon name={iconName} size={16} class={iconMotion} />
+</a>

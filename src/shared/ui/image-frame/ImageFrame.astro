@@ -1,0 +1,43 @@
+---
+interface Props {
+  class?: string;
+  tone?: 'plain' | 'accent' | 'muted' | 'ink';
+  rounded?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full';
+}
+
+const { class: className, tone = 'muted', rounded = 'lg' } = Astro.props;
+
+const toneClasses = {
+  plain: 'bg-card',
+  accent: 'bg-accent',
+  muted: 'bg-muted',
+  ink: 'bg-foreground',
+};
+
+const roundedClasses = {
+  none: '',
+  sm: 'rounded-sm',
+  md: 'rounded-md',
+  lg: 'rounded-lg',
+  xl: 'rounded-xl',
+  '2xl': 'rounded-2xl',
+  full: 'rounded-full',
+};
+---
+
+<div
+  class:list={[
+    'relative isolate overflow-hidden',
+    toneClasses[tone],
+    roundedClasses[rounded],
+    className,
+  ]}
+>
+  {tone !== 'ink' && (
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 -z-10 bg-mesh-soft opacity-70"
+    />
+  )}
+  <slot />
+</div>

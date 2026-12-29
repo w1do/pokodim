@@ -1,0 +1,34 @@
+---
+interface Props {
+  as?: 'div' | 'section' | 'article' | 'aside' | 'header' | 'footer';
+  id?: string;
+  class?: string;
+  tone?: 'default' | 'muted' | 'ink' | 'none';
+  spacing?: 'default' | 'tight' | 'none';
+}
+
+const {
+  as: Tag = 'section',
+  id,
+  class: className,
+  tone = 'default',
+  spacing = 'default',
+} = Astro.props;
+
+const toneClasses = {
+  default: 'bg-background text-foreground',
+  muted: 'bg-secondary text-foreground',
+  ink: 'bg-foreground text-background',
+  none: '',
+};
+
+const spacingClasses = {
+  default: 'py-[clamp(4rem,3rem+4vw,7rem)]',
+  tight: 'py-[clamp(2.5rem,2rem+2vw,4rem)]',
+  none: '',
+};
+---
+
+<Tag id={id} class:list={[toneClasses[tone], spacingClasses[spacing], className]}>
+  <slot />
+</Tag>

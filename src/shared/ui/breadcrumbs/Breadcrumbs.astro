@@ -1,0 +1,44 @@
+---
+import Icon from '../icon/Icon.astro';
+
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+  ariaLabel: string;
+  class?: string;
+}
+
+const { items, ariaLabel, class: className } = Astro.props;
+const lastIndex = items.length - 1;
+---
+
+<nav aria-label={ariaLabel} class:list={['w-full', className]}>
+  <ol class="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+    {items.map((item, index) => (
+      <li class="inline-flex items-center gap-1.5">
+        {item.href && index !== lastIndex ? (
+          <a
+            href={item.href}
+            class="rounded-sm transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {item.label}
+          </a>
+        ) : (
+          <span
+            aria-current={index === lastIndex ? 'page' : undefined}
+            class={index === lastIndex ? 'text-foreground' : undefined}
+          >
+            {item.label}
+          </span>
+        )}
+        {index !== lastIndex && (
+          <Icon name="chevron-right" size={14} class="shrink-0 text-muted-foreground" />
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

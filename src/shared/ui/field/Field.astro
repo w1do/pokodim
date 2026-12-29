@@ -1,0 +1,32 @@
+---
+interface Props {
+  for?: string;
+  label?: string;
+  hint?: string;
+  error?: string;
+  class?: string;
+}
+
+const { for: htmlFor, label, hint, error, class: className } = Astro.props;
+const hintId = htmlFor && hint ? `${htmlFor}-hint` : undefined;
+const errorId = htmlFor && error ? `${htmlFor}-error` : undefined;
+---
+
+<div class:list={['flex flex-col gap-2', className]}>
+  {label && (
+    <label for={htmlFor} class="text-sm font-medium leading-none text-foreground">
+      {label}
+    </label>
+  )}
+  <slot />
+  {hint && !error && (
+    <p id={hintId} class="text-sm text-muted-foreground">
+      {hint}
+    </p>
+  )}
+  {error && (
+    <p id={errorId} role="alert" class="text-sm text-destructive">
+      {error}
+    </p>
+  )}
+</div>
