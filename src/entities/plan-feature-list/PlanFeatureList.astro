@@ -1,0 +1,20 @@
+---
+import Icon from '@/shared/ui/icon/Icon.astro';
+
+interface Props {
+  items: string[];
+  ariaLabel?: string;
+  class?: string;
+}
+
+const { items, ariaLabel, class: className } = Astro.props;
+---
+
+<ul aria-label={ariaLabel} class:list={['flex flex-col gap-3', className]}>
+  {items.map((item) => (
+    <li class="flex gap-2.5">
+      <Icon name="check" size={18} class="mt-0.5 text-primary" />
+      <span class="text-sm leading-relaxed text-foreground md:text-base">{item}</span>
+    </li>
+  ))}
+</ul>

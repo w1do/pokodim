@@ -1,0 +1,41 @@
+---
+import type { UiCopy } from '@/shared/api/content/types';
+import FeatureCard from '@/entities/feature-card/FeatureCard.astro';
+import Container from '@/shared/ui/container/Container.astro';
+import type { IconName } from '@/shared/ui/icon/icons';
+import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface FeatureEntry {
+  title: string;
+  text: string;
+}
+
+interface Props {
+  eyebrow?: string;
+  heading: string;
+  lead?: string;
+  items: FeatureEntry[];
+  ui: UiCopy;
+}
+
+const { eyebrow, heading, lead, items } = Astro.props;
+const featureIcons: readonly IconName[] = ['layers', 'book', 'clock', 'spark'];
+---
+
+<Section>
+  <Container class="flex flex-col gap-10">
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} />
+    <ul role="list" class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((item, index) => (
+        <li>
+          <FeatureCard
+            icon={featureIcons[index % featureIcons.length] ?? 'spark'}
+            title={item.title}
+            text={item.text}
+          />
+        </li>
+      ))}
+    </ul>
+  </Container>
+</Section>

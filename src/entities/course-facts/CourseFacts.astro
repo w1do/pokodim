@@ -1,0 +1,38 @@
+---
+import type { Course, UiCopy } from '@/shared/api/content/types';
+import { formatDuration, pluralRu } from '@/shared/lib/format';
+
+interface Props {
+  course: Course;
+  ui: UiCopy;
+  class?: string;
+}
+
+const { course, ui, class: className } = Astro.props;
+const hasFreeLesson = course.program.some((module) => module.isFree === true);
+const facts = [
+  { label: ui.levelLabel, value: ui.levelLabels[course.level] },
+  {
+    label: ui.lessonsLabel,
+    value: `${course.lessonCount} ${pluralRu(course.lessonCount, [
+      ui.lessonOne,
+      ui.lessonFew,
+      ui.lessonMany,
+    ])}`,
+  },
+  { label: ui.durationLabel, value: formatDuration(course.totalMinutes) },
+  { label: ui.formatLabel, value: course.format },
+  ...(hasFreeLesson ? [{ label: ui.freeLessonLabel, value: ui.freeLessonBadge }] : []),
+];
+---
+
+<dl class:list={['grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5', className]}>
+  {facts.map((fact) => (
+    <div class="flex flex-col gap-1">
+      <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        {fact.label}
+      </dt>
+      <dd class="text-sm font-medium text-foreground">{fact.value}</dd>
+    </div>
+  ))}
+</dl>

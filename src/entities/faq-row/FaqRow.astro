@@ -1,0 +1,39 @@
+---
+import type { FaqItem } from '@/shared/api/content/types';
+import Icon from '@/shared/ui/icon/Icon.astro';
+
+interface Props {
+  item: FaqItem;
+  name?: string;
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  class?: string;
+}
+
+const { item, name, headingLevel = 'h3', class: className } = Astro.props;
+const Heading = headingLevel;
+---
+
+<details
+  name={name}
+  data-faq-row
+  class:list={[
+    'group rounded-lg border border-border bg-card text-card-foreground shadow-card transition-colors open:border-primary/30',
+    className,
+  ]}
+>
+  <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-5 py-4 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
+    <Heading class="text-base font-medium leading-snug text-foreground md:text-lg">
+      {item.question}
+    </Heading>
+    <Icon
+      name="chevron-down"
+      size={20}
+      class="shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+    />
+  </summary>
+  <div class="border-t border-border px-5 py-4">
+    <p class="whitespace-pre-line text-sm leading-relaxed text-muted-foreground md:text-base">
+      {item.answer}
+    </p>
+  </div>
+</details>

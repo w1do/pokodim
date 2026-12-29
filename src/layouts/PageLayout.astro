@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import type { Category, SeoMeta, SiteSettings } from '@/shared/api/content/types';
+import type { JsonLd } from '@/shared/seo/jsonld';
+import SiteFooter from '@/widgets/site-footer/SiteFooter.astro';
+import SiteHeader from '@/widgets/site-header/SiteHeader.astro';
+
+interface Props {
+  seo: SeoMeta;
+  path: string;
+  ogImage: string;
+  ogImageAlt?: string;
+  jsonLd?: JsonLd[];
+  site: SiteSettings;
+  categories: Category[];
+}
+
+const { seo, path, ogImage, ogImageAlt, jsonLd = [], site, categories } = Astro.props;
+---
+
+<BaseLayout
+  seo={seo}
+  path={path}
+  ogImage={ogImage}
+  ogImageAlt={ogImageAlt}
+  jsonLd={jsonLd}
+  ui={site.ui}
+  siteName={site.brand.name}
+>
+  <SiteHeader slot="header" site={site} categories={categories} />
+  <slot />
+  <SiteFooter slot="footer" site={site} />
+</BaseLayout>

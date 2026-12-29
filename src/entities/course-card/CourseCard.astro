@@ -1,0 +1,58 @@
+---
+import type { Category, Course, UiCopy } from '@/shared/api/content/types';
+import { coursePath } from '@/shared/config/routes';
+import { badgeVariants } from '@/shared/ui/badge';
+import LinkArrow from '@/shared/ui/link-arrow/LinkArrow.astro';
+import CourseCover from '../course-cover/CourseCover.astro';
+import CourseMeta from '../course-meta/CourseMeta.astro';
+
+interface Props {
+  course: Course;
+  category?: Category;
+  ui: UiCopy;
+  headingLevel?: 'h2' | 'h3';
+  linkLabel?: string;
+  class?: string;
+}
+
+const { course, category, ui, headingLevel = 'h3', linkLabel, class: className } = Astro.props;
+const Heading = headingLevel;
+const href = coursePath(course.slug);
+const hasFreeLesson = course.program.some((module) => module.isFree === true);
+const ctaLabel = linkLabel ?? ui.moreDetails;
+---
+
+<article
+  data-course-card
+  data-course-slug={course.slug}
+  data-course-category={category?.slug}
+  class:list={[
+    'flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-card transition-shadow duration-200 ease-out hover:shadow-soft focus-within:shadow-soft',
+    className,
+  ]}
+>
+  <CourseCover cover={course.cover} rounded="none" />
+  <div class="flex flex-1 flex-col gap-3 p-5 md:p-6">
+    {category && (
+      <div>
+        <span class={badgeVariants({ variant: 'accent' })}>{category.title}</span>
+      </div>
+    )}
+    <Heading class="text-lg font-semibold leading-snug tracking-tight text-foreground md:text-xl">
+      <a
+        href={href}
+        class="rounded-sm transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+      >
+        {course.title}
+      </a>
+    </Heading>
+    <p class="text-sm leading-relaxed text-muted-foreground">{course.summary}</p>
+    <CourseMeta course={course} ui={ui} class="mt-auto" />
+    <div class="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+      {hasFreeLesson && (
+        <span class={badgeVariants({ variant: 'highlight' })}>{ui.firstLessonFree}</span>
+      )}
+      <LinkArrow href={href} label={ctaLabel} class="ml-auto min-h-11" />
+    </div>
+  </div>
+</article>

@@ -1,0 +1,42 @@
+---
+import type { Category, Course, UiCopy } from '@/shared/api/content/types';
+import CategoryCard from '@/entities/category-card/CategoryCard.astro';
+import Container from '@/shared/ui/container/Container.astro';
+import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface Props {
+  eyebrow?: string;
+  heading: string;
+  lead?: string;
+  categories: Category[];
+  courses: Course[];
+  ui: UiCopy;
+}
+
+const { eyebrow, heading, lead, categories, courses, ui } = Astro.props;
+const sortedCategories = categories.slice().sort((first, second) => first.order - second.order);
+const countByCategory = new Map<string, number>();
+for (const course of courses) {
+  for (const categoryId of course.categoryIds) {
+    countByCategory.set(categoryId, (countByCategory.get(categoryId) ?? 0) + 1);
+  }
+}
+---
+
+<Section>
+  <Container class="flex flex-col gap-10">
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} />
+    <ul role="list" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {sortedCategories.map((category) => (
+        <li class="h-full">
+          <CategoryCard
+            category={category}
+            courseCount={countByCategory.get(category.id) ?? 0}
+            ui={ui}
+          />
+        </li>
+      ))}
+    </ul>
+  </Container>
+</Section>

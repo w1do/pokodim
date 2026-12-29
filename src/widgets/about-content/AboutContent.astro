@@ -1,0 +1,95 @@
+---
+import type {
+  Category,
+  Course,
+  PageContent,
+  PricingPlan,
+  UiCopy,
+} from '@/shared/api/content/types';
+import FeatureCard from '@/entities/feature-card/FeatureCard.astro';
+import StatCard from '@/entities/stat-card/StatCard.astro';
+import { pluralRu } from '@/shared/lib/format';
+import Container from '@/shared/ui/container/Container.astro';
+import type { IconName } from '@/shared/ui/icon/icons';
+import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface Props {
+  page: PageContent;
+  courses: Course[];
+  ui: UiCopy;
+  categories?: Category[];
+  plan?: PricingPlan;
+}
+
+const { page, courses, ui, categories, plan } = Astro.props;
+const sections = page.sections ?? [];
+const courseCount = courses.length;
+const directionCount = categories
+  ? categories.length
+  : new Set(courses.flatMap((course) => course.categoryIds)).size;
+const lessonCount = courses.reduce((sum, course) => sum + course.lessonCount, 0);
+const price = plan?.price ?? null;
+const priceText = price
+  ? new Intl.NumberFormat('ru-RU', {
+      style: 'currency',
+      currency: price.currency,
+      maximumFractionDigits: 0,
+    }).format(price.amount)
+  : null;
+const facts = [
+  {
+    value: String(courseCount),
+    label: pluralRu(courseCount, [ui.courseOne, ui.courseFew, ui.courseMany]),
+  },
+  {
+    value: String(directionCount),
+    label: pluralRu(directionCount, [ui.directionOne, ui.directionFew, ui.directionMany]),
+  },
+  {
+    value: String(lessonCount),
+    label: pluralRu(lessonCount, [ui.lessonOne, ui.lessonFew, ui.lessonMany]),
+  },
+  ...(priceText ? [{ value: priceText, label: ui.perMonth }] : []),
+];
+const featureIcons: readonly IconName[] = ['layers', 'book', 'clock', 'spark'];
+---
+
+{facts.length > 0 && (
+  <Section as="div" tone="muted" spacing="tight">
+    <Container>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {facts.map((fact) => (
+          <StatCard value={fact.value} label={fact.label} />
+        ))}
+      </div>
+    </Container>
+  </Section>
+)}
+{sections.map((section) => (
+  <Section id={section.id}>
+    <Container>
+      <div class="mx-auto max-w-4xl">
+        <SectionHeader title={section.title} />
+        {section.text && (
+          <p class="mt-5 max-w-3xl text-base leading-relaxed text-foreground md:text-lg">
+            {section.text}
+          </p>
+        )}
+        {section.items && section.items.length > 0 && (
+          <ul role="list" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {section.items.map((item, index) => (
+              <li>
+                <FeatureCard
+                  icon={featureIcons[index % featureIcons.length] ?? 'spark'}
+                  title={item.title}
+                  text={item.text}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Container>
+  </Section>
+))}

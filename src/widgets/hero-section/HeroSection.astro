@@ -1,0 +1,80 @@
+---
+import type { HeroContent, UiCopy } from '@/shared/api/content/types';
+import { routes } from '@/shared/config/routes';
+import Container from '@/shared/ui/container/Container.astro';
+import Eyebrow from '@/shared/ui/eyebrow/Eyebrow.astro';
+import Icon from '@/shared/ui/icon/Icon.astro';
+import ImageFrame from '@/shared/ui/image-frame/ImageFrame.astro';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+import StatItem from '@/shared/ui/stat-item/StatItem.astro';
+
+interface Fact {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  hero: HeroContent;
+  ui: UiCopy;
+  facts?: Fact[];
+  image?: string;
+}
+
+const { hero, ui, facts = [], image } = Astro.props;
+const illustration = image ?? '/assets/illustrations/ai-assistant.svg';
+const benefits = hero.benefits ?? [];
+---
+
+<section class="relative isolate overflow-hidden">
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 bg-mesh-soft opacity-70"
+  ></div>
+  <Container class="grid gap-10 py-[clamp(3rem,2.5rem+4vw,6rem)] lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-14">
+    <div class="flex flex-col items-start gap-5">
+      {hero.eyebrow && <Eyebrow text={hero.eyebrow} />}
+      <h1 class="text-display font-semibold leading-[1.05] tracking-tight text-foreground text-balance">
+        {hero.title}
+      </h1>
+      <p class="max-w-2xl text-lead leading-relaxed text-muted-foreground">{hero.lead}</p>
+      <div class="mt-2 flex flex-wrap items-center gap-3">
+        <LinkButton href={routes.courses} size="lg">
+          {ui.chooseCourse}
+        </LinkButton>
+        <LinkButton href="#steps" variant="outline" size="lg">
+          {ui.howItWorks}
+        </LinkButton>
+      </div>
+      {benefits.length > 0 && (
+        <ul role="list" class="flex flex-col gap-2.5 text-sm text-foreground sm:text-base">
+          {benefits.map((benefit) => (
+            <li class="flex items-start gap-2.5">
+              <Icon name="check" size={18} class="mt-0.5 text-primary" />
+              <span>{benefit}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {facts.length > 0 && (
+        <div class="mt-2 flex w-full flex-wrap gap-x-10 gap-y-5 border-t border-border pt-6">
+          {facts.map((fact) => (
+            <StatItem value={fact.value} label={fact.label} class="min-w-28" />
+          ))}
+        </div>
+      )}
+    </div>
+    <ImageFrame tone="accent" rounded="xl" class="p-6 sm:p-10">
+      <img
+        src={illustration}
+        alt=""
+        aria-hidden="true"
+        width="1024"
+        height="1024"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        class="mx-auto h-auto w-full max-w-xl"
+      />
+    </ImageFrame>
+  </Container>
+</section>

@@ -1,0 +1,52 @@
+---
+import type { UiCopy } from '@/shared/api/content/types';
+import Container from '@/shared/ui/container/Container.astro';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+import Section from '@/shared/ui/section/Section.astro';
+
+interface Props {
+  heading: string;
+  text?: string;
+  primaryLabel: string;
+  primaryHref: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
+  ui: UiCopy;
+}
+
+const { heading, text, primaryLabel, primaryHref, secondaryLabel, secondaryHref } = Astro.props;
+---
+
+<Section>
+  <Container>
+    <div class="relative isolate overflow-hidden rounded-xl bg-foreground px-6 py-12 text-background sm:px-10 md:px-14 md:py-16">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -right-16 -top-24 -z-10 size-72 rounded-full bg-primary/30 blur-3xl"
+      ></div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -bottom-28 -left-16 -z-10 size-80 rounded-full bg-highlight/10 blur-3xl"
+      ></div>
+      <div class="flex max-w-3xl flex-col items-start gap-4">
+        <h2 class="text-h2 font-semibold tracking-tight text-background text-balance">{heading}</h2>
+        {text && <p class="text-lead text-background/80">{text}</p>}
+        <div class="mt-2 flex flex-wrap items-center gap-3">
+          <LinkButton href={primaryHref} variant="highlight" size="lg">
+            {primaryLabel}
+          </LinkButton>
+          {secondaryLabel && secondaryHref && (
+            <LinkButton
+              href={secondaryHref}
+              variant="outline"
+              size="lg"
+              class="border-background/30 bg-transparent text-background hover:bg-background/10 hover:text-background"
+            >
+              {secondaryLabel}
+            </LinkButton>
+          )}
+        </div>
+      </div>
+    </div>
+  </Container>
+</Section>

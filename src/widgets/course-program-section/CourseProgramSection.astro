@@ -1,0 +1,37 @@
+---
+import type { Course, UiCopy } from '@/shared/api/content/types';
+import LessonItem from '@/entities/lesson-item/LessonItem.astro';
+import Container from '@/shared/ui/container/Container.astro';
+import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface Props {
+  id?: 'program';
+  heading: string;
+  lead?: string;
+  course: Course;
+  ui: UiCopy;
+}
+
+const { id = 'program', heading, lead, course, ui } = Astro.props;
+---
+
+<Section id={id}>
+  <Container>
+    <div class="mx-auto max-w-3xl">
+      <SectionHeader title={heading} lead={lead} />
+      <ol class="mt-8 flex flex-col gap-4">
+        {course.program.map((module, index) => (
+          <LessonItem
+            index={index + 1}
+            title={module.title}
+            topics={module.topics}
+            durationMinutes={module.durationMinutes}
+            isFree={module.isFree}
+            ui={ui}
+          />
+        ))}
+      </ol>
+    </div>
+  </Container>
+</Section>

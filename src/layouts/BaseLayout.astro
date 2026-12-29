@@ -1,0 +1,69 @@
+---
+import '@/styles/global.css';
+import SkipLink from '@/shared/ui/skip-link/SkipLink.astro';
+import type { SeoMeta, UiCopy } from '@/shared/api/content/types';
+import { buildMeta } from '@/shared/seo/meta';
+import { serializeJsonLd } from '@/shared/seo/jsonld';
+
+interface Props {
+  seo: SeoMeta;
+  path: string;
+  ogImage: string;
+  ogImageAlt?: string;
+  jsonLd?: unknown[];
+  ui: UiCopy;
+  siteName: string;
+}
+
+const { seo, path, ogImage, ogImageAlt, jsonLd = [], ui, siteName } = Astro.props;
+const meta = buildMeta({ seo, path, siteName, ogImage, ogImageAlt });
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <meta name="robots" content={meta.robots} />
+    <link rel="canonical" href={meta.canonical} />
+    <meta property="og:type" content={meta.og.type} />
+    <meta property="og:site_name" content={meta.og.siteName} />
+    <meta property="og:title" content={meta.og.title} />
+    <meta property="og:description" content={meta.og.description} />
+    <meta property="og:url" content={meta.og.url} />
+    <meta property="og:locale" content={meta.og.locale} />
+    <meta property="og:image" content={meta.og.image} />
+    <meta property="og:image:width" content={String(meta.og.imageWidth)} />
+    <meta property="og:image:height" content={String(meta.og.imageHeight)} />
+    <meta property="og:image:alt" content={meta.og.imageAlt} />
+    <meta name="twitter:card" content={meta.twitter.card} />
+    <meta name="twitter:title" content={meta.twitter.title} />
+    <meta name="twitter:description" content={meta.twitter.description} />
+    <meta name="twitter:image" content={meta.twitter.image} />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="/fonts/onest-cyrillic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#17181c" />
+    {jsonLd.map((schema) => (
+      <script type="application/ld+json" set:html={serializeJsonLd(schema)} />
+    ))}
+    <slot name="head" />
+  </head>
+  <body>
+    <SkipLink href="#content" label={ui.skipToContent} />
+    <slot name="header" />
+    <main id="content">
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>

@@ -1,0 +1,36 @@
+---
+import IconBadge from '@/shared/ui/icon-badge/IconBadge.astro';
+import type { IconName } from '@/shared/ui/icon/icons';
+
+interface Props {
+  label: string;
+  value: string;
+  icon: IconName;
+  href?: string;
+  note?: string;
+  class?: string;
+}
+
+const { label, value, icon, href, note, class: className } = Astro.props;
+const isExternal = typeof href === 'string' && /^https?:\/\//.test(href);
+---
+
+<div class:list={['flex gap-4', className]}>
+  <IconBadge icon={icon} size="md" tone="accent" />
+  <div class="flex min-w-0 flex-col gap-0.5">
+    <p class="text-sm text-muted-foreground">{label}</p>
+    {href ? (
+      <a
+        href={href}
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noopener noreferrer' : undefined}
+        class="inline-flex min-h-11 items-center break-words text-base font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        {value}
+      </a>
+    ) : (
+      <p class="break-words text-base font-medium text-foreground">{value}</p>
+    )}
+    {note && <p class="text-sm text-muted-foreground">{note}</p>}
+  </div>
+</div>

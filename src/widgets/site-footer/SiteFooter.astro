@@ -1,0 +1,123 @@
+---
+import type { SiteSettings } from '@/shared/api/content/types';
+import { routes } from '@/shared/config/routes';
+import Container from '@/shared/ui/container/Container.astro';
+import Icon from '@/shared/ui/icon/Icon.astro';
+
+interface Props {
+  site: SiteSettings;
+}
+
+const { site } = Astro.props;
+const ui = site.ui;
+const contacts = site.contacts;
+const navLinks =
+  site.footerNav && site.footerNav.length > 0
+    ? site.footerNav
+    : site.nav.map((group) => ({ label: group.label, href: group.href }));
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-white/10 bg-foreground text-background">
+  <Container class="py-[clamp(2.5rem,2rem+2vw,4rem)]">
+    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
+      <div class="flex flex-col gap-4">
+        <a
+          href={routes.home}
+          class="inline-flex w-fit items-center rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+        >
+          <img
+            src="/assets/brand/logo-aicraft-480.png"
+            alt={site.brand.name}
+            width="480"
+            height="160"
+            loading="lazy"
+            decoding="async"
+            class="h-9 w-auto"
+          />
+        </a>
+        <p class="max-w-sm text-sm leading-relaxed text-background/70">{site.brand.description}</p>
+      </div>
+      <div>
+        <p class="text-sm font-semibold tracking-tight text-background">{ui.footerNavTitle}</p>
+        <nav aria-label={ui.footerNavLabel} class="mt-3">
+          <ul role="list" class="flex flex-col">
+            {navLinks.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="inline-flex min-h-11 items-center rounded-sm text-sm text-background/70 transition-colors hover:text-highlight focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <div>
+        <p class="text-sm font-semibold tracking-tight text-background">{ui.contactsTitle}</p>
+        <ul role="list" class="mt-3 flex flex-col gap-2">
+          {contacts.emails.map((item) => (
+            <li class="flex flex-col">
+              <span class="text-xs text-background/65">{item.label}</span>
+              <a
+                href={`mailto:${item.email}`}
+                class="inline-flex min-h-11 items-center break-words text-sm font-medium text-background transition-colors hover:text-highlight focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+              >
+                {item.email}
+              </a>
+            </li>
+          ))}
+          {contacts.telegram && (
+            <li class="flex flex-col">
+              <span class="text-xs text-background/65">{ui.telegramLabel}</span>
+              <a
+                href={contacts.telegram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-11 items-center gap-1.5 break-words text-sm font-medium text-background transition-colors hover:text-highlight focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+              >
+                <span>{contacts.telegram.label}</span>
+                <Icon name="arrow-up-right" size={14} />
+              </a>
+            </li>
+          )}
+        </ul>
+      </div>
+      <div>
+        <p class="text-sm font-semibold tracking-tight text-background">{ui.requisitesTitle}</p>
+        <dl class="mt-3 flex flex-col gap-3">
+          <div class="flex flex-col gap-0.5">
+            <dt class="text-xs text-background/65">{ui.legalNameLabel}</dt>
+            <dd class="text-sm text-background">{contacts.legal.legalName}</dd>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <dt class="text-xs text-background/65">{ui.legalStatus}</dt>
+            <dd class="text-sm text-background">{contacts.legal.status}</dd>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <dt class="text-xs text-background/65">{ui.innLabel}</dt>
+            <dd class="text-sm text-background">{contacts.legal.inn}</dd>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <dt class="text-xs text-background/65">{ui.emailLabel}</dt>
+            <dd class="text-sm text-background">
+              <a
+                href={`mailto:${contacts.legal.email}`}
+                class="inline-flex min-h-11 items-center break-words rounded-sm transition-colors hover:text-highlight focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+              >
+                {contacts.legal.email}
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+    <div class="mt-10 border-t border-white/10 pt-6">
+      <p class="text-sm text-background/65">
+        © {year} {ui.footerRights}
+      </p>
+    </div>
+  </Container>
+</footer>

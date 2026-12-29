@@ -1,0 +1,115 @@
+---
+import type { Category, SiteSettings } from '@/shared/api/content/types';
+import MobileMenu from '@/features/mobile-menu/MobileMenu.astro';
+import { routes } from '@/shared/config/routes';
+import Container from '@/shared/ui/container/Container.astro';
+import Icon from '@/shared/ui/icon/Icon.astro';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+
+interface Props {
+  site: SiteSettings;
+  categories: Category[];
+}
+
+const { site } = Astro.props;
+const ui = site.ui;
+---
+
+<header class="sticky top-0 z-40 border-b border-white/10 bg-foreground text-background">
+  <Container class="flex h-[72px] items-center justify-between gap-4">
+    <a
+      href={routes.home}
+      class="inline-flex shrink-0 items-center rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+    >
+      <img
+        src="/assets/brand/logo-aicraft-480.png"
+        alt={site.brand.name}
+        width="480"
+        height="160"
+        class="h-9 w-auto"
+      />
+    </a>
+    <nav aria-label={ui.mainNavLabel} class="hidden lg:flex">
+      <ul role="list" class="flex items-center gap-1">
+        {site.nav.map((group) => (
+          <li>
+            {group.items && group.items.length > 0 ? (
+              <details data-nav-menu class="group relative">
+                <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-4 text-sm font-medium text-background/75 transition-colors hover:bg-white/10 hover:text-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-foreground [&::-webkit-details-marker]:hidden">
+                  <span>{group.label}</span>
+                  <Icon
+                    name="chevron-down"
+                    size={16}
+                    class="text-background/60 transition-transform duration-200 group-open:rotate-180"
+                  />
+                </summary>
+                <div class="absolute left-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-card p-2 text-foreground shadow-soft">
+                  <ul role="list" class="flex flex-col">
+                    <li>
+                      <a
+                        href={group.href}
+                        class="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                      >
+                        {ui.allCourses}
+                      </a>
+                    </li>
+                    {group.items.map((item) => (
+                      <li>
+                        <a
+                          href={item.href}
+                          class="flex min-h-11 items-center rounded-lg px-3 text-sm text-foreground transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+                        >
+                          {item.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+            ) : (
+              <a
+                href={group.href}
+                class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-background/75 transition-colors hover:bg-white/10 hover:text-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
+              >
+                {group.label}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="flex shrink-0 items-center gap-2">
+      <LinkButton
+        href={routes.courses}
+        size="sm"
+        variant="highlight"
+        class="focus-visible:ring-highlight focus-visible:ring-offset-foreground"
+      >
+        {ui.chooseCourse}
+      </LinkButton>
+      <MobileMenu groups={site.nav} ui={ui} />
+    </div>
+  </Container>
+</header>
+<script>
+  const menus = document.querySelectorAll<HTMLDetailsElement>('details[data-nav-menu]');
+  for (const details of menus) {
+    const summary = details.querySelector<HTMLElement>('summary');
+    details.addEventListener('toggle', () => {
+      if (!details.open) return;
+      for (const other of menus) {
+        if (other !== details) other.open = false;
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !details.open) return;
+      event.preventDefault();
+      details.open = false;
+      summary?.focus();
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!details.open) return;
+      if (event.target instanceof Node && !details.contains(event.target)) details.open = false;
+    });
+  }
+</script>

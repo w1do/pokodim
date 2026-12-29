@@ -1,0 +1,55 @@
+---
+import type { Category, Course, UiCopy } from '@/shared/api/content/types';
+import CourseCard from '@/entities/course-card/CourseCard.astro';
+import { routes } from '@/shared/config/routes';
+import Container from '@/shared/ui/container/Container.astro';
+import LinkArrow from '@/shared/ui/link-arrow/LinkArrow.astro';
+import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface Props {
+  eyebrow?: string;
+  heading: string;
+  lead?: string;
+  courses: Course[];
+  categories: Category[];
+  ui: UiCopy;
+  showAllLabel?: string;
+  allHref?: string;
+}
+
+const {
+  eyebrow,
+  heading,
+  lead,
+  courses,
+  categories,
+  ui,
+  showAllLabel,
+  allHref = routes.courses,
+} = Astro.props;
+const categoryById = new Map(categories.map((category) => [category.id, category]));
+
+function categoryFor(course: Course): Category | undefined {
+  for (const categoryId of course.categoryIds) {
+    const category = categoryById.get(categoryId);
+    if (category) return category;
+  }
+  return undefined;
+}
+---
+
+<Section>
+  <Container class="flex flex-col gap-10">
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead}>
+      <Fragment slot="actions">
+        <LinkArrow href={allHref} label={showAllLabel ?? ui.allCourses} class="min-h-11" />
+      </Fragment>
+    </SectionHeader>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {courses.map((course) => (
+        <CourseCard course={course} category={categoryFor(course)} ui={ui} />
+      ))}
+    </div>
+  </Container>
+</Section>

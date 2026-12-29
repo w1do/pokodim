@@ -1,0 +1,34 @@
+---
+import type { FaqItem, UiCopy } from '@/shared/api/content/types';
+import FaqAccordion from '@/features/faq-accordion/FaqAccordion.astro';
+import { routes } from '@/shared/config/routes';
+import Container from '@/shared/ui/container/Container.astro';
+import LinkArrow from '@/shared/ui/link-arrow/LinkArrow.astro';
+import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  heading: string;
+  lead?: string;
+  items: FaqItem[];
+  ui: UiCopy;
+  showAll?: boolean;
+  showAllLabel?: string;
+}
+
+const { id, eyebrow, heading, lead, items, ui, showAll = false, showAllLabel } = Astro.props;
+---
+
+<Section id={id}>
+  <Container>
+    <div class="mx-auto flex max-w-3xl flex-col gap-8">
+      <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} />
+      <FaqAccordion items={items} ariaLabel={heading} />
+      {showAll && (
+        <LinkArrow href={routes.faq} label={showAllLabel ?? ui.readFaq} class="min-h-11 w-fit" />
+      )}
+    </div>
+  </Container>
+</Section>

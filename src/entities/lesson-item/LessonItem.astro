@@ -1,0 +1,73 @@
+---
+import type { UiCopy } from '@/shared/api/content/types';
+import { formatDuration } from '@/shared/lib/format';
+import { badgeVariants } from '@/shared/ui/badge';
+import Icon from '@/shared/ui/icon/Icon.astro';
+
+interface Props {
+  index: number;
+  title: string;
+  topics: string[];
+  durationMinutes?: number;
+  isFree?: boolean;
+  ui: UiCopy;
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  class?: string;
+}
+
+const {
+  index,
+  title,
+  topics,
+  durationMinutes,
+  isFree = false,
+  ui,
+  headingLevel = 'h3',
+  class: className,
+} = Astro.props;
+const Heading = headingLevel;
+const number = String(index).padStart(2, '0');
+const hasDuration = typeof durationMinutes === 'number' && durationMinutes > 0;
+---
+
+<li
+  class:list={[
+    'flex list-none flex-col gap-3 rounded-lg border border-border bg-card p-5 text-card-foreground shadow-card',
+    className,
+  ]}
+>
+  <div class="flex items-start gap-3">
+    <span
+      aria-hidden="true"
+      class="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold tabular-nums text-secondary-foreground"
+    >
+      {number}
+    </span>
+    <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <Heading class="text-base font-semibold leading-snug tracking-tight text-foreground md:text-lg">
+          <span class="sr-only">
+            {ui.lessonLabel} {index}:{' '}
+          </span>
+          {title}
+        </Heading>
+        {isFree && (
+          <span class={badgeVariants({ variant: 'highlight' })}>{ui.freeLessonBadge}</span>
+        )}
+      </div>
+      {hasDuration && typeof durationMinutes === 'number' && (
+        <p class="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+          <Icon name="clock" size={14} />
+          <span>{formatDuration(durationMinutes)}</span>
+        </p>
+      )}
+    </div>
+  </div>
+  {topics.length > 0 && (
+    <ul class="flex list-disc flex-col gap-1 pl-5 text-sm leading-relaxed text-muted-foreground marker:text-primary">
+      {topics.map((topic) => (
+        <li>{topic}</li>
+      ))}
+    </ul>
+  )}
+</li>

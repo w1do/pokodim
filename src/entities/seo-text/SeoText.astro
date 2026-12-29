@@ -1,0 +1,17 @@
+---
+import Prose from '@/shared/ui/prose/Prose.astro';
+
+interface Props {
+  html: string;
+  class?: string;
+  ariaLabel?: string;
+}
+
+const { html, class: className, ariaLabel } = Astro.props;
+---
+
+<div role={ariaLabel ? 'region' : undefined} aria-label={ariaLabel} class:list={[className]}>
+  <Prose>
+    <Fragment set:html={html} />
+  </Prose>
+</div>

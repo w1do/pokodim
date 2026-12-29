@@ -1,0 +1,58 @@
+---
+import type { Category, UiCopy } from '@/shared/api/content/types';
+import { courseFilterPath } from '@/shared/config/routes';
+import { pluralRu } from '@/shared/lib/format';
+import Icon from '@/shared/ui/icon/Icon.astro';
+
+interface Props {
+  category: Category;
+  courseCount: number;
+  ui: UiCopy;
+  headingLevel?: 'h2' | 'h3';
+  class?: string;
+}
+
+const { category, courseCount, ui, headingLevel = 'h3', class: className } = Astro.props;
+const Heading = headingLevel;
+const href = courseFilterPath(category.slug);
+const coursesLabel = `${courseCount} ${pluralRu(courseCount, [
+  ui.courseOne,
+  ui.courseFew,
+  ui.courseMany,
+])}`;
+---
+
+<a
+  href={href}
+  data-category-card
+  data-category-slug={category.slug}
+  class:list={[
+    'group flex h-full flex-col gap-4 rounded-lg border border-border bg-card p-5 text-card-foreground shadow-card transition duration-200 ease-out hover:border-primary/40 hover:shadow-soft focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:p-6',
+    className,
+  ]}
+>
+  <img
+    src={category.icon}
+    alt=""
+    width="48"
+    height="48"
+    loading="lazy"
+    decoding="async"
+    class="size-12 shrink-0 object-contain"
+  />
+  <div class="flex flex-1 flex-col gap-2">
+    <Heading class="text-lg font-semibold tracking-tight text-foreground md:text-xl">
+      {category.title}
+    </Heading>
+    <p class="text-sm leading-relaxed text-muted-foreground">{category.description}</p>
+    <p class="text-sm text-muted-foreground">{coursesLabel}</p>
+  </div>
+  <span class="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+    {ui.moreDetails}
+    <Icon
+      name="arrow-right"
+      size={16}
+      class="transition-transform duration-200 group-hover:translate-x-0.5"
+    />
+  </span>
+</a>

@@ -1,0 +1,34 @@
+---
+import type { UiCopy } from '@/shared/api/content/types';
+import StepItem from '@/entities/step-item/StepItem.astro';
+import Container from '@/shared/ui/container/Container.astro';
+import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface StepEntry {
+  title: string;
+  text: string;
+}
+
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  heading: string;
+  lead?: string;
+  items: StepEntry[];
+  ui: UiCopy;
+}
+
+const { id = 'steps', eyebrow, heading, lead, items } = Astro.props;
+---
+
+<Section id={id}>
+  <Container class="flex flex-col gap-10">
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} />
+    <ol class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {items.map((item, index) => (
+        <StepItem index={index + 1} title={item.title} text={item.text} />
+      ))}
+    </ol>
+  </Container>
+</Section>

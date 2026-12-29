@@ -1,0 +1,53 @@
+---
+import type { Category, Course, UiCopy } from '@/shared/api/content/types';
+import CourseCover from '@/entities/course-cover/CourseCover.astro';
+import CourseFacts from '@/entities/course-facts/CourseFacts.astro';
+import { routes } from '@/shared/config/routes';
+import { badgeVariants } from '@/shared/ui/badge';
+import Breadcrumbs from '@/shared/ui/breadcrumbs/Breadcrumbs.astro';
+import Container from '@/shared/ui/container/Container.astro';
+import ImageFrame from '@/shared/ui/image-frame/ImageFrame.astro';
+import LinkArrow from '@/shared/ui/link-arrow/LinkArrow.astro';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+import Section from '@/shared/ui/section/Section.astro';
+
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  course: Course;
+  category?: Category;
+  ui: UiCopy;
+  breadcrumbs: BreadcrumbItem[];
+  breadcrumbsLabel: string;
+}
+
+const { course, category, ui, breadcrumbs, breadcrumbsLabel } = Astro.props;
+---
+
+<Section class="relative isolate overflow-hidden">
+  <Container>
+    <Breadcrumbs items={breadcrumbs} ariaLabel={breadcrumbsLabel} class="mb-8" />
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-14">
+      <div class="flex flex-col items-start gap-5">
+        {category && <span class={badgeVariants({ variant: 'accent' })}>{category.title}</span>}
+        <h1 class="text-display font-semibold tracking-tight text-foreground text-balance">
+          {course.title}
+        </h1>
+        <p class="max-w-2xl text-lead text-muted-foreground">{course.summary}</p>
+        <CourseFacts course={course} ui={ui} class="w-full" />
+        <div class="mt-1 flex flex-wrap items-center gap-4">
+          <LinkButton href={routes.pricing} size="lg">
+            {ui.startLearning}
+          </LinkButton>
+          <LinkArrow href="#program" label={ui.viewProgram} class="min-h-11" />
+        </div>
+      </div>
+      <ImageFrame tone="accent" rounded="xl" class="p-2 sm:p-4">
+        <CourseCover cover={course.cover} priority rounded="lg" />
+      </ImageFrame>
+    </div>
+  </Container>
+</Section>

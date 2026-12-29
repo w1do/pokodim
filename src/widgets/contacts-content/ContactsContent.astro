@@ -1,0 +1,122 @@
+---
+import type { ContactEmail, LegalInfo, TelegramLink, UiCopy } from '@/shared/api/content/types';
+import ContactChannels from '@/features/contact-channels/ContactChannels.astro';
+import Container from '@/shared/ui/container/Container.astro';
+import type { IconName } from '@/shared/ui/icon/icons';
+import Section from '@/shared/ui/section/Section.astro';
+
+interface Channel {
+  label: string;
+  value: string;
+  href?: string;
+  icon: IconName;
+  note?: string;
+}
+
+interface Props {
+  emails: ContactEmail[];
+  telegram?: TelegramLink;
+  address?: string;
+  legal: LegalInfo;
+  ui: UiCopy;
+  channelsHeading?: string;
+  requisitesHeading?: string;
+  channelsId?: string;
+  requisitesId?: string;
+}
+
+const {
+  emails,
+  telegram,
+  address,
+  legal,
+  ui,
+  channelsHeading,
+  requisitesHeading,
+  channelsId,
+  requisitesId,
+} = Astro.props;
+const channels: Channel[] = [
+  ...emails.map((item) => ({
+    label: item.label,
+    value: item.email,
+    href: `mailto:${item.email}`,
+    icon: 'mail' as const,
+    note: item.note,
+  })),
+  ...(telegram
+    ? [
+        {
+          label: ui.telegramLabel,
+          value: telegram.label,
+          href: telegram.url,
+          icon: 'send' as const,
+        },
+      ]
+    : []),
+  ...(address
+    ? [
+        {
+          label: ui.addressLabel,
+          value: address,
+          icon: 'map-pin' as const,
+        },
+      ]
+    : []),
+];
+const channelsTitle = channelsHeading ?? ui.contactChannelsTitle;
+const requisitesTitle = requisitesHeading ?? ui.requisitesTitle;
+---
+
+<Section id={channelsId} spacing="tight">
+  <Container>
+    <div class="mx-auto max-w-4xl">
+      <h2 class="text-h2 font-semibold tracking-tight text-foreground text-balance">
+        {channelsTitle}
+      </h2>
+      <ContactChannels channels={channels} ariaLabel={channelsTitle} class="mt-8" />
+    </div>
+  </Container>
+</Section>
+<Section id={requisitesId} tone="muted" spacing="tight">
+  <Container>
+    <div class="mx-auto max-w-4xl">
+      <h2 class="text-h2 font-semibold tracking-tight text-foreground text-balance">
+        {requisitesTitle}
+      </h2>
+      <dl class="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        <div class="flex flex-col gap-1 border-b border-border pb-4">
+          <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {ui.legalNameLabel}
+          </dt>
+          <dd class="text-base font-medium text-foreground">{legal.legalName}</dd>
+        </div>
+        <div class="flex flex-col gap-1 border-b border-border pb-4">
+          <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {ui.legalStatus}
+          </dt>
+          <dd class="text-base font-medium text-foreground">{legal.status}</dd>
+        </div>
+        <div class="flex flex-col gap-1 border-b border-border pb-4">
+          <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {ui.innLabel}
+          </dt>
+          <dd class="text-base font-medium text-foreground">{legal.inn}</dd>
+        </div>
+        <div class="flex flex-col gap-1 border-b border-border pb-4">
+          <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            {ui.emailLabel}
+          </dt>
+          <dd class="text-base font-medium text-foreground">
+            <a
+              href={`mailto:${legal.email}`}
+              class="inline-flex min-h-11 items-center break-words rounded-sm transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              {legal.email}
+            </a>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </Container>
+</Section>

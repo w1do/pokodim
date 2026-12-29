@@ -1,0 +1,23 @@
+---
+import IconBadge from '@/shared/ui/icon-badge/IconBadge.astro';
+import type { IconName } from '@/shared/ui/icon/icons';
+
+interface Props {
+  icon: IconName;
+  title: string;
+  text: string;
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  class?: string;
+}
+
+const { icon, title, text, headingLevel = 'h3', class: className } = Astro.props;
+const Heading = headingLevel;
+---
+
+<article class:list={['flex gap-4', className]}>
+  <IconBadge icon={icon} size="md" tone="accent" />
+  <div class="flex flex-col gap-1.5">
+    <Heading class="text-lg font-semibold tracking-tight text-foreground">{title}</Heading>
+    <p class="text-sm leading-relaxed text-muted-foreground md:text-base">{text}</p>
+  </div>
+</article>

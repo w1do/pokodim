@@ -1,0 +1,31 @@
+---
+import type { UiCopy } from '@/shared/api/content/types';
+import { routes } from '@/shared/config/routes';
+import Container from '@/shared/ui/container/Container.astro';
+import LinkArrow from '@/shared/ui/link-arrow/LinkArrow.astro';
+import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface Props {
+  id?: 'instructors';
+  heading: string;
+  ui: UiCopy;
+}
+
+const { id = 'instructors', heading, ui } = Astro.props;
+---
+
+<Section id={id}>
+  <Container>
+    <div class="mx-auto max-w-3xl">
+      <SectionHeader title={heading} />
+      <div class="mt-8 flex flex-col gap-3 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-card md:p-8">
+        <p class="text-lg font-semibold tracking-tight text-foreground">{ui.mentorsEmptyTitle}</p>
+        <p class="text-base leading-relaxed text-muted-foreground">{ui.mentorsEmptyText}</p>
+        <div class="mt-1">
+          <LinkArrow href={routes.mentors} label={ui.moreDetails} class="min-h-11" />
+        </div>
+      </div>
+    </div>
+  </Container>
+</Section>

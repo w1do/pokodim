@@ -1,0 +1,97 @@
+---
+import type { NavGroup, UiCopy } from '@/shared/api/content/types';
+import { routes } from '@/shared/config/routes';
+import Icon from '@/shared/ui/icon/Icon.astro';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+
+interface Props {
+  groups: NavGroup[];
+  ui: UiCopy;
+  className?: string;
+}
+
+const { groups, ui, className } = Astro.props;
+const linkClassName =
+  'flex min-h-11 items-center rounded-lg px-3 text-base font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card';
+---
+
+<details data-mobile-menu class:list={['group/mobile relative lg:hidden', className]}>
+  <summary
+    aria-label={ui.openMenu}
+    data-label-open={ui.openMenu}
+    data-label-close={ui.closeMenu}
+    class="flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-white/20 bg-white/10 text-background transition-colors hover:bg-white/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-foreground [&::-webkit-details-marker]:hidden"
+  >
+    <Icon name="menu" size={20} class="group-open/mobile:hidden" />
+    <Icon name="close" size={20} class="hidden group-open/mobile:block" />
+  </summary>
+  <div class="absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-card p-4 text-foreground shadow-soft">
+    <nav aria-label={ui.mobileNavLabel} class="flex flex-col gap-1">
+      <ul role="list" class="flex flex-col gap-1">
+        {groups.map((group) => (
+          <li>
+            {group.items && group.items.length > 0 ? (
+              <details class="group/sub">
+                <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 text-base font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card [&::-webkit-details-marker]:hidden">
+                  <span>{group.label}</span>
+                  <Icon
+                    name="chevron-down"
+                    size={18}
+                    class="text-muted-foreground transition-transform duration-200 group-open/sub:rotate-180"
+                  />
+                </summary>
+                <ul role="list" class="mt-1 flex flex-col gap-1 border-l border-border pl-3">
+                  <li>
+                    <a href={group.href} class={linkClassName}>
+                      {group.label}
+                    </a>
+                  </li>
+                  {group.items.map((item) => (
+                    <li>
+                      <a href={item.href} class={linkClassName}>
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : (
+              <a href={group.href} class={linkClassName}>
+                {group.label}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <LinkButton href={routes.courses} class="mt-4 w-full">
+      {ui.chooseCourse}
+    </LinkButton>
+  </div>
+</details>
+<script>
+  const menus = document.querySelectorAll<HTMLDetailsElement>('details[data-mobile-menu]');
+  for (const details of menus) {
+    const summary = details.querySelector<HTMLElement>('summary');
+    if (!summary) continue;
+    const syncLabel = () => {
+      const label = details.open ? summary.dataset.labelClose : summary.dataset.labelOpen;
+      if (label) summary.setAttribute('aria-label', label);
+    };
+    details.addEventListener('toggle', syncLabel);
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !details.open) return;
+      event.preventDefault();
+      details.open = false;
+      syncLabel();
+      summary.focus();
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!details.open) return;
+      if (event.target instanceof Node && !details.contains(event.target)) {
+        details.open = false;
+        syncLabel();
+      }
+    });
+  }
+</script>

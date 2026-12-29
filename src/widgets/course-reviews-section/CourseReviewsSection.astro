@@ -1,0 +1,26 @@
+---
+import type { UiCopy } from '@/shared/api/content/types';
+import Container from '@/shared/ui/container/Container.astro';
+import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface Props {
+  id?: 'reviews';
+  heading: string;
+  ui: UiCopy;
+}
+
+const { id = 'reviews', heading, ui } = Astro.props;
+---
+
+<Section id={id}>
+  <Container>
+    <div class="mx-auto max-w-3xl">
+      <SectionHeader title={heading} />
+      <div class="mt-8 flex flex-col gap-3 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-card md:p-8">
+        <p class="text-lg font-semibold tracking-tight text-foreground">{ui.reviewsEmptyTitle}</p>
+        <p class="text-base leading-relaxed text-muted-foreground">{ui.reviewsEmptyText}</p>
+      </div>
+    </div>
+  </Container>
+</Section>
