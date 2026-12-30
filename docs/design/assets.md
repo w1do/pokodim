@@ -2,86 +2,113 @@
 
 Все ассеты локальные и лежат в `public/`; хотлинков и внешних CDN нет. Пути в разметке
 начинаются с `/assets/...` или `/fonts/...`. Для содержательных изображений `alt` задаётся
-в контенте; декоративные иллюстрации и иконки имеют пустой `alt`/`aria-hidden`.
+в контенте; декоративные иллюстрации и иконки имеют пустой `alt` и/или `aria-hidden`.
 
-Источники: бренд-файлы побайтово совпадают с файлами `w1do-frontend`; для иллюстраций и
-иконок точные `object_key` media-assets в репозитории не зафиксированы — это пробел аудита.
-Там, где есть совпадение по имени и содержанию с `w1do-frontend/public/images/...`, оно
-указано как вероятный исходник, а не как подтверждённый `object_key`.
+Источники: бренд-файлы сверялись с `w1do-frontend`; для иллюстраций и иконок точные
+`object_key` media-assets в репозитории не зафиксированы — это пробел аудита. Исходные
+чёрно-белые иллюстрации (`ai-assistant.svg`, `machine-learning.svg`, `generative-ai.svg`,
+`web-app-development.svg`, `ai-automation.svg`, `agentic-ai.svg`, `app-development.svg`,
+`web-designing.svg`) удалены в редизайне #114; вместо них используются раскрашенные копии и
+сцены `scene-about-*`.
 
 ## Бренд
 
-| Файл | Размер | Формат | Источник | Назначение |
-|---|---|---|---|---|
-| `public/assets/brand/logo-aicraft-480.png` | 480×160, 34 788 Б | PNG RGBA | Побайтово совпадает с `w1do-frontend/public/images/logo-aicraft-480.png` | Логотип в шапке и футере (`h-9 w-auto`), логотип в JSON-LD `Organization` |
-| `public/assets/brand/logo-aicraft.png` | 2172×724, 405 344 Б | PNG RGBA | Побайтово совпадает с `w1do-frontend/public/images/logo-aicraft.png` | Не используется; полноразмерный оригинал |
-| `public/favicon.png` | 120×120, 2 728 Б | PNG RGB | Не зафиксирован; совпадает по размеру с apple-touch-icon | Favicon (`/favicon.png`) |
-| `public/apple-touch-icon.png` | 120×120, 2 728 Б | PNG RGB | Не зафиксирован | Apple touch icon |
+| Файл | Размер | Формат | Где используется |
+|---|---|---|---|
+| `public/assets/brand/logo-aicraft-480.png` | 480×160, 34 788 Б | PNG RGBA | Логотип в плавающей шапке главной (`SiteHeader variant="floating"`) и в JSON-LD `Organization` |
+| `public/assets/brand/logo-aicraft-dark.png` | 480×160, 27 274 Б | PNG RGBA | Тёмный логотип по умолчанию в `Logo` (обычная шапка и футер) |
+| `public/assets/brand/logo-aicraft.png` | 2172×724, 405 344 Б | PNG RGBA | Не используется; полноразмерный оригинал |
+| `public/favicon.png` | 120×120, 2 728 Б | PNG RGB | Favicon (`/favicon.png`) |
+| `public/apple-touch-icon.png` | 120×120, 2 728 Б | PNG RGB | Apple touch icon |
 
 ## Иллюстрации (`public/assets/illustrations/`)
 
-| Файл | viewBox / размер | Байт | Где используется | Источник |
-|---|---|---:|---|---|
-| `ai-assistant.svg` | 1024×1024 | 20 804 | Hero главной, обложка курса `chatgpt-dlya-raboty` | Вероятно `w1do-frontend/public/images/assistant-robot.svg` (20 758 Б); побайтово не совпадает |
-| `machine-learning.svg` | 1300×1300 | 109 250 | Обложка `neyroseti-s-nulya` | Вероятно `w1do-frontend/public/images/blog/machine-learning.svg` (110 812 Б) |
-| `generative-ai.svg` | 1300×1300 | 68 534 | Обложка `video-s-ii` | Вероятно `w1do-frontend/public/images/blog/generative-ai.svg` (69 587 Б) |
-| `web-app-development.svg` | 1300×1300 | 90 700 | Обложка `sayt-s-ii` | Вероятно `w1do-frontend/public/images/blog/web-and-app-development.svg` (91 977 Б) |
-| `ai-automation.svg` | 1300×1300 | 136 171 | Обложка `avtomatizatsiya-s-ii` | Вероятно `w1do-frontend/public/images/blog/ai-and-automation.svg` (138 139 Б) |
-| `agentic-ai.svg` | 1300×1300 | 112 943 | Обложка `ii-agenty-i-mcp` | Вероятно `w1do-frontend/public/images/blog/agentic-ai.svg` (114 463 Б) |
-| `app-development.svg` | 1024×1024 | 75 396 | Не используется | Не зафиксирован |
-| `web-designing.svg` | 1300×1300 | 84 947 | Не используется | Вероятно `w1do-frontend/public/images/blog/web-designing.svg` (86 192 Б) |
+### Используемые (12)
 
-Иллюстрации — исходные SVG-файлы без растеризации; `alt` для обложек курсов задан в
-`src/content/courses.ts`, для hero — пустой `alt` и `aria-hidden` (декоративная).
+| Файл | viewBox / размер | Байт | Где используется | Происхождение |
+|---|---|---:|---|---|
+| `hero-robot.svg` | viewBox 285.8 111.7 488.3 838.1 | 10 102 | Hero главной (`HeroSection`) | Раскрашенная и обрезанная копия прежней `ai-assistant.svg` |
+| `scene-about-web-designing.svg` | 620×956 | 26 055 | `AboutSection` (коллаж главной, первая плитка) | Собственная сцена проекта вместо прежней `web-designing.svg` |
+| `scene-about-app-development.svg` | 620×462 | 23 204 | `AboutSection` (коллаж главной, вторая плитка) | Собственная сцена проекта вместо прежней `app-development.svg` |
+| `scene-about-machine-learning.svg` | 620×462 | 38 831 | `AboutSection` (коллаж главной, третья плитка) | Собственная сцена проекта вместо прежней `machine-learning.svg` |
+| `color-web-designing.svg` | 1300×1300 | 25 045 | `AboutContent` (`/about/`, изображение блока «О школе») | Раскрашенная копия прежней `web-designing.svg` |
+| `color-app-development.svg` | 1024×1024 | 22 424 | `FeaturesSection` (главная), `ContactsContent` (`/contacts/`) | Раскрашенная копия прежней `app-development.svg` |
+| `cover-ai-assistant.svg` | 800×450 | 9 959 | Обложка курса `chatgpt-dlya-raboty` | Раскрашенная копия прежней `ai-assistant.svg` |
+| `cover-machine-learning.svg` | 800×450 | 38 035 | Обложка курса `neyroseti-s-nulya` | Раскрашенная копия прежней `machine-learning.svg` |
+| `cover-generative-ai.svg` | 800×450 | 26 493 | Обложка курса `video-s-ii` | Раскрашенная копия прежней `generative-ai.svg` |
+| `cover-web-app-development.svg` | 800×450 | 25 446 | Обложка курса `sayt-s-ii` | Раскрашенная копия прежней `web-app-development.svg` |
+| `cover-ai-automation.svg` | 800×450 | 36 626 | Обложка курса `avtomatizatsiya-s-ii` | Раскрашенная копия прежней `ai-automation.svg` |
+| `cover-agentic-ai.svg` | 800×450 | 36 569 | Обложка курса `ii-agenty-i-mcp` | Раскрашенная копия прежней `agentic-ai.svg` |
+
+### Не используется (1)
+
+| Файл | viewBox / размер | Байт | Примечание |
+|---|---|---:|---|
+| `color-machine-learning.svg` | 1300×1300 | 38 051 | Раскрашенная копия прежней `machine-learning.svg`; в разметке не используется (коллаж «О школе» переведён на `scene-about-*`) |
+
+Иллюстрации — локальные SVG-файлы; `alt` для обложек курсов задан в
+`src/content/courses.ts`, для декоративных иллюстраций в секциях — пустой `alt` и
+`aria-hidden="true"`. Для обложки в `CourseHero` используются `width="1296" height="725"`,
+`loading="eager"`, `fetchpriority="high"`; для карточек курса — размеры обложки и
+`loading="lazy"`/`decoding="async"`. В коллаже `AboutSection` у `scene-about-*` заданы
+`width`/`height` 620×956 и 620×462.
 
 ## Иконки (`public/assets/icons/`)
 
-Иконки направлений используются в `CategoryCard` как `<img width="48" height="48" alt="">`
-(декоративные). Все — 24×24, кроме `globe.svg` (25×24).
+Иконки направлений используются в `CategoryCard` и в pill-плашках `CtaSection` как
+`<img alt="" aria-hidden="true">`; в `SiteHeader`/`MobileMenu` — в выпадающем списке
+направлений. Все — 24×24, кроме `globe.svg` (25×24).
 
-| Файл | viewBox | Где используется | Источник |
-|---|---|---|---|
-| `chat.svg` | 0 0 24 24 | Направление `chatgpt` | Не зафиксирован |
-| `brain.svg` | 0 0 24 24 | Направление `start` | Не зафиксирован |
-| `magic-ball.svg` | 0 0 24 24 | Направление `video` | Не зафиксирован |
-| `list-boxes.svg` | 0 0 24 24 | Направление `sites` | Не зафиксирован |
-| `cpu.svg` | 0 0 24 24 | Направление `automation` | Не зафиксирован |
-| `user-arrow.svg` | 0 0 24 24 | Направление `agents` | Не зафиксирован |
-| `user.svg` | 0 0 24 24 | Направление `prompts` | Не зафиксирован |
-| `calendar.svg` | 0 0 24 24 | Не используется | Не зафиксирован |
-| `file.svg` | 0 0 24 24 | Не используется | Не зафиксирован |
-| `globe.svg` | 0 0 25 24 | Не используется | Не зафиксирован |
-| `settings.svg` | 0 0 24 24 | Не используется | Не зафиксирован |
-| `star.svg` | 0 0 24 24 | Не используется | Не зафиксирован |
+| Файл | Где используется | Источник |
+|---|---|---|
+| `chat.svg` | Направление `chatgpt` | Не зафиксирован |
+| `brain.svg` | Направление `start` | Не зафиксирован |
+| `magic-ball.svg` | Направление `video` | Не зафиксирован |
+| `list-boxes.svg` | Направление `sites` | Не зафиксирован |
+| `cpu.svg` | Направление `automation` | Не зафиксирован |
+| `user-arrow.svg` | Направление `agents` | Не зафиксирован |
+| `user.svg` | Направление `prompts` | Не зафиксирован |
+| `calendar.svg` | Не используется | Не зафиксирован |
+| `file.svg` | Не используется | Не зафиксирован |
+| `globe.svg` | Не используется | Не зафиксирован |
+| `settings.svg` | Не используется | Не зафиксирован |
+| `star.svg` | Не используется | Не зафиксирован |
 
-В интерфейсе также есть 16 инлайн-иконок в `src/shared/ui/icon/icons.ts`
-(`arrow-right`, `arrow-up-right`, `check`, `chevron-right`, `chevron-down`, `clock`, `book`,
-`layers`, `search`, `menu`, `close`, `user`, `mail`, `send`, `map-pin`, `spark`). Они не
-являются файлами и рисуются в SVG-компоненте `Icon`.
+В интерфейсе также есть 21 инлайн-иконка в `src/shared/ui/icon/icons.ts`
+(`arrow-right`, `arrow-up-right`, `check`, `plus`, `minus`, `chevron-right`,
+`chevron-down`, `home`, `clock`, `book`, `play`, `check-circle`, `layers`, `search`, `menu`,
+`close`, `user`, `mail`, `send`, `map-pin`, `spark`). Они не являются файлами и рисуются в
+`Icon.astro`/`Icon.tsx`.
 
 ## Фоны
 
-| Файл | Размер | Где используется | Источник |
+| Файл / реализация | Размер | Где используется | Источник |
 |---|---|---|---|
-| `public/assets/backgrounds/mesh-08.svg` | viewBox 1440×900, 9 277 Б | Не используется: mesh-фон реализован CSS-утилитой `bg-mesh-soft` | Не зафиксирован |
+| `public/assets/backgrounds/mesh-08.svg` | viewBox 1440×900, 9 277 Б | Не используется | Не зафиксирован |
+| CSS-утилита `bg-hero-rays` (`src/styles/global.css`) | — | Hero, AboutSection, PageHero | Цвета темы |
+| CSS-утилита `bg-footer-mint` (`src/styles/global.css`) | — | SiteFooter | Цвета темы |
+| `bg-band` (`#1f3329`) | — | CtaSection | Токен `band` |
 
 ## Шрифты
 
 | Файл | Размер | Назначение | Источник |
 |---|---:|---|---|
-| `public/fonts/onest-cyrillic.woff2` | 15 860 Б | Onest, кириллица, вес 100–900 | Локальный файл; лицензия в `public/fonts/OFL.txt`; точный источник загрузки не зафиксирован |
-| `public/fonts/onest-latin.woff2` | 33 760 Б | Onest, латиница, вес 100–900 | То же |
-| `public/fonts/OFL.txt` | 4 378 Б | Текст лицензии SIL Open Font License | — |
+| `public/fonts/inter-cyrillic.woff2` | 18 084 Б | Inter, кириллица, вес 100–900 | Inter Project Authors, SIL Open Font License 1.1; точный источник загрузки не зафиксирован |
+| `public/fonts/inter-latin.woff2` | 49 084 Б | Inter, латиница, вес 100–900 | То же |
+| `public/fonts/OFL.txt` | 4 377 Б | Текст лицензии SIL Open Font License 1.1 | — |
 
-Подключение — `src/styles/global.css`; preload — `src/layouts/BaseLayout.astro`;
-характеристики — `docs/design/theme.md`.
+Подключение — `src/styles/global.css` (`@font-face` с `unicode-range`, `font-display: swap`,
+fallback `Inter Fallback`), preload — `src/layouts/BaseLayout.astro`; характеристики —
+`docs/design/theme.md`.
 
 ## Генерируемые OG-ассеты
 
 `src/pages/og/[slug].png.ts` создаёт при сборке 14 PNG 1200×630 в `dist/og/`:
 `home`, `courses`, `pricing`, `faq`, `about`, `mentors`, `contacts`, `notFound` и
 `course-<slug>` для 6 курсов. В `public/` их нет. Рендер: SVG из `og-card.ts` → `sharp`,
-шрифт `DejaVu Sans`. OG-карточки не переиспользуются как фотографии/иллюстрации страниц.
+шрифт `DejaVu Sans, Arial, sans-serif`. Цвета OG-карточки: фон `#f0fbf8`, карточка
+`#ffffff` → `#edf7f2`, акценты `#56755e` и `#618169`, текст `#111111`/`#555555`, граница
+`#e5e5e5`. OG-карточки не переиспользуются как фотографии/иллюстрации страниц.
 
 ## Правила
 
@@ -89,26 +116,27 @@
    абсолютный путь от корня (`/assets/...`, `/fonts/...`), без внешних URL.
 2. Не хотлинкать изображения, шрифты и иконки с чужих доменов; не подключать CDN.
 3. Для содержательного изображения задавать `alt` в контенте; для декоративного — пустой
-   `alt` и/или `aria-hidden`. Сейчас все иллюстрации hero и иконки направлений декоративные,
-   обложки курсов — содержательные.
+   `alt` и/или `aria-hidden`. Сейчас обложки курсов — содержательные, остальные иллюстрации
+   и иконки направлений декоративные.
 4. Указывать `width`/`height` (или `viewBox` для SVG) и не растягивать изображение сверх
    исходного размера; для обложки в `CourseHero` — `loading="eager"` и
    `fetchpriority="high"`, на карточках курса (`CourseCard`) — `loading="lazy"` и
    `decoding="async"`.
-5. SVG допускаются как оригинальная графика; растровые фото людей и стоковые изображения не
-   используются. Для новых растровых изображений нужна оптимизация (WebP/AVIF, `srcset`,
-   `sizes`); сейчас контентных растровых изображений, кроме логотипа и favicon, нет.
+5. SVG допускаются как оригинальная графика, раскрашенные копии собственных SVG и сцены
+   `scene-about-*`; растровые фото людей и стоковые изображения не используются. Для новых
+   растровых изображений нужна оптимизация (WebP/AVIF, `srcset`, `sizes`); сейчас
+   контентных растровых изображений, кроме логотипов и favicon, нет.
 6. Каждый новый или удалённый файл отражается в этой таблице; источник указывается как
-   `media-assets` object key либо как путь в `w1do-frontend`. Если ключ неизвестен — так и
-   пишется, без выдумывания.
+   `media-assets` object key, как путь в `w1do-frontend` или как «раскрашенная копия /
+   сцена на основе `<файл>`». Если ключ неизвестен — так и пишется, без выдумывания.
 7. Лицензии и права: бренд-файлы принадлежат AiCRAFT; для иллюстраций и иконок при
-   публикации стоит восстановить происхождение из media-assets. Шрифт Onest распространяется
+   публикации стоит восстановить происхождение из media-assets. Шрифт Inter распространяется
    по SIL OFL (файл `OFL.txt` в `public/fonts/`).
 
 ## Пробел аудита
 
 В репозитории нет манифеста media-assets с `object_key` для иллюстраций, иконок и фонов.
-Часть файлов совпадает по имени и содержанию с `w1do-frontend`, но отличается по размеру,
-поэтому подтвердить происхождение можно только по истории загрузок media-assets или
-`w1do-frontend`. Это не влияет на работу сайта (все файлы локальные), но затрудняет
+Часть исходных файлов совпадает по имени и содержанию с `w1do-frontend`, но отличается по
+размеру, поэтому подтвердить происхождение можно только по истории загрузок media-assets
+или `w1do-frontend`. Это не влияет на работу сайта (все файлы локальные), но затрудняет
 обновление и проверку прав.

@@ -1,6 +1,6 @@
 # Архитектура
 
-Документ описывает фактическое состояние репозитория на 2026-12-29: статический сайт курсов
+Документ описывает фактическое состояние репозитория на 2026-12-30: статический сайт курсов
 AiCRAFT, контент-слой, SEO-каркас, острова, дизайн-систему, проверки и ограничения.
 
 ## 1. Назначение и границы
@@ -56,8 +56,8 @@ React-интеграция и Tailwind Vite-плагин. `tsconfig.json` нас
 | Слой | Фактическое содержимое | Разрешённые зависимости |
 |---|---|---|
 | `shared` | UI-примитивы, конфиг маршрутов и сайта, утилиты, контент-API, SEO-билдеры, тема/рецепт/кит | Внутри `shared` |
-| `entities` | Карточки и элементы домена: курс, категория, тариф, FAQ, урок, шаг, роль, контакт | `shared` |
-| `features` | Поиск и фильтр каталога, мобильное меню, якорные табы курса, FAQ-аккордеон, каналы связи | `shared`, `entities` |
+| `entities` | Карточки и элементы домена: курс, категория, тариф, FAQ, урок, шаг, контакт, SEO-текст | `shared` |
+| `features` | Каталог (`CatalogFilter` + `CatalogSearch` + `state.ts`), мобильное меню, якорные табы курса, FAQ-аккордеон | `shared`, `entities` |
 | `widgets` | Секции страниц: шапка, футер, hero, каталог, программа курса, CTA и др. | `shared`, `entities`, `features` |
 | `layouts` | `BaseLayout`, `PageLayout` | `shared`, `widgets` |
 | `pages` | Маршрутные файлы и `_views` | Все нижние слои |
@@ -67,27 +67,35 @@ React-интеграция и Tailwind Vite-плагин. `tsconfig.json` нас
 - Границы проверяет `scripts/check-fsd.mjs` (`npm run check:fsd`; вызывается также из
   `npm run lint`): запрещён импорт слоя выше своего, в `entities`/`features`/`widgets`
   запрещены импорты из другого слайса; внутри `shared`, `layouts` и `pages` импорты между
-  файлами допустимы. Текущий прогон — `FSD OK: 180 файлов`, нарушений нет.
-- `CourseCard` сам содержит разметку обложки и меты, `CourseHero` — обложку и факты,
-  `PlanCard` — список преимуществ тарифа; прежние сущности `course-cover`, `course-meta` и
-  `plan-feature-list` удалены, межслайсовых импортов в `entities` нет.
-- Во всех 64 папках компонентов слоёв `shared/ui` (24), `entities` (12), `features` (5) и
-  `widgets` (23) есть публичный вход `index.ts`: Astro-компоненты реэкспортируют `default`,
-  React-примитивы — именованные экспорты. `layouts` — два файла слоя без папок и `index.ts`.
-  Часть импортов по-прежнему идёт напрямую к `.astro`-файлу; это не нарушение FSD, скрипт
-  проверяет слой и слайс, а не способ импорта. В `shared/ui/icon/index.ts` публичным входом
-  является React-реализация `Icon`, Astro-версия импортируется из `Icon.astro`.
+  файлами допустимы. Текущий прогон — `FSD OK: 168 файлов`, нарушений нет.
+- После редизайна удалены неиспользуемые сущности и виджеты: `CourseFacts`,
+  `RoleTrackCard`, `StatCard`, `ContactChannels`, `RoleTracksSection`, `Card`, `IconBadge`,
+  `FeatureCard`, а также `Divider`, `Field`, `ImageFrame`, `LinkArrow`, `StatItem`,
+  `TagList`, `VisuallyHidden`. Данные `roleTracks` и упоминание блока ролей в SEO-тексте
+  каталога тоже удалены.
+- Компонентов теперь 53 папки (56 файлов `.astro`/`.tsx`) и 2 файла `layouts` = 58 файлов,
+  57 уникальных имён: `shared/ui` — 15 папок (16 файлов, у `Icon` две реализации),
+  `entities` — 8, `features` — 4 папки (5 файлов: `CatalogFilter` и `CatalogSearch` в одной
+  папке), `widgets` — 26 папок (27 файлов: `HeroSection` и `HeroLessonsChart` в одной
+  папке). Во всех 53 папках есть публичный вход `index.ts`: Astro-компоненты
+  реэкспортируют `default`, React-примитивы — именованные экспорты. `layouts` — два файла
+  слоя без папок и `index.ts`. Часть импортов идёт напрямую к `.astro`-файлу; это не
+  нарушение FSD, скрипт проверяет слой и слайс, а не способ импорта.
+  `shared/ui/icon/index.ts` экспортирует React-реализацию `Icon` (её использует
+  `CatalogFilter`), Astro-версия импортируется из `Icon.astro`. `Button` используется в
+  `CatalogFilter` (поиск и сброс) и через `buttonVariants` в `LinkButton`; `Badge` — в
+  `LessonItem`.
 
 ## 5. Маршруты и `getStaticPaths`
 
 | Маршрут | Файл | Данные |
 |---|---|---|
 | `/` | `src/pages/index.astro` → `_views/HomePage.astro` | `site`, `pages`, `courses`, `categories`, `pricing`; JSON-LD `Organization`, `WebSite` |
-| `/courses/` | `src/pages/courses/index.astro` → `_views/CoursesPage.astro` | те же данные, плюс `CatalogFilter`; JSON-LD `BreadcrumbList`, `ItemList` |
+| `/courses/` | `src/pages/courses/index.astro` → `_views/CoursesPage.astro` | `site`, `pages`, `courses`, `categories`, `pricing`; `CatalogSearch` + `CatalogFilter`; JSON-LD `BreadcrumbList`, `ItemList` |
 | `/courses/[slug]/` | `src/pages/courses/[slug].astro` → `_views/CoursePage.astro` | `getStaticPaths` вызывает `repository.listCourses()` и возвращает 6 слагов; JSON-LD `BreadcrumbList`, `Course`, `FAQPage` |
-| `/pricing/` | `src/pages/pricing.astro` → `_views/PricingPage.astro` | `pricing[0]`, секции страницы; JSON-LD `BreadcrumbList` |
-| `/faq/` | `src/pages/faq.astro` → `_views/FaqPage.astro` | `repository.listFaq()` — 52 уникальных вопроса; JSON-LD `BreadcrumbList`, `FAQPage` |
-| `/about/` | `src/pages/about.astro` → `_views/AboutPage.astro` | `pages`, `courses`, `categories`, `pricing`; JSON-LD `BreadcrumbList` |
+| `/pricing/` | `src/pages/pricing.astro` → `_views/PricingPage.astro` | `pricing[0]`, заголовок секции `pricing-details`; JSON-LD `BreadcrumbList` |
+| `/faq/` | `src/pages/faq.astro` → `_views/FaqPage.astro` | `repository.listFaq()` — 49 уникальных вопросов; JSON-LD `BreadcrumbList`, `FAQPage` |
+| `/about/` | `src/pages/about.astro` → `_views/AboutPage.astro` | `pages`, `courses`, `categories`, `pricing`, `home.teachers`; JSON-LD `BreadcrumbList` |
 | `/mentors/` | `src/pages/mentors.astro` → `_views/MentorsPage.astro` | уведомление из `sections`; JSON-LD `BreadcrumbList` |
 | `/contacts/` | `src/pages/contacts.astro` → `_views/ContactsPage.astro` | `site.contacts`; JSON-LD `BreadcrumbList` |
 | `/404/` | `src/pages/404.astro` → `_views/NotFoundPage.astro` | `noindex,follow`; JSON-LD нет; в sitemap не входит |
@@ -97,11 +105,26 @@ React-интеграция и Tailwind Vite-плагин. `tsconfig.json` нас
 
 Особенности композиции:
 
-- Главная не рендерит `SeoSection`; секций менторов и отзывов нет. Блок «Статьи и новости»
-  выводится после FAQ нейтральным уведомлением (`news`), статей и маршрутов блога нет.
-- Каталог берёт заголовки тарифа и FAQ с главной страницы (`homePage.pricing`, `homePage.faq`).
-- Страница курса после программы показывает нейтральные блоки «Преподаватели и менторы» и
-  «Отзывы», затем похожие курсы, FAQ курса и CTA.
+- Главная рендерит плавающую шапку (`headerVariant="floating"`), затем `hero-3`, направления,
+  подборку курсов, о школе, счётчики, преподавателей (нейтральный блок), шаги (`id="steps"`),
+  тёмную CTA-полосу с 7 направлениями, преимущества, отзывы (нейтральный блок) и новости
+  (нейтральный блок). Секций тарифа, FAQ и ролей на главной нет; `SeoSection` не
+  рендерится. `CtaSection` на главной и `/about/` — это полоса `brand-band` с сеткой
+  направлений.
+- Каталог: `PageHero`, `CatalogSearch` (счётчик + GET-форма), `CatalogFilter` (`client:visible`,
+  сайдбар 416px), `CatalogGrid` (856px), `SeoSection`. Тарифа, FAQ и CTA в каталоге нет.
+  Счётчик каталога — `catalogCountLabel` (`Показано 1–6 из 6 курсов`).
+- Страница курса: `PageHero` (H1 — название курса), `CourseHero` (обложка 1296×725, карточка
+  деталей с нахлёстом −80px, слот с категорией, H2, табами и панелями `info`/`program`/
+  `instructors`/`reviews`), затем `RelatedCoursesSection` (до 3 карточек). FAQ курса
+  находится внутри `info`; отдельных FAQ и CTA после похожих курсов нет.
+- `/about/`: `AboutContent` (split с тремя вкладками, счётчики, 3 карточки навыков, блок
+  преподавателей, затем слот CTA). Отзывов, новостей и карточек команды нет.
+- `/contacts/`: `ContactsContent` (карточка помощи 7 колонок, каналы связи 5 колонок,
+  реквизиты на всю ширину), без формы — кнопки `mailto:` и Telegram.
+- `/pricing/`: одна карточка `PlanCard` (max-w 560) с 4 пунктами; `/faq/`: аккордеон
+  49 вопросов, первый открыт; `/mentors/`: нейтральное уведомление; `/404/`: H2 «404»
+  до 350px и кнопка «На главную».
 - Направление «Промпт-инжиниринг» есть среди категорий, но курса в нём нет; фильтр
   `?category=prompts` показывает пустое состояние.
 
@@ -110,7 +133,10 @@ React-интеграция и Tailwind Vite-плагин. `tsconfig.json` нас
 ### Типы и данные
 
 `src/shared/api/content/types.ts` — строгие модели: `SiteSettings` (бренд, навигация,
-контакты, `UiCopy`), `SeoMeta`, `PageContent` (включая `news?: NewsContent`), `Course` (`format`, `level`, `price`,
+`promo`, `footerNav`, `footerSections`, контакты, `UiCopy`), `SeoMeta`, `PageContent`
+(`hero` с `lessons`, `categories`, `courses`, `about`, `counters`, `teachers`, `features`,
+`steps`, `faq`, `news`, `testimonials`, `cta`, `sections`, `seoText`),
+`Course` (`format`, `level`, `price`,
 `cover`, `mentorIds`, `program`, `outcomes?`, `seo`, `seoText`, `faq`, `keywords`,
 `lessonCount`, `totalMinutes`, `order`, `updatedAt`, `verification`, `sourceRef?`),
 `Category`, `Mentor`, `PricingPlan`, `FaqItem`, `Review`, `Article`, `ImageRef` и
@@ -124,11 +150,22 @@ React-интеграция и Tailwind Vite-плагин. `tsconfig.json` нас
   `video-s-ii` (3, 35), `sayt-s-ii` (4, 52), `avtomatizatsiya-s-ii` (4, 57),
   `ii-agenty-i-mcp` (5, 73). Всего 24 урока, 320 минут.
 - 1 тариф: 2 500 ₽ в месяц, `pricing[0]`.
-- 6 общих вопросов FAQ; на `/faq/` — 52 уникальных вопроса после объединения общих,
+- 6 общих вопросов FAQ; на `/faq/` — 49 уникальных вопросов после объединения общих,
   категорийных и курсовых (дубли отсеиваются по тексту вопроса).
 - `mentors`, `reviews`, `articles` — пустые массивы.
 - `news` главной — нейтральный `NewsContent` с текстом «Статьи и новости появятся здесь
-  позже…»; ссылки блока ведут на `/courses/` и `/faq/`.
+  позже…»; блок выводится после отзывов, ссылки ведут на `/courses/` и `/faq/`.
+- `hero.lessons` задаёт подписи графика `HeroLessonsChart` («Уроков в курсах», «в шести
+  курсах», «Всего»); `hero.benefits` в разметке не используется.
+- На `/pricing/` остались только `hero` и секция `pricing-details` (её заголовок);
+  `pricing`, `faq` и `cta` с этой страницы удалены, helper `pricingFaq` удалён. На
+  `/about/` удалён `about.cta`; CTA-полоса приходит из корневого поля `cta`. Поля
+  `pricing` в `PageContent` больше нет; на главной остаётся `faq`, но `HomePage` его не
+  рендерит.
+- Из `UiCopy` удалён 31 неиспользуемый ключ (включая `courseEyebrow`, `languageLabel`,
+  `languageValue`, `accessLabel`); в словаре осталось 91 поле, все они используются
+  разметкой и валидируются схемой. `StepsSection` и `CtaSection` не принимают проп `ui`:
+  их подписи и заголовки приходят отдельными пропсами.
 - Все записи имеют `verification: 'verified'` и `sourceRef` на `w1do-frontend` либо
   редакционную пометку (404).
 
@@ -244,9 +281,10 @@ apple-touch-icon, preload двух woff2, `theme-color`, JSON-LD и слот `he
 
 `src/pages/og/[slug].png.ts` + `src/shared/seo/og.ts` + `src/shared/seo/og-card.ts`:
 
-- SVG 1200×630: фон `#f6f7fb`, карточка `#ffffff`, акценты `#5b4be0` и `#d6f85e`, бренд,
-  заголовок (до 3 строк, автоподбор размера 60/54/48), подзаголовок (до 2 строк), домен.
-- Текст рендерится `sharp` из SVG; шрифт — `DejaVu Sans, Arial, sans-serif` (не Onest).
+- SVG 1200×630: фон `#f0fbf8`, карточка-градиент `#ffffff` → `#edf7f2`, акценты `#56755e`
+  и `#618169`, текст `#111111`/`#555555`, граница `#e5e5e5`, бренд, заголовок (до 3 строк,
+  автоподбор размера 60/54/48), подзаголовок (до 2 строк), домен.
+- Текст рендерится `sharp` из SVG; шрифт — `DejaVu Sans, Arial, sans-serif` (не Inter).
 - `sharp.png({ compressionLevel: 9 })`, ответ `image/png`, `Cache-Control: public, max-age=86400`.
 - Статические slug: `home`, `courses`, `pricing`, `faq`, `about`, `mentors`, `contacts`,
   `notFound`; курсы — `course-<slug>`. Итого 14 PNG.
@@ -267,30 +305,47 @@ HTML без JS, допустимые директивы гидрации (`idle`
 
 | Остров | Где | Директива | Назначение |
 |---|---|---|---|
-| `CatalogFilter` | `/courses/` | `client:visible` | Поиск, фильтр по направлению, счётчик результатов, синхронизация URL |
+| `CatalogFilter` | `/courses/` | `client:visible` | Сайдбар: поиск, направления, уровень, сброс, синхронизация URL |
 
 - `CatalogFilter` создаёт собственный `QueryClient` через `useState` (не глобальный
   синглтон): `staleTime: 300000` (5 минут), `refetchOnWindowFocus: false`.
-- Ключ запроса: `['courses', { q, category }]`. `queryFn` фильтрует переданные в пропсах
-  курсы локально, сетевых запросов нет. `initialData` — результат фильтрации с пустыми
-  `q`/`category`; `initialDataUpdatedAt: 0`; `placeholderData` сохраняет предыдущий результат.
-- URL: при монтировании читаются `?q=` и `?category=`; изменения пишутся через
+- Ключ запроса: `['courses', { q, category, level }]`. `queryFn` фильтрует переданные в
+  пропсах курсы локально, сетевых запросов нет. `initialData` — все курсы,
+  `initialDataUpdatedAt: 0`; `placeholderData` сохраняет предыдущий результат.
+- URL: при монтировании читаются `?q=`, `?category=`, `?level=`; изменения пишутся через
   `history.replaceState` без перезагрузки. Направление принимает `slug` или `id`.
-- Форма — нативная `method="get" action="/courses/"` с полями `q` и `category`; без JS
-  отправляется GET-запрос, но статическая страница показывает все карточки: серверной
-  фильтрации нет. Остров скрывает/показывает уже отрисованные карточки по
-  `[data-course-card]` и управляет блоком `[data-catalog-empty]`. При ошибке query показывает
-  сообщение и кнопку повтора.
-- Фильтра по формату в острове нет, хотя подписи `formatFilterLabel`/`allFormats` есть в
-  `UiCopy`: у всех курсов один формат.
+  Состояние — `{ q, category, level }`, допустимые уровни — `beginner`, `middle`,
+  `advanced` (`LEVELS`).
+- Общая логика вынесена в `src/features/catalog-filter/state.ts`: `readCatalogState`,
+  `filterCourses` (поиск по названию, `summary`, `description`, id и названиям категорий;
+  нормализация `ё` → `е`), `syncCatalogUrl`, `dispatchCatalogState` (событие
+  `catalog:state`), `applyCatalogDom` (скрывает/показывает `[data-course-card]`, управляет
+  `[data-catalog-empty]` и `[data-catalog-count]`).
+- Форма острова — нативная `method="get" action="/courses/"` с полями `q`, `category`,
+  `level`; без JS отправляется GET-запрос, но статическая страница показывает все
+  карточки: серверной фильтрации нет. Кнопка поиска и сброса — общий `Button` (`size="icon"`
+  и `asChild variant="outline"`), а не собственная разметка. Остров работает и без сайдбара:
+  `CatalogSearch`
+  (`CatalogSearch.astro`) — Astro-тулбар со счётчиком и GET-формой поиска (`367×50`),
+  inline JSON `#catalog-filter-data` и лёгкий `<script>` на том же `state.ts`. Он читает
+  `?q=`/`?category=`/`?level=`, фильтрует карточки по `input`, обновляет URL и обменивается
+  состоянием с островом через событие `catalog:state`. Счётчик формирует
+  `catalogCountLabel` (`src/shared/lib/catalog.ts`).
+- Фильтра по формату нет: у всех курсов один формат; неиспользуемые подписи формата из
+  `UiCopy` удалены.
 - `MobileMenu` — Astro-компонент `src/features/mobile-menu/MobileMenu.astro` без директивы
-  гидрации: нативный `<details>` и `<script>` в компоненте. Скрипт закрывает меню по Escape
-  с возвратом фокуса на `summary`, закрывает по клику вне меню и обновляет `aria-label` по
-  `data-label-open/close` при переключении и закрытии; вложенные `<details>` — для
-  направлений. На десктопе меню скрыто (`lg:hidden`).
-- Десктопное мега-меню — нативные `<details data-nav-menu>` в `SiteHeader` с отдельным
+  гидрации: нативный `<details>` и `<script>` в компоненте. Скрипт обновляет
+  `aria-expanded` и `aria-label`, блокирует прокрутку `body`, удерживает фокус внутри панели,
+  закрывает меню по Escape с возвратом фокуса на `summary`, по клику вне меню и по клику
+  на ссылку; вложенные `<details>` — для направлений. В обеих шапках обёртка скрывает
+  меню на ≥1200 (`min-[1200px]:hidden`); в плавающей шапке дополнительно передаётся
+  `tone="inverse"`.
+- Десктопное меню — нативные `<details data-header-menu>` в `SiteHeader` с отдельным
   inline-скриптом: открытие одного меню закрывает остальные, Escape закрывает меню и
-  возвращает фокус на `summary`, клик вне меню закрывает его. Это не React-остров.
+  возвращает фокус на `summary`, клик вне меню закрывает его. В обычной шапке это
+  выпадающее меню «Категории» с 7 направлениями, в плавающей — меню «Курсы». Скрипт также
+  переключает `.is-compact` при `scrollY > 250` (в обычной шапке промо скрывается, ряд
+  фиксируется; в плавающей шапка становится фиксированной). Это не React-остров.
 - React используется только в `CatalogFilter`; `client:idle` в проекте больше не
   применяется. Других островов нет. Табы курса — якорная навигация `CourseTabsNav` (`#info`,
   `#program`, `#instructors`, `#reviews`), все секции присутствуют в HTML. FAQ — нативные
@@ -301,17 +356,21 @@ HTML без JS, допустимые директивы гидрации (`idle`
 
 - `src/shared/theme/manifest.ts` экспортирует `theme` (палитра, типографика, отступы,
   радиусы, тени, брейкпоинты, motion), `recipe` (порядок секций и варианты для маршрутов) и
-  `kit` (72 записи по всем слоям; 71 уникальное имя, из них 5 — подкомпоненты `Card`).
+  `kit` (57 записей, 57 уникальных имён: `shared` — 15, `entities` — 8, `features` — 5,
+  `widgets` — 27, `layouts` — 2). `usedIn` пересобраны по фактическим импортам: `Badge` —
+  `LessonItem`, `Button` — `CatalogFilter` и `LinkButton`, `Logo` — `SiteHeader` и
+  `SiteFooter`; устаревших записей удалённых компонентов нет.
 - Манифест — контракт и документация; в рантайме он не импортируется. CSS-переменные и
   Tailwind-тема заданы вручную в `src/styles/global.css` и синхронизируются с манифестом
   вручную. При изменении токенов нужно править оба файла и документацию.
-- Тема одна — светлая `light-airy` с тёмными поверхностями шапки, футера и CTA-баннера;
-  отдельной тёмной темы нет. Подробности —
+- Тема одна — светлая `mystudy-light`: белый фон, `primary #56755e`, мята `#f0fbf8`/
+  `#edf7f2`, тёмная полоса `band #1f3329`; отдельной тёмной темы нет. Подробности —
   [docs/design/theme.md](docs/design/theme.md), [docs/design/recipe.md](docs/design/recipe.md),
-  [docs/design/kit.md](docs/design/kit.md).
-- Шрифт Onest: два локальных woff2 (кириллица и латиница) с `font-display: swap`,
-  `unicode-range`, preload обоих в `BaseLayout`, fallback `Onest Fallback` на Arial с
-  метрическими overrides.
+  [docs/design/kit.md](docs/design/kit.md), [docs/design/assets.md](docs/design/assets.md),
+  [docs/design/mystudy-audit.md](docs/design/mystudy-audit.md).
+- Шрифт Inter: два локальных woff2 (`inter-cyrillic.woff2` 18 084 Б и
+  `inter-latin.woff2` 49 084 Б) с `font-display: swap`, `unicode-range`, preload обоих в
+  `BaseLayout`, fallback `Inter Fallback` на локальном Arial с метрическими overrides.
 
 ## 10. Бюджеты, Lighthouse CI и CI
 
@@ -320,8 +379,8 @@ HTML без JS, допустимые директивы гидрации (`idle`
   woff2; лимиты: JS первого экрана ≤ 70 КБ gzip, CSS ≤ 50 КБ gzip, первый экран ≤ 500 КБ,
   woff2 ≤ 2 файла. Скрипт учитывает внешние скрипты, `modulepreload`, инлайн-скрипты и стили;
   JS островов с `client:visible` считается отложенным и печатается отдельной колонкой.
-  Ошибка — код возврата 1. На текущем `dist/` максимумы: JS 2.2 КБ gzip (`/courses/`), CSS
-  7.8 КБ, первый экран 233.2 КБ, woff2 2 файла.
+  Ошибка — код возврата 1. Фактические значения по `dist/` печатаются при прогоне
+  `npm run budget` на итоговой сборке (пункт 11.4 `tasks.md`).
 - `lighthouserc.json`: mobile (412×823, throttling simulate), `numberOfRuns: 3`, 13 URL (7
   обязательных страниц и 6 курсов, без 404). Assertions: performance ≥ 0.9, accessibility
   ≥ 0.95, best-practices ≥ 0.95, SEO = 1, LCP ≤ 2500, CLS ≤ 0.1, TBT ≤ 200. INP в
@@ -359,19 +418,30 @@ HTML без JS, допустимые директивы гидрации (`idle`
 
 ## 12. Ассеты
 
-- Локальные файлы: `public/assets/illustrations/*.svg` (8 иллюстраций, 6 используются),
-  `public/assets/icons/*.svg` (12 иконок, 7 используются), `public/assets/backgrounds/mesh-08.svg`
-  (не используется), `public/assets/brand/logo-aicraft-480.png` (используется),
-  `logo-aicraft.png` (не используется), `public/favicon.png`, `public/apple-touch-icon.png`,
-  `public/fonts/onest-{cyrillic,latin}.woff2`, `public/fonts/OFL.txt`.
-- Бренд-файлы `logo-aicraft-480.png` и `logo-aicraft.png` побайтово совпадают с
-  `w1do-frontend/public/images/logo-aicraft-480.png` и `logo-aicraft.png`. Для иллюстраций и
-  иконок точный источник/`object_key` media-assets в репозитории не зафиксирован; часть имён
-  и содержания совпадает с `w1do-frontend/public/images/blog/*` и `assistant-robot.svg`, но
-  файлы отличаются по размеру. Подробный манифест и правила — в
+- Локальные файлы: `public/assets/illustrations/*.svg` (13 файлов, 12 используются),
+  `public/assets/icons/*.svg` (12 иконок, 7 используются),
+  `public/assets/backgrounds/mesh-08.svg` (не используется),
+  `public/assets/brand/logo-aicraft-480.png` (плавающая шапка и JSON-LD),
+  `logo-aicraft-dark.png` (логотип по умолчанию в обычной шапке и футере),
+  `logo-aicraft.png` (не используется), `public/favicon.png`,
+  `public/apple-touch-icon.png`, `public/fonts/inter-{cyrillic,latin}.woff2`,
+  `public/fonts/OFL.txt`.
+- Новые `cover-*.svg` (6 обложек курсов), `color-web-designing.svg`,
+  `color-app-development.svg`, `color-machine-learning.svg` (не используется) и
+  `hero-robot.svg` — раскрашенные копии собственных иллюстраций; `scene-about-*.svg`
+  (3 файла) — новые сцены коллажа «О школе» для `AboutSection`. Исходные чёрно-белые SVG
+  (`ai-assistant`, `machine-learning`, `generative-ai`, `web-app-development`,
+  `ai-automation`, `agentic-ai`, `app-development`, `web-designing`) удалены из
+  репозитория. Бренд-файлы `logo-aicraft-480.png` и
+  `logo-aicraft.png` побайтово совпадают с `w1do-frontend/public/images/logo-aicraft-480.png`
+  и `logo-aicraft.png`; для `logo-aicraft-dark.png` источник не зафиксирован. Для исходных
+  иллюстраций и иконок точный источник/`object_key` media-assets в репозитории не
+  зафиксирован; часть имён и содержания совпадает с `w1do-frontend/public/images/blog/*` и
+  `assistant-robot.svg`, но файлы отличаются по размеру. Подробный манифест и правила — в
   [docs/design/assets.md](docs/design/assets.md).
-- Хотлинков нет: все `src` локальные. Декоративные фоны — CSS (`bg-mesh-soft`), `ImageFrame`
-  использует CSS-градиенты.
+- Хотлинков нет: все `src` локальные. Декоративные фоны — CSS-утилиты `bg-hero-rays`,
+  `bg-footer-mint` и `bg-band` в `src/styles/global.css`; отдельного SVG-фона в интерфейсе
+  нет.
 
 ## 13. Риски и открытые вопросы
 
@@ -382,12 +452,14 @@ HTML без JS, допустимые директивы гидрации (`idle`
    значением.
 2. **Нет уроков и оплаты.** Страниц уроков, плеера, корзины и личного кабинета нет.
    «Первый урок бесплатно» и «подписка 2 500 ₽/мес» — факты контента; кнопки ведут в
-   каталог, на `/pricing/`, `mailto:` или Telegram. CTA курса «Начать обучение» ведёт на
-   `/pricing/`.
+   каталог, на `/pricing/`, `mailto:` или Telegram. Кнопки курса «2 500 ₽/мес» и
+   «Оформить подписку» ведут на `/pricing/`. Формы контактов нет: на `/contacts/` — кнопки
+   `mailto:` и Telegram.
 3. **Нет подтверждённых менторов, отзывов и статей.** Блоки пустые/нейтральные, рейтингов и
-   разметки доверия нет. На главной есть нейтральный блок «Статьи и новости» (`NewsSection`)
-   без ссылок на статьи; блога и маршрутов `/blog/` нет. Это осознанное ограничение, а не
-   баг; для запуска рекламы и конверсии потребуются реальные данные.
+   разметки доверия нет. На главной после отзывов есть нейтральный блок «Новости и
+   материалы» (`NewsSection`) без ссылок на статьи; блога и маршрутов `/blog/` нет. Это
+   осознанное ограничение, а не баг; для запуска рекламы и конверсии потребуются реальные
+   данные.
 4. **Направление «Промпты» без курса.** Категория и текст есть, курса нет; фильтр
    `?category=prompts` пуст. Нужен либо курс, либо скрытие направления из навигации.
 5. **Research-panel.** У проекта 4 нет `site_url`, лимиты Keys.so/SemRush исчерпаны, LLM
@@ -397,25 +469,28 @@ HTML без JS, допустимые директивы гидрации (`idle`
    в метаданные без сверки.
 6. **Манифест не подключён к коду.** `src/shared/theme/manifest.ts` не импортируется;
    `global.css` дублирует токены. Риск рассинхронизации при правках. `recipe` синхронизирован
-   с фактической композицией. `kit` покрывает все слои: 72 записи (`shared` 30, `entities`
-   12, `features` 5, `widgets` 23, `layouts` 2), 71 уникальное имя, из них 5 — подкомпоненты
-   `Card`. Фактических компонентов — 64 папки, 65 файлов + 2 файла `layouts` = 67 файлов /
-   66 уникальных имён; разница — `Card` развёрнут в 6 записей, `Icon` указан дважды
-   (`.astro` и `.tsx`). В `usedIn` у `Button` перечислены маршруты и секции, где фактически
-   используется `LinkButton`; у общих примитивов не отражено использование в `NewsSection`.
-   Это остаётся расхождением документации и кода.
+   с фактической композицией. `kit` покрывает все слои: 57 записей и 57 уникальных имён
+   (`shared` 15, `entities` 8, `features` 5, `widgets` 27, `layouts` 2). Фактических
+   компонентов — 53 папки, 56 файлов `.astro`/`.tsx` + 2 файла `layouts` = 58 файлов /
+   57 уникальных имён; `Icon.tsx` учитывается в одной позиции `Icon`, `CatalogSearch` и
+   `HeroLessonsChart` — отдельные имена. Все пути в `kit` существуют; удалённые компоненты
+   (`Card`, `IconBadge`, `FeatureCard`, роли и др.) из него убраны. `usedIn` пересобраны по
+   фактическим импортам; расхождений с кодом нет. Подробно — в
+   [docs/design/kit.md](docs/design/kit.md).
 7. **Доступность.** Контраст текста проходит AA/AAA (см. `docs/design/theme.md`); токен
-   `input` `#7a8294` даёт 3.85:1 к белому и 3.60:1 к `background`, то есть выше 3:1.
-   Граница `border` `#e3e6ef` (1.25:1 на белом) используется как декоративная, не как
-   единственный индикатор элемента. Мобильное и десктопное меню обрабатывают Escape, клик
-   вне и возврат фокуса; мобильное меню обновляет `aria-label`. Автоматических axe-тестов
-   нет: доступность контролируется Lighthouse (порог 0.95) и ручной проверкой.
+   `input` `#7a827d` даёт 3.95:1 к белому, то есть выше 3:1. Граница `border` `#e5e5e5`
+   (1.26:1 на белом) используется как декоративная, не как единственный индикатор элемента.
+   Мобильное и десктопное меню обрабатывают Escape, клик вне и возврат фокуса; мобильное
+   меню обновляет `aria-label` и удерживает фокус. Автоматических axe-тестов нет:
+   доступность контролируется Lighthouse (порог 0.95) и ручной проверкой. FAQ-блоки —
+   radius 14px; кнопки и ссылки — цели 44px (`Button size="sm"` — 44px, ссылки
+   `min-h-11`); единственное исключение — текстовая ссылка значения в `ContactChannel`
+   (`min-h-6`, 24px).
 8. **Бюджеты и остров.** JS `CatalogFilter` считается отложенным из-за `client:visible`;
-    в собранном виде отложенный JS каталога — около 92 КБ gzip, что превысит лимит 70 КБ,
-    если остров попадёт в первый экран. Нужна ручная проверка видимости каталога и
-    фактических метрик LHCI. `npm run check` включает LHCI и требует установленный Chrome
-    (в CI Chrome ставится отдельным шагом). OG-карточки рендерятся системным DejaVu Sans,
-    а не Onest.
+    `npm run budget` пройден; LHCI и ручная проверка первого экрана — пункт 11.5
+    `tasks.md`. `npm run check` включает LHCI и требует
+    установленный Chrome (в CI Chrome ставится отдельным шагом). OG-карточки рендерятся
+    системным DejaVu Sans, а не Inter.
 9. **Контент-CMS.** Реальный CMS не подключён; контракт `/api/v1/content/*` не проверен
     на живом сервисе. Любое изменение контента в CMS потребует пересборки и повторной
     проверки SEO/бюджетов. Токен CMS передаётся только через окружение.

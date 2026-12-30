@@ -1,43 +1,52 @@
-# Тема `light-airy`
+# Тема `mystudy-light`
 
 Источник значений — `src/shared/theme/manifest.ts` (`theme`), `src/styles/global.css`,
 `src/layouts/BaseLayout.astro` и `src/shared/seo/og-card.ts`. Манифест и CSS синхронизируются
-вручную; в рантайме `manifest.ts` не импортируется. Тема одна — светлая (`light-airy`) с
-тёмными поверхностями шапки, футера и CTA-баннера; отдельной тёмной темы и переключателя
-нет.
+вручную; в рантайме `manifest.ts` не импортируется. Тема одна — светлая (`mystudy-light`):
+белый фон, тёмный текст, зелёный `primary`, мятные подложки и тёмная полоса `band` для
+CTA-блока. Отдельной тёмной темы и переключателя нет.
 
 ## Палитра
 
 | Токен | HEX | Назначение |
 |---|---|---|
-| `background` | `#f6f7fb` | Фон страницы; текст на тёмных поверхностях |
-| `foreground` | `#17181c` | Основной текст; фон шапки, футера и CTA-баннера |
-| `card` | `#ffffff` | Фон карточек, полей, выпадающих меню |
-| `card-foreground` | `#17181c` | Текст на карточке |
-| `popover` / `popover-foreground` | `#ffffff` / `#17181c` | Всплывающие поверхности |
-| `primary` | `#5b4be0` | Основное действие, ссылки, фокус |
-| `primary-hover` | `#4c3fd6` | Hover основного действия |
-| `primary-active` | `#3f33b8` | Active основного действия |
+| `background` | `#ffffff` | Фон страницы |
+| `foreground` | `#111111` | Основной текст, заголовки |
+| `card` / `card-foreground` | `#ffffff` / `#111111` | Карточки, поля, выпадающие меню |
+| `popover` / `popover-foreground` | `#ffffff` / `#111111` | Всплывающие поверхности |
+| `primary` | `#56755e` | Основное действие, ссылки, акценты, активный элемент |
+| `primary-hover` | `#111111` | Hover основной кнопки |
+| `primary-active` | `#3f5547` | Active основной кнопки |
 | `primary-foreground` | `#ffffff` | Текст на `primary` |
-| `secondary` | `#eef0f7` | Вторичный фон, чипы, muted-секции |
-| `secondary-foreground` | `#17181c` | Текст на `secondary` |
-| `muted` | `#eef0f7` | Приглушённый фон |
-| `muted-foreground` | `#5b6472` | Вторичный текст, подписи, лиды |
-| `accent` | `#ebe8ff` | Мягкий акцент, eyebrow, бейджи |
-| `accent-hover` | `#ded8ff` | Hover акцента |
-| `accent-active` | `#cfc8ff` | Active акцента |
-| `accent-foreground` | `#2f25a8` | Текст на акценте |
-| `highlight` | `#d6f85e` | Лаймовый акцент, кнопка CTA |
-| `highlight-foreground` | `#17181c` | Текст на `highlight` |
-| `destructive` | `#c63b3b` | Ошибки, invalid-состояния |
-| `destructive-foreground` | `#ffffff` | Текст на `destructive` |
-| `border` | `#e3e6ef` | Границы карточек, секций, разделителей на светлом фоне; на тёмных шапке/футере — `white/10` |
-| `input` | `#7a8294` | Граница полей ввода; контраст к белому 3.85:1, к фону 3.60:1 |
-| `ring` | `#5b4be0` | Фокусное кольцо |
+| `secondary` | `#f1f1f1` | Нижний блок карточки курса, нейтральные панели, muted-фон |
+| `secondary-foreground` | `#111111` | Текст на `secondary` |
+| `muted` | `#f1f1f1` | Приглушённый фон |
+| `muted-foreground` | `#555555` | Вторичный текст, лиды, подписи |
+| `accent` | `#eaf4ef` | Мягкий акцент, hover-фон меню, бейджи |
+| `accent-hover` / `accent-active` | `#dfeee7` / `#d3e7dd` | Состояния акцента |
+| `accent-foreground` | `#4f6b57` | Текст на `accent` |
+| `highlight` | `#f0fbf8` | Мятный фон hero, иллюстраций, плашек |
+| `highlight-foreground` | `#3f5547` | Текст на `highlight` |
+| `destructive` / `destructive-foreground` | `#c63b3b` / `#ffffff` | Ошибки, invalid-состояния |
+| `border` | `#e5e5e5` | Границы карточек, разделителей, полей |
+| `input` | `#7a827d` | Граница полей ввода |
+| `ring` | `#618169` | Фокусное кольцо и декоративные акценты |
+| `mint` | `#f0fbf8` | Мятный фон (`bg-hero-rays`) |
+| `mint-soft` | `#edf7f2` | Мятный фон футера и `tone="muted"` |
+| `band` | `#1f3329` | Тёмно-зелёная полоса CTA-секции |
 
-Mesh-фон задан CSS-переменными `--mesh-primary` (`rgb(91 75 224 / 0.16)`),
-`--mesh-highlight` (`rgb(214 248 94 / 0.38)`), `--mesh-accent` (`rgb(235 232 255 / 0.9)`) в
-утилите `bg-mesh-soft`.
+Декоративные фоны заданы CSS-утилитами в `src/styles/global.css`:
+
+- `bg-hero-rays` — `background-color: var(--mint)` плюс радиальные градиенты
+  `rgb(97 129 105 / 0.16)`, `rgb(255 255 255 / 0.9)` и `repeating-conic-gradient`
+  `rgb(97 129 105 / 0.06)` в правом верхнем углу; используется в `HeroSection`,
+  `AboutSection` и `PageHero`;
+- `bg-footer-mint` — `background-color: var(--mint-soft)` плюс два радиальных градиента;
+  используется в `SiteFooter`;
+- `bg-band` — сплошной `#1f3329` в `CtaSection` (`Section` с классом `bg-band`).
+
+Отдельного SVG-фона в интерфейсе нет: `public/assets/backgrounds/mesh-08.svg` не
+используется.
 
 ### Контраст
 
@@ -47,152 +56,204 @@ Mesh-фон задан CSS-переменными `--mesh-primary` (`rgb(91 75 2
 
 | Пара | Коэффициент | Уровень |
 |---|---:|---|
-| `foreground` на `background` | 16.57 | AAA |
-| `foreground` на `card` | 17.74 | AAA |
-| `muted-foreground` на `background` | 5.59 | AA |
-| `muted-foreground` на `card` | 5.98 | AA |
-| `muted-foreground` на `muted` | 5.25 | AA |
-| `muted-foreground` на `accent` | 4.99 | AA |
-| `primary` как текст на `card` / `background` | 5.95 / 5.56 | AA |
-| `primary-foreground` на `primary` | 5.95 | AA |
-| `primary-foreground` на `primary-hover` | 7.03 | AAA |
-| `primary-foreground` на `primary-active` | 8.83 | AAA |
-| `highlight-foreground` на `highlight` | 14.74 | AAA |
+| `foreground` на `background` / `card` | 18.88 | AAA |
+| `foreground` на `secondary` / `muted` | 16.72 | AAA |
+| `foreground` на `highlight` / `mint` | 17.86 | AAA |
+| `muted-foreground` на `background` / `card` | 7.46 | AAA |
+| `muted-foreground` на `muted` / `secondary` | 6.60 | AA |
+| `muted-foreground` на `accent` | 6.63 | AA |
+| `muted-foreground` на `highlight` | 7.05 | AAA |
+| `primary` как текст на `card` / `background` | 5.12 | AA |
+| `primary` на `highlight` (`#f0fbf8`) | 4.84 | AA |
+| `primary` на `secondary` (`#f1f1f1`) | 4.53 | AA |
+| `primary` на `accent` | 4.56 | AA |
+| `primary-foreground` на `primary` | 5.12 | AA |
+| `primary-foreground` на `primary-hover` | 18.88 | AAA |
+| `primary-foreground` на `primary-active` | 8.07 | AAA |
+| `highlight-foreground` на `highlight` | 7.63 | AAA |
+| `accent-foreground` на `accent` | 5.23 | AA |
+| `accent-foreground` на `background` | 5.88 | AA |
+| `accent-foreground` на `highlight` | 5.56 | AA |
 | `destructive-foreground` на `destructive` | 5.13 | AA |
-| `accent-foreground` на `accent` | 8.98 | AAA |
-| `accent-foreground` на `background` | 10.05 | AAA |
-| `secondary-foreground` на `secondary` | 15.58 | AAA |
-| `highlight` как текст на `background` | 1.12 | не для текста; используется только как фон |
-| `border` на `card` | 1.25 | ниже 3:1 — декоративная граница |
-| `input` на `card` | 3.85 | выше 3:1 — граница поля различима |
-| `input` на `background` | 3.60 | выше 3:1 |
-| `primary` на `foreground` (кольцо фокуса на тёмном CTA) | 2.98 | на границе 3:1; на светлом фоне 5.56 |
-| `background` на `foreground` (текст шапки/футера) | 16.57 | AAA |
-| `background/70` на `foreground` (вторичный текст шапки/футера) | 8.56 | AAA |
-| `background/65` на `foreground` (подписи в футере) | 7.55 | AAA |
-| `highlight` на `foreground` (фокусное кольцо на тёмной шапке) | 14.74 | AAA |
+| `ring` (`#618169`) на `background` / `card` | 4.33 | выше 3:1 для UI |
+| `ring` на `highlight` | 4.09 | выше 3:1 для UI |
+| `ring` на `band` | 3.10 | выше 3:1 для UI |
+| `input` на `card` / `background` | 3.95 | выше 3:1 |
+| `border` на `card` / `background` | 1.26 | декоративная граница |
+| `primary-foreground` на `band` | 13.43 | AAA |
+| `highlight` на `band` | 12.70 | AAA |
+| `mint-soft` на `band` | 12.27 | AAA |
+| белый текст на `#56755e` (фон карточки направления) | 5.12 | AA для обычного и крупного текста |
+| `primary` на `band` | 2.62 | не для текста |
 
-Выводы: весь содержательный текст проходит AA, крупные заголовки — AAA; на тёмных
-поверхностях текст `background` и его варианты 70%/65% дают AAA. Граница поля ввода
-`input` `#7a8294` проходит порог 3:1 (3.85:1 к карточке и 3.60:1 к фону). Граница `border`
-`#e3e6ef` на белом (1.25:1) остаётся декоративной и не должна быть единственным
-индикатором элемента. Фокусное кольцо `ring` видно на светлом фоне (5.56:1); на тёмной
-шапке и футере используется `ring-highlight` (14.74:1 к `foreground`), у CTA-кнопок —
-`ring-primary` со светлым `ring-offset-background`.
+Выводы: весь содержательный текст проходит AA, заголовки и крупный текст — AAA. Зелёный
+`#618169` остаётся только декоративным токеном (`ring`, заливка графика в
+`HeroLessonsChart`, акцент OG-карточки); для текста, ссылок, кнопок и фона карточки
+направления используется `#56755e` (белый текст на нём — 5.12:1, AA для обычного текста).
+Номер в круге 30 px имеет подложку `bg-black/25` (итоговый фон `#415847`, контраст
+7.74:1). Граница поля `input` `#7a827d` выше 3:1, граница
+`border` `#e5e5e5` декоративная и не должна быть единственным индикатором элемента.
+Фокусное кольцо `ring` на светлом фоне 4.33:1 и на `band` 3.10:1; на плавающей шапке и
+тёмных поверхностях используется белое кольцо/светлый `ring-offset`.
 
 ## Шрифты
 
-- Семейство — **Onest**, вариативный вес 100–900, `font-style: normal`,
-  `font-display: swap`.
-- Два локальных файла woff2:
-  - `public/fonts/onest-cyrillic.woff2` — 15 860 байт; `unicode-range`:
-    `U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116`;
-  - `public/fonts/onest-latin.woff2` — 33 760 байт; `unicode-range`:
-    `U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
-    U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD`.
+- Семейство — **Inter**, вариативный вес 100–900, `font-style: normal`, `font-display: swap`.
+- Два локальных файла woff2 в `public/fonts/`:
+  - `inter-cyrillic.woff2` — 18 084 байта, `unicode-range`:
+    `U+0, U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116`;
+  - `inter-latin.woff2` — 49 084 байта, `unicode-range` — латиница и пунктуация
+    (полный список в `src/styles/global.css`: `U+0, U+20-7E, U+A0-AC, U+AE-FF, …,
+    U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9,
+    U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2013-2014,
+    U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+FEFF`).
 - Оба файла предзагружаются в `BaseLayout.astro` через
   `<link rel="preload" as="font" type="font/woff2" crossorigin>`.
-- Fallback — `Onest Fallback` (локальный Arial) с `size-adjust: 104.3%`, `ascent-override:
-  93%`, `descent-override: 29.24%`, `line-gap-override: 0%`; общий стек:
-  `'Onest', 'Onest Fallback', system-ui, sans-serif`.
-- Внешние CDN шрифтов не подключены. Лицензия — `public/fonts/OFL.txt`.
-- Для OG-карточек используется системный `DejaVu Sans` (не Onest).
+- Fallback — `Inter Fallback` (локальный Arial) с `size-adjust: 107.4%`, `ascent-override:
+  90.2%`, `descent-override: 22.48%`, `line-gap-override: 0%`; общий стек:
+  `'Inter', 'Inter Fallback', system-ui, sans-serif`.
+- Внешние CDN шрифтов не подключены. Лицензия — `public/fonts/OFL.txt` (Inter Project
+  Authors, SIL Open Font License 1.1, 4 377 байт).
+- Для OG-карточек используется системный `DejaVu Sans, Arial, sans-serif` (не Inter).
 
 ## Типографика
 
-| Роль | Размер | Межстрочный | Где |
-|---|---|---|---|
-| `display` / H1 | `clamp(2.75rem, 2.1rem + 3vw, 4.5rem)` — 44–72 px | 1.05 | Hero главной, `PageHero`, `CourseHero` |
-| `h2` | `clamp(2rem, 1.55rem + 2vw, 3rem)` — 32–48 px | 1.1 | Заголовки секций |
-| `h3` | `clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem)` — 22–28 px | 1.2 | Карточки, подзаголовки |
-| `lead` | `clamp(1.0625rem, 1rem + 0.4vw, 1.25rem)` — 17–20 px | 1.55 | Лиды, вводные абзацы |
-| `body` | 1rem — 16 px | 1.625 | Основной текст; минимум 16 px соблюдён |
+| Роль | Значение в манифесте | Межстрочный | Где |
+|---|---|---:|---|
+| `display` / H1 hero | `clamp(2.375rem, 1.4rem + 4.8vw, 5rem)` — 38–80 px, вес 500 | 1.15 | Hero главной |
+| `h2` | `clamp(1.75rem, 1.15rem + 2.1vw, 3rem)` — 28–48 px, вес 600 | 1.21 | Заголовки секций |
+| `h3` | `clamp(1.375rem, 1.25rem + 0.4vw, 1.5rem)` — 22–24 px, вес 600 | 1.25 | Карточки, подзаголовки |
+| `lead` | `clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem)` — 18–20 px, вес 400 | 1.4 | Лиды, вводные абзацы |
+| `body` | 1rem — 16 px, вес 400 | 1.75 | Основной текст |
 | `small` | 0.875rem — 14 px | 1.45 | Подписи, мета, бейджи |
 
-- Базовый `body`: `font-size: 1rem`, `line-height: 1.625`, сглаживание шрифтов.
-- Заголовки: `font-weight: 600`, `text-wrap: balance`.
-- Размеры заданы в `@theme inline` как `--text-display`, `--text-h2`, `--text-h3`,
-  `--text-lead`, `--text-small`; утилиты `text-display`, `text-h2`, `text-h3`, `text-lead`.
-- `Prose` настраивает H2/H3/H4, абзацы, списки и ссылки для HTML-текстов курсов и SEO.
+- В `@theme inline` заданы утилиты `text-display`, `text-h2`, `text-h3`, `text-lead`,
+  `text-small` с `clamp`-значениями из манифеста.
+- Дополнительно в `global.css` есть фиксированные классы `.type-hero` (80 px; ≤1399 —
+  60, ≤767 — 45, ≤575 — 38), `.type-h2` (48; ≤1399 — 42, ≤991 — 38, ≤575 — 30, ≤470 — 28),
+  `.type-h3` (24; ≤575 — 22), `.type-lead` (20; ≤575 — 18). Ими набраны hero и заголовки
+  секций, поэтому на 1440 их размер — 80/48/24 px, а `clamp`-утилиты используются в
+  компонентах вроде `RelatedCoursesSection` (`text-h2`).
+- H1 внутренних страниц (`PageHero`): 48 px, вес 600, `leading-[1.21]`, ≤470 px — 40 px.
+  H2 названия курса в `CoursePage`: 28 px, с `md` — 36 px.
+- Базовый `body`: `font-size: 1rem`, `line-height: 1.75`; заголовки `h1–h6` — вес 600,
+  `text-wrap: balance`.
+- `Prose` задаёт H2/H3/H4 (24/20/18 px), абзацы 16/28, списки и ссылки для HTML-текстов
+  курсов и SEO.
+- Минимум 16 px на мобильном сохранён (в референсе body на ≤575 — 14 px, это осознанное
+  отклонение по требованию доступности).
 
 ## Отступы и сетка
 
 Шкала из манифеста: `3xs` 0.25rem, `2xs` 0.5rem, `xs` 0.75rem, `sm` 1rem, `md` 1.5rem,
-`lg` 2rem, `xl` 3rem, `2xl` 4rem, `section` `clamp(4rem, 3rem + 4vw, 7rem)`,
-`sectionTight` `clamp(2.5rem, 2rem + 2vw, 4rem)`, `container` 1280px.
+`lg` 2rem, `xl` 3rem, `2xl` 4rem, `section` 120px, `sectionTablet` 100px,
+`sectionMobile` 80px, `container` 1320px, `gutter` 12px.
 
-- `Section`: вертикальные отступы `default` 4–7rem, `tight` 2.5–4rem, `none` 0;
-  тона `default` (background), `muted` (secondary), `ink` (foreground), `none`.
-- `Container`: `max-width: 1280px`, боковые отступы 1.25rem (20px) на мобильном, 2rem (32px)
-  с `md`, 2.5rem (40px) с `lg`.
-- Сетки: карточки курсов 1/2/3 колонки (`sm`/`lg`), категории 1/2/3, шаги 1/2/4,
-  преимущества 1/2/3, футер 1/2/4. Горизонтального скролла нет: у `body` `overflow-x: clip`,
-  у изображений `max-width: 100%`.
+- `Container`: `max-width: var(--container-page)` (1320px), боковые отступы `px-3` (12px);
+  контент 1296px на 1440.
+- `.section-pad`: `padding-block: 120px`; ≤1199 — 100px, ≤991 — 80px. `.section-pad-top` и
+  `.section-pad-bottom` — те же значения для одной стороны.
+- `Section`: `tone` — `default` (`background`), `muted` (`mint-soft`), `ink` (`band`),
+  `none`; `spacing` — `default`, `tight` (`clamp(2.5rem, 2rem + 2vw, 4rem)`), `top`,
+  `bottom`, `none`.
+- Сетки: каталог — `lg:grid-cols-[416px_minmax(0,1fr)]`; карточки — 1/2/3 колонки;
+  направления — горизонтальная лента `scroll-rail` с `snap-x`; шаги — 1/2/3 колонки и
+  4 круга в ряд с ≥1400; счётчики — 1/2/3/5; преимущества — 1/2; футер — 1/2/4.
+- Горизонтального скролла нет: у `body` `overflow-x: clip`, у изображений
+  `max-width: 100%`; у лент направлений и табов курса — локальный `overflow-x: auto`.
 
 ## Радиусы
 
 | Токен | Значение | Использование |
 |---|---|---|
-| `sm` | 14px | Ссылки, мелкие элементы |
-| `md` | 20px | Поля ввода, логотип, вложенные блоки |
-| `lg` | 28px | Карточки курсов, категорий, тарифов, FAQ, секции |
-| `xl` | 36px | Крупные рамки hero/обложек, CTA-баннер |
-| `2xl` | 44px | Зарезервирован |
-| `full` | 9999px | Кнопки, бейджи, eyebrow, иконки-круги, skip-link |
+| `sm` | 14px | Ссылки, поля, мелкие элементы, панели фильтров, FAQ-строки |
+| `md` | 18px | Карточки деталей, иллюстраций, флажки, панели `tone="muted"` |
+| `lg` | 23px | Карточки курсов, карточки нейтральных блоков, обложки-плитки |
+| `xl` | 30px | Крупные рамки hero/иллюстраций |
+| `2xl` | 40px | Вкладки на `/about/`, крупные округления |
+| `cover` | 20px | Обложка курса, обложки в карточках |
+| `pill` | 100px | Кнопки-пилюли, бейджи |
+| `full` | 9999px | Круги, иконки-круги, скип-линк; eyebrow — фиксированные 38/40px |
 
-Минимальный радиус поверхностей — 14px; кнопки и бейджи — пилюли (`rounded-full`).
-`--radius` в `:root` равен 20px.
+Минимальный радиус поверхностей — 14px (требование preference); в референсе MyStudy
+встречаются 4–12 px, у нас они подняты до 14–16px. `--radius` в `:root` равен 23px.
+Кнопки и бейджи — пилюли (`rounded-full`).
 
 ## Тени
 
 | Токен | Значение | Использование |
 |---|---|---|
-| `card` | `0 2px 8px rgb(23 24 28 / 0.04)` | Карточки курсов, категорий, тарифов, FAQ |
-| `soft` | `0 8px 24px rgb(23 24 28 / 0.08)` | Hover карточек, выпадающие меню |
+| `soft` | `0 8px 24px rgb(17 17 17 / 0.08)` | Hover карточек, выпадающие меню, компактная шапка |
+| `card` | `0 2px 8px rgb(17 17 17 / 0.04)` | Иконки-круги, мелкие панели |
 
-Ограничения соблюдены: blur ≤ 24px, opacity ≤ 0.08. Тяжёлых теней и `backdrop-filter` в
-коде нет. В `CtaSection` есть декоративные размытые круги `blur-3xl` с прозрачностью
-`primary/30` и `highlight/10` — это фоновое свечение, не тень карточки; при желании его
-можно заменить на CSS-градиент без размытия.
+В компонентах есть локальные значения сверх манифеста (перечислены по коду):
+
+- карточка деталей в `CourseHero` — `0 1px 14px rgb(17 17 17 / 0.12)`;
+- таб-бар `CourseTabsNav` — `10px 4px 30px rgb(168 168 168 / 0.2)`;
+- hover карточки курса — `0 10px 24px rgb(0 0 0 / 0.06)`;
+- карточки в hero — `0 12px 28px rgb(17 17 17 / 0.10)` и `0 18px 40px rgb(17 17 17 / 0.10)`.
+
+Прежнее правило «blur ≤ 24px» этими значениями не соблюдается (blur 28–40 px при
+прозрачности 0.10–0.20 у таб-бара — с серым `rgb(168 168 168)`); документация фиксирует
+фактическое состояние. `backdrop-filter` и glassmorphism в коде отсутствуют.
 
 ## Motion
 
 - Длительности: `fast` 150ms, `base` 200ms, `slow` 300ms.
 - Кривая: `cubic-bezier(0.22, 1, 0.36, 1)`.
 - Переходы: цвет, фон, тень, трансформация; стрелки ссылок сдвигаются на 2px при hover;
-  шевроны поворачиваются у открытых `details`.
-- `html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }` — якоря не уходят под
-  липкую шапку высотой 72px.
+  карточка курса увеличивает обложку до `scale(1.05)`; карточки направлений поднимаются
+  (`-translate-y-1`); шевроны поворачиваются у открытых `details`; вопросы FAQ поворачивают
+  плюс на 45°.
+- `html { scroll-behavior: smooth; scroll-padding-top: 6.5rem; }` — якоря не уходят под
+  компактную шапку (104px).
 - `@media (prefers-reduced-motion: reduce)` отключает плавный скролл, анимации и переходы
   (`0.01ms`).
 
 ## Брейкпоинты и вьюпорты
 
-Манифест фиксирует ориентиры: `mobile: 360`, `tablet: 768`, `desktop: 1024`, `wide: 1440`.
-Фактические классы используют дефолтные брейкпоинты Tailwind 4: `sm` 640px, `md` 768px,
-`lg` 1024px, `xl` 1280px; отдельного `360`-брейкпоинта и правила для `1440` в CSS нет.
-Вёрстка mobile-first, минимальная ширина — 360px, контейнер ограничен 1280px. Проверка
-горизонтального скролла и вьюпортов 360/768/1024/1440 — ручная (автотестов нет).
+Манифест фиксирует ориентиры: `mobile: 360`, `mobileWide: 390`, `compact: 575`,
+`tablet: 768`, `laptop: 992`, `desktop: 1200`, `wide: 1440`.
+
+Фактические классы (Tailwind 4 + произвольные значения):
+
+- дефолтные `sm` 640, `md` 768, `lg` 1024, `xl` 1280;
+- `min-[480px]`, `min-[576px]`, `min-[768px]`, `min-[992px]`, `min-[1200px]`,
+  `min-[1400px]`;
+- `max-[470px]`, `max-[575px]`, `max-[767px]`, `max-[1199px]`, `max-[1399px]`.
+
+Отдельного CSS-брейкпоинта `360`/`390`/`1440` нет: `360` — минимальная ширина вёрстки,
+`390` — ориентир мобильного viewport, шаги перестраиваются на `1400` (не `1440`), шапка —
+на `1200`. Вёрстка mobile-first, проверка горизонтального скролла и вьюпортов
+360/390/768/1024/1440 — ручная (автотестов нет).
 
 ## Доступность и состояния
 
 - Видимый фокус: `:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }`;
   у интерактивных элементов дополнительно `focus-visible:ring-2 ring-ring ring-offset-2`
-  (на тёмных шапке, футере и мобильном меню — `ring-highlight` с `ring-offset-foreground`).
+  (в плавающей шапке и на тёмном `band` — белое/светлое кольцо с `ring-offset` под фон).
 - Skip-link в `BaseLayout`, семантические `header`, `nav`, `main`, `footer`.
 - Кнопки и ссылки: hover/active для `Button`/`LinkButton`, `disabled` (opacity 0.5),
   `aria-invalid` для `Input` (рамка `destructive` и кольцо).
-- `details`/`summary` для FAQ, мега-меню и мобильного меню; `summary` скрывает нативный
-  маркер и имеет `min-h-11`.
-- Состояние не передаётся только цветом: бейджи и ссылки имеют текст/иконку.
-- Размер целей: кнопки и ссылки в меню ≥ 44px по высоте (`min-h-11`, кнопки 36/44/52px).
+- `details`/`summary` для FAQ, мега-меню и мобильного меню; мобильное меню удерживает
+  фокус, блокирует прокрутку, закрывается по Escape с возвратом фокуса и обновляет
+  `aria-expanded`/`aria-label`.
+- Состояние не передаётся только цветом: бейджи и ссылки имеют текст/иконку; активный таб
+  FAQ — фон и цвет текста.
+- Размеры целей: `Button`/`LinkButton` — `sm` 44px, `md` 48px, `lg` 56px, `pill` 62px,
+  `icon` 48×48; ссылки меню, футера и контактов — `min-h-11` (44px); мобильное меню
+  `size-11`/`min-h-12`; `CatalogSearch` — 44px; поле ввода — 48px. Единственное
+  исключение — текстовая ссылка значения в `ContactChannel` (`min-h-6`, 24px).
 - Тёмной темы нет; при печати и высокой контрастности специальных стилей нет.
 
 ## Запреты
 
-- Без `backdrop-filter`/glassmorphism, тяжёлых теней, резких и неоновых градиентов.
+- Без `backdrop-filter`/glassmorphism; тени — только из таблицы и локальных значений
+  компонентов.
 - Без эмодзи в текстах, alt и коде.
-- Без стоковых фото и изображений выдуманных людей; иллюстрации — локальные SVG.
+- Без стоковых фото и изображений выдуманных людей; иллюстрации — локальные SVG, включая
+  раскрашенные копии `cover-*`, `color-*`, `hero-robot` (см. `assets.md`).
 - Без внешних CDN шрифтов и иконочных пакетов; иконки — инлайн-SVG или локальные файлы.
 - Без радиусов меньше 14px у карточек, кнопок, полей и табов.
 - Без неподтверждённых цифр, рейтингов, отзывов, имён преподавателей и обещаний
