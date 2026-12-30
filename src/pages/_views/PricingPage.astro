@@ -2,7 +2,7 @@
 import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
 import { routes } from '@/shared/config/routes';
-import { breadcrumbSchema } from '@/shared/seo/jsonld';
+import { breadcrumbSchema, pricingServiceSchema } from '@/shared/seo/jsonld';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
 import PricingSection from '@/widgets/pricing-section/PricingSection.astro';
 
@@ -17,16 +17,15 @@ const page = pages.find((item) => item.route === routes.pricing);
 if (!page) {
   throw new Error(`В контент-слое нет страницы для маршрута ${routes.pricing}`);
 }
-const plan = pricing[0];
-if (!plan) {
-  throw new Error('В контент-слое нет тарифного плана');
-}
 const ui = site.ui;
 const breadcrumbs = [
   { label: ui.homeLabel, href: routes.home },
   { label: page.hero.eyebrow ?? page.hero.title },
 ];
-const jsonLd = [breadcrumbSchema(breadcrumbs, routes.pricing)];
+const jsonLd = [
+  breadcrumbSchema(breadcrumbs, routes.pricing),
+  pricingServiceSchema(pricing, site, routes.pricing, page.hero.title),
+];
 const details = page.sections?.find((section) => section.id === 'pricing-details');
 ---
 
@@ -45,5 +44,5 @@ const details = page.sections?.find((section) => section.id === 'pricing-details
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
   />
-  <PricingSection plan={plan} featuresTitle={details?.title} ui={ui} />
+  <PricingSection plans={pricing} featuresTitle={details?.title} ui={ui} />
 </PageLayout>

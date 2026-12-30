@@ -5,18 +5,26 @@ import Container from '@/shared/ui/container/Container.astro';
 import Section from '@/shared/ui/section/Section.astro';
 
 interface Props {
-  plan: PricingPlan;
+  plans: PricingPlan[];
   ui: UiCopy;
   featuresTitle?: string;
 }
 
-const { plan, ui, featuresTitle } = Astro.props;
+const { plans, ui, featuresTitle } = Astro.props;
 ---
 
 <Section>
-  <Container class="flex flex-col items-center">
-    <div class="mx-auto w-full max-w-[560px]">
-      <PlanCard plan={plan} ui={ui} featuresTitle={featuresTitle} headingLevel="h2" />
+  <Container>
+    <div class="mx-auto grid w-full max-w-[856px] grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2 md:gap-y-0">
+      {plans.map((plan, index) => (
+        <PlanCard
+          plan={plan}
+          ui={ui}
+          featuresTitle={featuresTitle}
+          headingLevel="h2"
+          variant={index === 0 ? 'default' : 'accent'}
+        />
+      ))}
     </div>
   </Container>
 </Section>

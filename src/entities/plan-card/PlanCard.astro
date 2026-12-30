@@ -8,13 +8,23 @@ interface Props {
   ui: UiCopy;
   featuresTitle?: string;
   headingLevel?: 'h2' | 'h3';
+  variant?: 'default' | 'accent';
   class?: string;
 }
 
-const { plan, ui, featuresTitle, headingLevel = 'h2', class: className } = Astro.props;
+const {
+  plan,
+  ui,
+  featuresTitle,
+  headingLevel = 'h2',
+  variant = 'default',
+  class: className,
+} = Astro.props;
 const Heading = headingLevel;
 const FeaturesHeading = headingLevel === 'h2' ? 'h3' : 'h4';
 const isExternal = /^https?:\/\//.test(plan.cta.href);
+const buttonClass =
+  variant === 'accent' ? 'bg-primary hover:bg-foreground' : 'bg-foreground hover:bg-primary';
 const priceText = plan.price
   ? new Intl.NumberFormat('ru-RU', {
       style: 'currency',
@@ -25,8 +35,11 @@ const priceText = plan.price
 ---
 
 <article
+  id={plan.id}
+  data-plan-card
+  data-plan-id={plan.id}
   class:list={[
-    'relative flex h-full w-full flex-col rounded-[18px] bg-secondary p-6 text-foreground md:p-[40px_36px]',
+    'relative flex h-full w-full flex-col rounded-[18px] bg-secondary p-6 text-foreground md:row-span-5 md:grid md:[grid-template-rows:subgrid] md:p-[40px_36px]',
     className,
   ]}
 >
@@ -34,7 +47,7 @@ const priceText = plan.price
   {priceText && plan.price ? (
     <p class="mb-[10px] mt-5 flex flex-wrap items-baseline gap-x-2">
       <span class="sr-only">{ui.priceLabel}</span>
-      <span class="text-[60px] font-medium leading-none tracking-tight text-primary tabular-nums max-[1199px]:text-[40px]">
+      <span class="whitespace-nowrap text-[60px] font-medium leading-none tracking-tight text-primary tabular-nums max-[1199px]:text-[40px]">
         {priceText}
       </span>
       <span class="text-[18px] font-normal leading-none text-muted-foreground max-[767px]:text-base">
@@ -50,23 +63,28 @@ const priceText = plan.price
       href={plan.cta.href}
       external={isExternal}
       size="pill"
-      class="w-full bg-foreground px-9 text-xl font-semibold text-primary-foreground hover:bg-primary"
+      class:list={[
+        'w-full px-6 text-lg font-semibold text-primary-foreground min-[880px]:px-9 min-[880px]:text-xl',
+        buttonClass,
+      ]}
     >
       {plan.cta.label}
     </LinkButton>
   </div>
-  {featuresTitle && (
-    <FeaturesHeading class="border-t border-[#6c706f]/30 pt-[30px] text-2xl font-semibold leading-[1.25] text-foreground">
-      {featuresTitle}
-    </FeaturesHeading>
-  )}
-  <ul class="mt-5 flex flex-col gap-[10px]">
-    {plan.features.map((item) => (
-      <li class="flex items-start gap-2 text-base font-normal leading-[28px] text-foreground">
-        <Icon name="check-circle" size={18} class="mt-[5px] text-primary" />
-        <span>{item}</span>
-      </li>
-    ))}
-  </ul>
-  {plan.note && <p class="mt-5 text-sm leading-relaxed text-muted-foreground">{plan.note}</p>}
+  <div class="flex flex-col">
+    {featuresTitle && (
+      <FeaturesHeading class="border-t border-[#6c706f]/30 pt-[30px] text-2xl font-semibold leading-[1.25] text-foreground">
+        {featuresTitle}
+      </FeaturesHeading>
+    )}
+    <ul class="mt-5 flex flex-col gap-[10px]">
+      {plan.features.map((item) => (
+        <li class="flex items-start gap-2 text-base font-normal leading-[28px] text-foreground">
+          <Icon name="check-circle" size={18} class="mt-[5px] text-primary" />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+    {plan.note && <p class="mt-5 text-sm leading-relaxed text-muted-foreground">{plan.note}</p>}
+  </div>
 </article>
