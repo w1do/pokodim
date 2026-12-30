@@ -8,6 +8,7 @@ interface Props {
   align?: 'left' | 'center';
   as?: 'h2' | 'h3';
   titleId?: string;
+  titleNowrap?: string;
   class?: string;
 }
 
@@ -18,10 +19,15 @@ const {
   align = 'center',
   as: Heading = 'h2',
   titleId,
+  titleNowrap,
   class: className,
 } = Astro.props;
 const isCentered = align === 'center';
 const hasActions = Astro.slots.has('actions');
+const nowrapIndex = titleNowrap ? title.indexOf(titleNowrap) : -1;
+const hasNowrap = Boolean(titleNowrap) && nowrapIndex >= 0;
+const titleBefore = hasNowrap && titleNowrap ? title.slice(0, nowrapIndex) : '';
+const titleAfter = hasNowrap && titleNowrap ? title.slice(nowrapIndex + titleNowrap.length) : '';
 ---
 
 <div
@@ -34,12 +40,17 @@ const hasActions = Astro.slots.has('actions');
   {eyebrow && <Eyebrow text={eyebrow} />}
   <Heading
     id={titleId}
-    class:list={[
-      'text-foreground text-balance',
-      Heading === 'h2' ? 'type-h2' : 'type-h3',
-    ]}
+    class:list={['text-foreground text-balance', Heading === 'h2' ? 'type-h2' : 'type-h3']}
   >
-    {title}
+    {hasNowrap && titleNowrap ? (
+      <>
+        {titleBefore}
+        <span class="whitespace-nowrap">{titleNowrap}</span>
+        {titleAfter}
+      </>
+    ) : (
+      title
+    )}
   </Heading>
   {lead && (
     <p

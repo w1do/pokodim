@@ -1,29 +1,42 @@
 ---
+import type { BrandInfo } from '@/shared/api/content/types';
+
 interface Props {
   href: string;
-  name: string;
-  imageSrc?: string;
-  imageAlt?: string;
-  imageClass?: string;
+  brand: BrandInfo;
+  tone?: 'default' | 'inverse';
+  size?: 'header' | 'footer';
   class?: string;
 }
 
-const {
-  href,
-  name,
-  imageSrc = '/assets/brand/logo-aicraft-dark.png',
-  imageAlt = name,
-  imageClass = 'h-9 w-auto md:h-10',
-  class: className,
-} = Astro.props;
+const { href, brand, tone = 'default', size = 'header', class: className } = Astro.props;
+const toneClasses = {
+  default: 'text-foreground',
+  inverse: 'text-primary-foreground',
+};
+const accentClasses = {
+  default: 'text-primary',
+  inverse: 'text-mint',
+};
+const sizeClasses = {
+  header: 'text-[23px] md:text-[28px]',
+  footer: 'text-[32px]',
+};
 ---
 
 <a
   href={href}
+  aria-label={brand.name}
   class:list={[
     'inline-flex min-h-11 shrink-0 items-center rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     className,
   ]}
 >
-  <img src={imageSrc} alt={imageAlt} width="480" height="160" class={imageClass} />
+  <span
+    class:list={[
+      'font-bold leading-none tracking-[-0.02em] whitespace-nowrap',
+      sizeClasses[size],
+      toneClasses[tone],
+    ]}
+  >{brand.parts.lead}<span class={accentClasses[tone]}>{brand.parts.accent}</span>{brand.parts.tail}</span>
 </a>

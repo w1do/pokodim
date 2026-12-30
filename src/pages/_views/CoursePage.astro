@@ -20,12 +20,13 @@ interface Props {
 
 const { slug } = Astro.props;
 const repository = getContentRepository();
-const [site, courses, categories, pricing, course] = await Promise.all([
+const [site, courses, categories, pricing, course, mentors] = await Promise.all([
   repository.getSite(),
   repository.listCourses(),
   repository.listCategories(),
   repository.listPricing(),
   repository.getCourse(slug),
+  repository.listMentors(),
 ]);
 if (!course) {
   throw new Error(`В контент-слое нет курса со slug «${slug}»`);
@@ -34,6 +35,10 @@ const ui = site.ui;
 const plan = pricing[0];
 const path = coursePath(course.slug);
 const category = categories.find((item) => course.categoryIds.includes(item.id));
+const courseMentors = course.mentorIds.flatMap((mentorId) => {
+  const mentor = mentors.find((item) => item.id === mentorId);
+  return mentor ? [mentor] : [];
+});
 const breadcrumbs = [
   { label: ui.homeLabel, href: routes.home },
   { label: ui.catalogTitle, href: routes.courses },
@@ -88,7 +93,12 @@ const jsonLd = [
     <div class="mt-[50px] flex flex-col gap-[60px]">
       <CourseInfoSection id="info" heading={ui.descriptionTitle} course={course} ui={ui} />
       <CourseProgramSection id="program" heading={ui.programTitle} course={course} ui={ui} />
-      <CourseInstructorsSection id="instructors" heading={ui.tabInstructors} ui={ui} />
+      <CourseInstructorsSection
+        id="instructors"
+        heading={ui.tabInstructors}
+        ui={ui}
+        mentors={courseMentors}
+      />
       <CourseReviewsSection id="reviews" heading={ui.reviewsEmptyTitle} ui={ui} />
     </div>
   </CourseHero>

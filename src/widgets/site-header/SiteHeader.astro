@@ -26,13 +26,7 @@ const dropdownLinkClass = `flex min-h-11 items-center gap-3 rounded-[14px] px-3 
   <header data-site-header class="site-header site-header-floating">
     <div class="mx-auto w-full max-w-[var(--container-page)] px-3">
       <div class="site-header-bar gap-4 px-[30px] max-[1199px]:gap-3 max-[1199px]:px-4">
-        <Logo
-          href={routes.home}
-          name={site.brand.name}
-          imageSrc="/assets/brand/logo-aicraft-480.png"
-          imageAlt={ui.logoAlt}
-          imageClass="h-[52px] w-auto max-[1199px]:h-[36px]"
-        />
+        <Logo href={routes.home} brand={site.brand} tone="inverse" />
         <nav aria-label={ui.mainNavLabel} class="hidden min-w-0 flex-1 pl-4 min-[1200px]:block">
           <ul role="list" class="flex items-center gap-1 min-[1400px]:gap-2">
             {site.nav.map((group) => (
@@ -130,12 +124,7 @@ const dropdownLinkClass = `flex min-h-11 items-center gap-3 rounded-[14px] px-3 
     </div>
     <div class="site-header-main border-b border-border bg-card">
       <div class="mx-auto flex h-[88px] w-full max-w-[1820px] items-center gap-3 px-3 min-[1200px]:gap-4">
-        <Logo
-          href={routes.home}
-          name={site.brand.name}
-          imageAlt={ui.logoAlt}
-          imageClass="h-10 w-auto"
-        />
+        <Logo href={routes.home} brand={site.brand} />
         <div class="hidden shrink-0 min-[1200px]:block">
           <details data-header-menu class="group/category relative">
             <summary

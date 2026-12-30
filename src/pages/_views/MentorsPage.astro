@@ -2,27 +2,34 @@
 import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
 import { routes } from '@/shared/config/routes';
-import { breadcrumbSchema } from '@/shared/seo/jsonld';
+import { breadcrumbSchema, mentorPersonSchema } from '@/shared/seo/jsonld';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
-import MentorsNotice from '@/widgets/mentors-notice/MentorsNotice.astro';
+import MentorsContent from '@/widgets/mentors-content/MentorsContent.astro';
 
 const repository = getContentRepository();
-const [site, pages, categories] = await Promise.all([
+const [site, pages, categories, mentors, courses] = await Promise.all([
   repository.getSite(),
   repository.listPages(),
   repository.listCategories(),
+  repository.listMentors(),
+  repository.listCourses(),
 ]);
 const page = pages.find((item) => item.route === routes.mentors);
 if (!page) {
   throw new Error(`В контент-слое нет страницы для маршрута ${routes.mentors}`);
 }
 const ui = site.ui;
-const notice = page.sections?.find((section) => section.text && section.text.trim().length > 0);
+const leadMentor = mentors[0];
 const breadcrumbs = [
   { label: ui.homeLabel, href: routes.home },
   { label: page.hero.eyebrow ?? page.hero.title },
 ];
-const jsonLd = [breadcrumbSchema(breadcrumbs, routes.mentors)];
+const jsonLd = [
+  breadcrumbSchema(breadcrumbs, routes.mentors),
+  ...(leadMentor
+    ? [mentorPersonSchema(leadMentor, site, `${routes.mentors}#${leadMentor.id}`)]
+    : []),
+];
 ---
 
 <PageLayout
@@ -36,11 +43,10 @@ const jsonLd = [breadcrumbSchema(breadcrumbs, routes.mentors)];
 >
   <PageHero
     title={page.hero.title}
+    titleNowrap="AI-инженер"
     lead={page.hero.lead}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
   />
-  {notice?.text && (
-    <MentorsNotice eyebrow={notice.eyebrow} heading={notice.title} text={notice.text} ui={ui} />
-  )}
+  <MentorsContent mentors={mentors} courses={courses} />
 </PageLayout>

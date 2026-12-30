@@ -18,12 +18,14 @@ import TeachersSection from '@/widgets/teachers-section/TeachersSection.astro';
 import { TestimonialsSection } from '@/widgets/testimonials-section';
 
 const repository = getContentRepository();
-const [site, pages, courses, categories, pricing] = await Promise.all([
+const [site, pages, courses, categories, pricing, mentors, reviews] = await Promise.all([
   repository.getSite(),
   repository.listPages(),
   repository.listCourses(),
   repository.listCategories(),
   repository.listPricing(),
+  repository.listMentors(),
+  repository.listReviews(),
 ]);
 const page = pages.find((item) => item.route === routes.home);
 if (!page) {
@@ -103,8 +105,9 @@ const jsonLd = [
       eyebrow={page.teachers.eyebrow}
       heading={page.teachers.title}
       lead={page.teachers.lead}
-      text={page.teachers.text}
       cta={page.teachers.cta}
+      mentors={mentors}
+      ui={ui}
     />
   )}
   {page.steps && (
@@ -141,6 +144,9 @@ const jsonLd = [
       text={page.testimonials.text}
       cta={page.testimonials.cta}
       secondary={page.testimonials.secondary}
+      reviews={reviews}
+      courses={courses}
+      ui={ui}
     />
   )}
   {page.news && (

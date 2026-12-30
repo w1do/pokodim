@@ -1,0 +1,23 @@
+---
+import type { Mentor } from '@/shared/api/content/types';
+
+interface Props {
+  mentor: Mentor;
+  class?: string;
+}
+
+const { mentor, class: className } = Astro.props;
+const avatar = mentor.avatar;
+---
+
+<div class:list={['relative overflow-hidden bg-highlight', className]}>
+  <img
+    src={avatar.src}
+    alt={avatar.alt}
+    width={avatar.width ?? 720}
+    height={avatar.height ?? 960}
+    loading="lazy"
+    decoding="async"
+    class="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+  />
+</div>

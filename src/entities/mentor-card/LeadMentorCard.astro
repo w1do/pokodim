@@ -1,0 +1,106 @@
+---
+import type { Mentor } from '@/shared/api/content/types';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+import MentorMedia from './MentorMedia.astro';
+
+interface Props {
+  mentor: Mentor;
+  href: string;
+  linkLabel?: string;
+  headingLevel?: 'h2' | 'h3';
+  variant?: 'feature' | 'compact';
+  showHighlights?: boolean;
+}
+
+const {
+  mentor,
+  href,
+  linkLabel = 'Подробнее о Денисе',
+  headingLevel = 'h3',
+  variant = 'feature',
+  showHighlights = true,
+} = Astro.props;
+const Heading = headingLevel;
+const topics = mentor.topics ?? [];
+const highlights = mentor.highlights ?? [];
+---
+
+{variant === 'feature' ? (
+  <article class="group relative isolate overflow-hidden rounded-[23px] bg-band p-5 text-white md:p-6">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -right-20 -top-24 -z-10 size-[280px] rounded-full border border-white/10"
+    />
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute -bottom-28 -left-16 -z-10 size-[240px] rounded-full bg-white/[0.04]"
+    />
+    <div class="grid gap-5 md:grid-cols-[180px_1fr] md:items-center lg:grid-cols-[320px_1fr] lg:gap-7 xl:grid-cols-[340px_1fr]">
+      <div class="mx-auto w-full max-w-[200px] overflow-hidden rounded-[18px] md:mx-0 md:max-w-none">
+        <MentorMedia mentor={mentor} class="aspect-[3/4] w-full" />
+      </div>
+      <div class="flex min-w-0 flex-col items-start gap-3">
+        <span class="inline-flex max-w-full rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-sm font-medium leading-tight text-white max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:px-0 max-md:py-0 max-md:text-white/85">
+          {mentor.role}
+        </span>
+        <Heading class="text-[32px] font-semibold leading-[1.1] tracking-tight text-white md:text-[38px] min-[1200px]:text-[48px]">
+          {mentor.name}
+        </Heading>
+        <p class="text-base leading-[28px] text-white/80 md:text-[17px]">{mentor.bio}</p>
+        {topics.length > 0 && (
+          <ul role="list" class="hidden flex-wrap gap-2 md:flex">
+            {topics.map((topic) => (
+              <li class="rounded-full border border-white/15 px-3 py-1 text-sm leading-none text-white/90">
+                {topic}
+              </li>
+            ))}
+          </ul>
+        )}
+        {showHighlights && highlights.length > 0 && (
+          <div class="hidden w-full gap-2 min-[1200px]:grid min-[1200px]:grid-cols-3">
+            {highlights.map((item) => (
+              <div class="rounded-[14px] border border-white/10 bg-white/[0.04] px-3 py-2.5">
+                <p class="text-xs font-semibold uppercase leading-none tracking-[0.08em] text-white/70">
+                  {item.title}
+                </p>
+                <p class="mt-1.5 text-sm leading-[20px] text-white/85">{item.text}</p>
+              </div>
+            ))}
+          </div>
+        )}
+        <div class="mt-1">
+          <LinkButton
+            href={href}
+            variant="highlight"
+            size="pill"
+            class="h-12 px-5 text-base md:h-[62px] md:px-9 md:text-xl"
+            arrow
+          >
+            {linkLabel}
+          </LinkButton>
+        </div>
+      </div>
+    </div>
+  </article>
+) : (
+  <article class="group flex h-full items-start gap-4 rounded-[23px] border border-foreground/10 bg-card p-4 text-card-foreground max-md:min-h-[200px]">
+    <div class="w-[96px] shrink-0 overflow-hidden rounded-[14px] md:w-[112px]">
+      <MentorMedia mentor={mentor} class="aspect-[3/4] w-full" />
+    </div>
+    <div class="flex min-w-0 flex-1 flex-col items-start gap-1">
+      <Heading class="text-[20px] font-semibold leading-[1.2] tracking-tight text-foreground md:text-[22px]">
+        {mentor.name}
+      </Heading>
+      <p class="text-sm font-medium leading-snug text-primary">{mentor.role}</p>
+      <p class="mt-1 text-sm leading-[22px] text-muted-foreground">{mentor.bio}</p>
+      <LinkButton
+        href={href}
+        variant="outline"
+        size="sm"
+        class="mt-2 px-2 text-xs sm:px-4 sm:text-sm"
+      >
+        {linkLabel}
+      </LinkButton>
+    </div>
+  </article>
+)}

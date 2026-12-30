@@ -1,4 +1,4 @@
-const FALLBACK_SITE_URL = 'https://aicraft.agency';
+const FALLBACK_SITE_URL = 'https://xn--d1aiekgbe.xn--p1ai';
 
 function normalizeSiteUrl(value: string): string {
   const normalized = value.trim().replace(/\/+$/, '');

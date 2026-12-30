@@ -2,16 +2,17 @@
 import type {
   Category,
   Course,
+  Mentor,
   PageContent,
   PricingPlan,
   TeachersSection,
   UiCopy,
 } from '@/shared/api/content/types';
+import { LeadMentorCard } from '@/entities/mentor-card';
 import { pluralRu } from '@/shared/lib/format';
 import Container from '@/shared/ui/container/Container.astro';
 import Icon from '@/shared/ui/icon/Icon.astro';
 import type { IconName } from '@/shared/ui/icon/icons';
-import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import Section from '@/shared/ui/section/Section.astro';
 import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 
@@ -22,9 +23,10 @@ interface Props {
   categories?: Category[];
   plan?: PricingPlan;
   teachers?: TeachersSection;
+  mentor?: Mentor;
 }
 
-const { page, courses, ui, categories, plan, teachers } = Astro.props;
+const { page, courses, ui, categories, plan, teachers, mentor } = Astro.props;
 const about = page.about;
 const sections = page.sections ?? [];
 const findSection = (id: string) => sections.find((section) => section.id === id);
@@ -189,23 +191,17 @@ const counters = [
   </Section>
 )}
 
-{teachers && (
+{teachers && mentor && (
   <Section spacing="bottom">
     <Container class="flex flex-col">
       <SectionHeader eyebrow={teachers.eyebrow} title={teachers.title} lead={teachers.lead} />
-      <div class="mx-auto mt-[30px] flex w-full max-w-[960px] flex-col items-center gap-6 rounded-[14px] bg-highlight p-6 text-center md:p-10">
-        <span
-          aria-hidden="true"
-          class="flex size-[120px] items-center justify-center rounded-full border border-[#E1E9F0] bg-card text-primary shadow-soft"
-        >
-          <Icon name="user" size={44} />
-        </span>
-        <p class="max-w-2xl text-base leading-[28px] text-muted-foreground md:text-lg">
-          {teachers.text}
-        </p>
-        <LinkButton href={teachers.cta.href} size="pill" arrow>
-          {teachers.cta.label}
-        </LinkButton>
+      <div class="mx-auto mt-[30px] w-full max-w-[720px]">
+        <LeadMentorCard
+          mentor={mentor}
+          href={teachers.cta.href}
+          linkLabel={teachers.cta.label}
+          variant="compact"
+        />
       </div>
     </Container>
   </Section>

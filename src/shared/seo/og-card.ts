@@ -211,7 +211,7 @@ export function renderOgCardSvg({ title, subtitle, brand, domain }: OgCardConten
   <circle cx="40" cy="620" r="340" fill="url(#og-soft)"/>
   <rect x="${CARD_X}" y="${CARD_Y}" width="${CARD_WIDTH}" height="${CARD_HEIGHT}" rx="${CARD_RADIUS}" fill="url(#og-card)" stroke="${COLORS.border}" stroke-width="2"/>
   <rect x="${CONTENT_X}" y="92" width="44" height="44" rx="14" fill="${COLORS.primary}"/>
-  <text x="${CONTENT_X + 22}" y="124" text-anchor="middle" font-family="${FONT_FAMILY}" font-size="26" font-weight="700" fill="${COLORS.card}">A</text>
+  <text x="${CONTENT_X + 22}" y="124" text-anchor="middle" font-family="${FONT_FAMILY}" font-size="26" font-weight="700" fill="${COLORS.card}">П</text>
   <text x="${CONTENT_X + 58}" y="125" font-family="${FONT_FAMILY}" font-size="${BRAND_SIZE}" font-weight="700" fill="${COLORS.foreground}">${escapeXml(safeBrand)}</text>
   <rect x="${CONTENT_X}" y="${ACCENT_Y}" width="64" height="8" rx="4" fill="${COLORS.primary}"/>
   ${titleMarkup}

@@ -1,4 +1,5 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
+import { domainToUnicode } from 'node:url';
 import sharp from 'sharp';
 import { getContentRepository } from '@/shared/api/content';
 import { siteUrl } from '@/shared/config/site';
@@ -13,7 +14,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     repository.listCourses(),
   ]);
   const pageByRoute = new Map(pages.map((page) => [page.route, page]));
-  const domain = new URL(siteUrl).host;
+  const domain = domainToUnicode(new URL(siteUrl).host);
 
   const staticPaths = Object.entries(OG_STATIC_SLUGS).map(([slug, route]) => {
     const page = pageByRoute.get(route);

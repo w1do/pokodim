@@ -1,6 +1,14 @@
-import type { Course, CourseLevel, FaqItem, SiteSettings } from '../api/content/types';
+import type {
+  Course,
+  CourseLevel,
+  FaqItem,
+  Mentor,
+  PricingPlan,
+  SiteSettings,
+} from '../api/content/types';
 import { coursePath, routes } from '../config/routes';
 import { absoluteUrl, ensureTrailingSlash } from '../config/site';
+import { toAsciiEmail } from '../lib/email';
 
 export type JsonLd = Record<string, unknown>;
 
@@ -16,7 +24,7 @@ const LEVEL_LABELS: Record<CourseLevel, string> = {
 };
 
 const ORGANIZATION_LOGO = {
-  src: '/assets/brand/logo-aicraft-480.png',
+  src: '/assets/brand/logo-pokodim-480.png',
   width: 480,
   height: 160,
 } as const;
@@ -40,7 +48,7 @@ export function serializeJsonLd(value: unknown): string {
 
 export function organizationSchema(site: SiteSettings, url: string): JsonLd {
   const siteUrl = canonicalUrl(url);
-  const email = site.contacts.emails[0]?.email ?? site.contacts.legal.email;
+  const email = toAsciiEmail(site.contacts.emails[0]?.email ?? site.contacts.legal.email);
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -154,5 +162,70 @@ export function faqPageSchema(faqs: FaqItem[]): JsonLd {
         text: plainText(item.answer),
       },
     })),
+  };
+}
+
+export function mentorPersonSchema(mentor: Mentor, site: SiteSettings, url: string): JsonLd {
+  const organizationUrl = canonicalUrl(absoluteUrl(routes.home));
+  const sameAs = (mentor.links ?? [])
+    .map((link) => link.href)
+    .filter((href) => /^https:\/\//.test(href));
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: mentor.name,
+    jobTitle: mentor.role,
+    image: absoluteUrl(mentor.avatar.src),
+    url: absoluteUrl(url),
+    worksFor: {
+      '@type': 'Organization',
+      '@id': `${organizationUrl}#organization`,
+      name: site.brand.name,
+      url: organizationUrl,
+    },
+    ...(mentor.topics && mentor.topics.length > 0 ? { knowsAbout: mentor.topics } : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
+}
+
+export function pricingServiceSchema(
+  plans: PricingPlan[],
+  site: SiteSettings,
+  url: string,
+  serviceName: string,
+): JsonLd {
+  const serviceUrl = canonicalUrl(url);
+  const organizationUrl = canonicalUrl(absoluteUrl(routes.home));
+  const offers = plans.flatMap((plan) => {
+    if (!plan.price) return [];
+    return [
+      {
+        '@type': 'Offer',
+        name: plan.title,
+        price: plan.price.amount,
+        priceCurrency: plan.price.currency,
+        url: `${serviceUrl}#${plan.id}`,
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: plan.price.amount,
+          priceCurrency: plan.price.currency,
+          billingDuration: 'P1M',
+          unitCode: 'MON',
+        },
+      },
+    ];
+  });
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: serviceName,
+    url: serviceUrl,
+    provider: {
+      '@type': 'Organization',
+      '@id': `${organizationUrl}#organization`,
+      name: site.brand.name,
+      url: organizationUrl,
+    },
+    offers,
   };
 }

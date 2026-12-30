@@ -1,35 +1,40 @@
 ---
-import type { UiCopy } from '@/shared/api/content/types';
+import type { Mentor, UiCopy } from '@/shared/api/content/types';
 import { routes } from '@/shared/config/routes';
-import Icon from '@/shared/ui/icon/Icon.astro';
+import { LeadMentorCard } from '@/entities/mentor-card';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 
 interface Props {
   id?: 'instructors';
   heading: string;
   ui: UiCopy;
+  mentors: Mentor[];
 }
 
-const { id = 'instructors', heading, ui } = Astro.props;
+const { id = 'instructors', heading, ui, mentors } = Astro.props;
+const mentor = mentors[0];
 ---
 
 <section id={id} class="flex flex-col gap-5">
   <h2 class="text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-[28px]">
     {heading}
   </h2>
-  <div class="flex flex-col items-start gap-4 rounded-[18px] bg-[#f3f5f4] p-6 md:px-10 md:py-[30px]">
-    <span
-      aria-hidden="true"
-      class="flex size-14 items-center justify-center rounded-full bg-white text-primary shadow-card"
-    >
-      <Icon name="user" size={26} />
-    </span>
-    <div class="flex flex-col gap-2">
-      <p class="text-lg font-semibold tracking-tight text-foreground">{ui.mentorsEmptyTitle}</p>
-      <p class="text-base leading-relaxed text-muted-foreground">{ui.mentorsEmptyText}</p>
+  {mentor ? (
+    <LeadMentorCard
+      mentor={mentor}
+      href={`${routes.mentors}#${mentor.id}`}
+      headingLevel="h3"
+      showHighlights={false}
+    />
+  ) : (
+    <div class="flex flex-col items-start gap-4 rounded-[18px] bg-[#f3f5f4] p-6 md:px-10 md:py-[30px]">
+      <div class="flex flex-col gap-2">
+        <p class="text-lg font-semibold tracking-tight text-foreground">{ui.mentorsEmptyTitle}</p>
+        <p class="text-base leading-relaxed text-muted-foreground">{ui.mentorsEmptyText}</p>
+      </div>
+      <LinkButton href={routes.mentors} variant="outline" size="md" arrow>
+        {ui.moreDetails}
+      </LinkButton>
     </div>
-    <LinkButton href={routes.mentors} variant="outline" size="md" arrow>
-      {ui.moreDetails}
-    </LinkButton>
-  </div>
+  )}
 </section>

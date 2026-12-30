@@ -1,6 +1,7 @@
 ---
 import type { SiteSettings } from '@/shared/api/content/types';
 import { routes } from '@/shared/config/routes';
+import { toAsciiEmail } from '@/shared/lib/email';
 import Container from '@/shared/ui/container/Container.astro';
 import Icon from '@/shared/ui/icon/Icon.astro';
 import Logo from '@/shared/ui/logo/Logo.astro';
@@ -34,15 +35,14 @@ const contactLinkClass =
       <div class="flex flex-col items-start gap-5">
         <Logo
           href={routes.home}
-          name={site.brand.name}
-          imageAlt={ui.logoAlt}
-          imageClass="h-14 w-auto"
+          brand={site.brand}
+          size="footer"
           class="focus-visible:ring-offset-mint-soft"
         />
         <p class="max-w-md text-base leading-7 text-muted-foreground">{site.brand.description}</p>
         {primaryEmail && (
           <a
-            href={`mailto:${primaryEmail.email}`}
+            href={`mailto:${toAsciiEmail(primaryEmail.email)}`}
             class:list={[
               'group inline-flex min-h-11 items-center gap-2.5 rounded-[14px] text-base font-medium text-primary transition-colors hover:text-primary-hover',
               focusRing,
@@ -88,7 +88,10 @@ const contactLinkClass =
         <ul role="list" class="mt-5 flex flex-col gap-3">
           {contacts.emails.map((item) => (
             <li>
-              <a href={`mailto:${item.email}`} class:list={[contactLinkClass, focusRing]}>
+              <a
+                href={`mailto:${toAsciiEmail(item.email)}`}
+                class:list={[contactLinkClass, focusRing]}
+              >
                 <Icon name="mail" size={18} class="mt-1 text-primary" />
                 <span class="break-all">{item.email}</span>
               </a>

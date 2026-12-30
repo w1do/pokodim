@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://aicraft.agency',
+  site: process.env.SITE_URL || 'https://xn--d1aiekgbe.xn--p1ai',
   output: 'static',
   trailingSlash: 'always',
   build: {

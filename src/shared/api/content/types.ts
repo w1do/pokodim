@@ -23,8 +23,15 @@ export interface SeoMeta {
   sourceRef?: string;
 }
 
+export interface BrandParts {
+  lead: string;
+  accent: string;
+  tail: string;
+}
+
 export interface BrandInfo {
   name: string;
+  parts: BrandParts;
   tagline?: string;
   description: string;
 }
@@ -80,13 +87,11 @@ export interface UiCopy {
   mainNavLabel: string;
   mobileNavLabel: string;
   breadcrumbsLabel: string;
-  logoAlt: string;
   homeLabel: string;
   chooseCourse: string;
   allCourses: string;
   moreDetails: string;
   relatedCoursesTitle: string;
-  askQuestion: string;
   subscribe: string;
   readFaq: string;
   writeTelegram: string;
@@ -145,6 +150,10 @@ export interface UiCopy {
   mentorsEmptyText: string;
   reviewsEmptyTitle: string;
   reviewsEmptyText: string;
+  reviewExampleLabel: string;
+  reviewsExampleNote: string;
+  reviewPrevLabel: string;
+  reviewNextLabel: string;
   faqTitle: string;
   faqListLabel: string;
   contactsTitle: string;
@@ -245,12 +254,40 @@ export interface Category {
   sourceRef?: string;
 }
 
+export interface MentorLink {
+  label: string;
+  href: string;
+}
+
+export interface MentorApplication {
+  title: string;
+  text: string;
+}
+
+export interface MentorApplications {
+  intro: string;
+  items: MentorApplication[];
+  outro?: string;
+}
+
+export interface MentorHighlight {
+  title: string;
+  text: string;
+}
+
 export interface Mentor {
   id: string;
   name: string;
   role: string;
   bio: string;
-  avatar?: ImageRef;
+  roleParagraphs?: string[];
+  applications?: MentorApplications;
+  experience?: string[];
+  highlights?: MentorHighlight[];
+  topics?: string[];
+  courseSlugs?: string[];
+  links?: MentorLink[];
+  avatar: ImageRef;
   credentials?: string[];
   verification: Verification;
   sourceRef?: string;
@@ -289,7 +326,8 @@ export interface Review {
   text: string;
   rating?: number;
   date?: string;
-  sourceUrl: string;
+  courseSlug: string;
+  sourceUrl?: string;
   verification: Verification;
   sourceRef?: string;
 }
@@ -363,7 +401,6 @@ export interface CountersSection {
 }
 
 export interface TeachersSection extends SectionHeading {
-  text: string;
   cta: CtaLink;
 }
 

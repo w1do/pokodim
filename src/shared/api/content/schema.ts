@@ -4,6 +4,7 @@ import {
   type AboutSection,
   type Article,
   type BrandInfo,
+  type BrandParts,
   type Category,
   type ContactEmail,
   type ContactInfo,
@@ -78,6 +79,11 @@ const seoMetaSchema = z.strictObject({
 
 const brandInfoSchema = z.strictObject({
   name: nonEmpty('brand.name'),
+  parts: z.strictObject({
+    lead: nonEmpty('brand.parts.lead'),
+    accent: nonEmpty('brand.parts.accent'),
+    tail: nonEmpty('brand.parts.tail'),
+  }) satisfies z.ZodType<BrandParts>,
   tagline: nonEmpty('brand.tagline').optional(),
   description: nonEmpty('brand.description'),
 }) satisfies z.ZodType<BrandInfo>;
@@ -95,9 +101,14 @@ const navGroupSchema = z.strictObject({
   items: z.array(navLinkSchema).min(1).optional(),
 });
 
+const emailSchema = nonEmpty('email').refine(
+  (value) => /^[^\s@]+@[^\s@]+$/.test(value),
+  'email: некорректный адрес',
+);
+
 const contactEmailSchema = z.strictObject({
   label: nonEmpty('label'),
-  email: nonEmpty('email'),
+  email: emailSchema,
   note: nonEmpty('note').optional(),
 }) satisfies z.ZodType<ContactEmail>;
 
@@ -115,7 +126,7 @@ const legalInfoSchema = z.strictObject({
   legalName: nonEmpty('legalName'),
   status: nonEmpty('status'),
   inn: nonEmpty('inn'),
-  email: nonEmpty('email'),
+  email: emailSchema,
 }) satisfies z.ZodType<LegalInfo>;
 
 const contactInfoSchema = z.strictObject({
@@ -139,13 +150,11 @@ const uiCopySchema = z.strictObject({
   mainNavLabel: nonEmpty('mainNavLabel'),
   mobileNavLabel: nonEmpty('mobileNavLabel'),
   breadcrumbsLabel: nonEmpty('breadcrumbsLabel'),
-  logoAlt: nonEmpty('logoAlt'),
   homeLabel: nonEmpty('homeLabel'),
   chooseCourse: nonEmpty('chooseCourse'),
   allCourses: nonEmpty('allCourses'),
   moreDetails: nonEmpty('moreDetails'),
   relatedCoursesTitle: nonEmpty('relatedCoursesTitle'),
-  askQuestion: nonEmpty('askQuestion'),
   subscribe: nonEmpty('subscribe'),
   readFaq: nonEmpty('readFaq'),
   writeTelegram: nonEmpty('writeTelegram'),
@@ -204,6 +213,10 @@ const uiCopySchema = z.strictObject({
   mentorsEmptyText: nonEmpty('mentorsEmptyText'),
   reviewsEmptyTitle: nonEmpty('reviewsEmptyTitle'),
   reviewsEmptyText: nonEmpty('reviewsEmptyText'),
+  reviewExampleLabel: nonEmpty('reviewExampleLabel'),
+  reviewsExampleNote: nonEmpty('reviewsExampleNote'),
+  reviewPrevLabel: nonEmpty('reviewPrevLabel'),
+  reviewNextLabel: nonEmpty('reviewNextLabel'),
   faqTitle: nonEmpty('faqTitle'),
   faqListLabel: nonEmpty('faqListLabel'),
   contactsTitle: nonEmpty('contactsTitle'),
@@ -313,12 +326,40 @@ export const categorySchema = z.strictObject({
   sourceRef: sourceRefSchema,
 }) satisfies z.ZodType<Category>;
 
+const mentorLinkSchema = z.strictObject({
+  label: nonEmpty('label'),
+  href: hrefSchema,
+});
+
+const mentorApplicationSchema = z.strictObject({
+  title: nonEmpty('title'),
+  text: nonEmpty('text'),
+});
+
+const mentorApplicationsSchema = z.strictObject({
+  intro: nonEmpty('applications.intro'),
+  items: z.array(mentorApplicationSchema).min(1),
+  outro: nonEmpty('applications.outro').optional(),
+});
+
+const mentorHighlightSchema = z.strictObject({
+  title: nonEmpty('title'),
+  text: nonEmpty('text'),
+});
+
 export const mentorSchema = z.strictObject({
   id: idSchema,
   name: nonEmpty('name'),
   role: nonEmpty('role'),
   bio: nonEmpty('bio'),
-  avatar: imageRefSchema.optional(),
+  roleParagraphs: z.array(nonEmpty('roleParagraphs[]')).min(1).optional(),
+  applications: mentorApplicationsSchema.optional(),
+  experience: z.array(nonEmpty('experience[]')).min(1).optional(),
+  highlights: z.array(mentorHighlightSchema).min(1).optional(),
+  topics: z.array(nonEmpty('topics[]')).min(1).optional(),
+  courseSlugs: z.array(slugSchema).min(1).optional(),
+  links: z.array(mentorLinkSchema).min(1).optional(),
+  avatar: imageRefSchema,
   credentials: z.array(nonEmpty('credentials[]')).min(1).optional(),
   verification: verificationSchema,
   sourceRef: sourceRefSchema,
@@ -350,7 +391,8 @@ export const reviewSchema = z.strictObject({
   text: nonEmpty('text'),
   rating: z.number().min(1).max(5).optional(),
   date: isoDateSchema.optional(),
-  sourceUrl: nonEmpty('sourceUrl'),
+  courseSlug: slugSchema,
+  sourceUrl: nonEmpty('sourceUrl').optional(),
   verification: verificationSchema,
   sourceRef: sourceRefSchema,
 }) satisfies z.ZodType<Review>;
@@ -428,7 +470,6 @@ const countersSectionSchema = z.strictObject({
 
 const teachersSectionSchema = z.strictObject({
   ...sectionHeadingShape,
-  text: nonEmpty('text'),
   cta: ctaLinkSchema,
 }) satisfies z.ZodType<TeachersSection>;
 
@@ -669,6 +710,10 @@ export function validateContent(data: ContentBundle): void {
   const mentorIds = new Set(bundle.mentors.map((mentor) => mentor.id));
 
   checkVerifiedSource('site', bundle.site.verification, bundle.site.sourceRef, issues);
+  const brandParts = bundle.site.brand.parts;
+  if (`${brandParts.lead}${brandParts.accent}${brandParts.tail}` !== bundle.site.brand.name) {
+    issues.push('site.brand.parts: части логотипа не складываются в название бренда');
+  }
   for (const page of bundle.pages) {
     checkVerifiedSource(`pages.${page.route}`, page.verification, page.sourceRef, issues);
     checkSeoSource(`pages.${page.route}.seo`, page.seo, issues);
@@ -742,9 +787,25 @@ export function validateContent(data: ContentBundle): void {
 
   for (const mentor of bundle.mentors) {
     checkVerifiedSource(`mentors.${mentor.id}`, mentor.verification, mentor.sourceRef, issues);
+    for (const slug of mentor.courseSlugs ?? []) {
+      if (!courseSlugs.has(slug)) {
+        issues.push(`mentors.${mentor.id}.courseSlugs: курс «${slug}» не найден`);
+      }
+    }
   }
   for (const review of bundle.reviews) {
     checkVerifiedSource(`reviews.${review.id}`, review.verification, review.sourceRef, issues);
+    if (!courseSlugs.has(review.courseSlug)) {
+      issues.push(`reviews.${review.id}.courseSlug: курс «${review.courseSlug}» не найден`);
+    }
+    if (review.verification === 'verified' && !review.sourceUrl) {
+      issues.push(
+        `reviews.${review.id}.sourceUrl: для записи со статусом verified обязателен источник`,
+      );
+    }
+    if (review.verification === 'draft' && (review.sourceUrl || review.sourceRef)) {
+      issues.push(`reviews.${review.id}: у черновика не должно быть sourceUrl и sourceRef`);
+    }
   }
   for (const article of bundle.articles) {
     checkVerifiedSource(

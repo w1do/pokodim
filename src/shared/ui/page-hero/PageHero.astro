@@ -13,10 +13,15 @@ interface Props {
   lead?: string;
   breadcrumbs?: BreadcrumbItem[];
   breadcrumbsLabel: string;
+  titleNowrap?: string;
   class?: string;
 }
 
-const { title, lead, breadcrumbs, breadcrumbsLabel, class: className } = Astro.props;
+const { title, lead, breadcrumbs, breadcrumbsLabel, titleNowrap, class: className } = Astro.props;
+const nowrapIndex = titleNowrap ? title.indexOf(titleNowrap) : -1;
+const hasNowrap = Boolean(titleNowrap) && nowrapIndex >= 0;
+const titleBefore = hasNowrap && titleNowrap ? title.slice(0, nowrapIndex) : '';
+const titleAfter = hasNowrap && titleNowrap ? title.slice(nowrapIndex + titleNowrap.length) : '';
 const hasBreadcrumbs = Array.isArray(breadcrumbs) && breadcrumbs.length > 0;
 ---
 
@@ -36,7 +41,15 @@ const hasBreadcrumbs = Array.isArray(breadcrumbs) && breadcrumbs.length > 0;
   <Container class="relative z-10 flex min-h-[444px] flex-col justify-center pb-[56px] pt-[200px] max-[767px]:min-h-[407px] max-[767px]:pb-[48px] max-[767px]:pt-[180px]">
     <div class="flex max-w-[900px] flex-col items-start">
       <h1 class="text-[48px] font-semibold leading-[1.21] tracking-tight text-foreground text-balance max-[470px]:text-[40px]">
-        {title}
+        {hasNowrap && titleNowrap ? (
+          <>
+            {titleBefore}
+            <span class="whitespace-nowrap">{titleNowrap}</span>
+            {titleAfter}
+          </>
+        ) : (
+          title
+        )}
       </h1>
       {hasBreadcrumbs && (
         <Breadcrumbs

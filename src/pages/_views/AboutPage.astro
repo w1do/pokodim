@@ -8,18 +8,19 @@ import AboutContent from '@/widgets/about-content/AboutContent.astro';
 import CtaSection from '@/widgets/cta-section/CtaSection.astro';
 
 const repository = getContentRepository();
-const [site, pages, courses, categories, pricing] = await Promise.all([
+const [site, pages, courses, categories, pricing, mentors] = await Promise.all([
   repository.getSite(),
   repository.listPages(),
   repository.listCourses(),
   repository.listCategories(),
   repository.listPricing(),
+  repository.listMentors(),
 ]);
 const page = pages.find((item) => item.route === routes.about);
 if (!page) {
   throw new Error(`В контент-слое нет страницы для маршрута ${routes.about}`);
 }
-const home = pages.find((item) => item.route === routes.home);
+const leadMentor = mentors[0];
 const ui = site.ui;
 const plan = pricing[0];
 const breadcrumbs = [
@@ -50,7 +51,8 @@ const jsonLd = [breadcrumbSchema(breadcrumbs, routes.about)];
     categories={categories}
     plan={plan}
     ui={ui}
-    teachers={home?.teachers}
+    teachers={page.teachers}
+    mentor={leadMentor}
   >
     {page.cta && (
       <CtaSection

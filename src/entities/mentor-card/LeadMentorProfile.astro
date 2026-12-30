@@ -1,0 +1,150 @@
+---
+import type { Course, Mentor } from '@/shared/api/content/types';
+import { coursePath } from '@/shared/config/routes';
+import Icon from '@/shared/ui/icon/Icon.astro';
+import MentorMedia from './MentorMedia.astro';
+
+interface Props {
+  mentor: Mentor;
+  courses: Course[];
+}
+
+const { mentor, courses } = Astro.props;
+const topics = mentor.topics ?? [];
+const courseLinks = (mentor.courseSlugs ?? [])
+  .map((slug) => courses.find((course) => course.slug === slug))
+  .filter((course): course is Course => Boolean(course));
+const links = mentor.links ?? [];
+const roleParagraphs = mentor.roleParagraphs ?? [mentor.bio];
+const applications = mentor.applications;
+const experience = mentor.experience ?? [];
+const focusRing =
+  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card';
+const cardClass = 'rounded-[23px] bg-highlight p-5 md:p-6';
+const plainCardClass = 'rounded-[23px] border border-foreground/10 bg-card p-5 md:p-6';
+---
+
+<article
+  id={mentor.id}
+  class="group relative overflow-hidden rounded-[30px] border border-foreground/10 bg-card p-5 text-card-foreground shadow-card md:p-8"
+>
+  <div class="grid gap-6 md:grid-cols-[220px_1fr] md:items-start lg:grid-cols-[300px_1fr] lg:gap-8">
+    <div class="mx-auto w-full max-w-[220px] overflow-hidden rounded-[23px] md:mx-0 md:max-w-none">
+      <MentorMedia mentor={mentor} class="aspect-[3/4] w-full" />
+    </div>
+    <div class="flex min-w-0 flex-col items-start gap-3">
+      <span class="inline-flex max-w-full rounded-full bg-highlight px-3.5 py-1.5 text-sm font-semibold leading-tight text-highlight-foreground">
+        {mentor.role}
+      </span>
+      <h2 class="text-[32px] font-semibold leading-[1.12] tracking-tight text-foreground md:text-[42px]">
+        {mentor.name}
+      </h2>
+      <p class="text-base leading-[28px] text-muted-foreground md:text-lg">{mentor.bio}</p>
+      {topics.length > 0 && (
+        <ul role="list" class="flex flex-wrap gap-2">
+          {topics.map((topic) => (
+            <li class="rounded-full border border-primary/15 bg-highlight px-3.5 py-1.5 text-sm font-medium leading-none text-highlight-foreground">
+              {topic}
+            </li>
+          ))}
+        </ul>
+      )}
+      {experience.length > 0 && (
+        <div class="mt-2 w-full rounded-[18px] bg-highlight p-4">
+          <h3 class="text-base font-semibold leading-tight tracking-tight text-foreground">Опыт</h3>
+          <ul role="list" class="mt-2 flex flex-col gap-1.5">
+            {experience.map((item) => (
+              <li class="flex items-start gap-2 text-sm leading-[22px] text-foreground/85">
+                <Icon name="check" size={16} class="mt-1 shrink-0 text-primary" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </div>
+
+  <div class="mt-7 grid gap-4 md:grid-cols-2">
+    <section class={cardClass}>
+      <h3 class="text-xl font-semibold leading-tight tracking-tight text-foreground">Роль</h3>
+      {roleParagraphs.map((paragraph, index) => (
+        <p
+          class:list={[
+            'text-base leading-[28px] text-foreground/85',
+            index === 0 ? 'mt-2' : 'mt-3',
+          ]}
+        >
+          {paragraph}
+        </p>
+      ))}
+    </section>
+
+    {applications && (
+      <section class={cardClass}>
+        <h3 class="text-xl font-semibold leading-tight tracking-tight text-foreground">
+          Где применяется
+        </h3>
+        <p class="mt-2 text-base leading-[28px] text-foreground/85">{applications.intro}</p>
+        <ul role="list" class="mt-3 flex flex-col gap-2.5">
+          {applications.items.map((item) => (
+            <li class="text-base leading-[26px] text-foreground/85">
+              <strong class="font-semibold text-foreground">{item.title}:</strong> {item.text}
+            </li>
+          ))}
+        </ul>
+        {applications.outro && (
+          <p class="mt-3 text-base leading-[28px] text-foreground/85">{applications.outro}</p>
+        )}
+      </section>
+    )}
+
+    {links.length > 0 && (
+      <section class={plainCardClass}>
+        <h3 class="text-xl font-semibold leading-tight tracking-tight text-foreground">Ссылки</h3>
+        <ul role="list" class="mt-3 flex flex-col gap-2">
+          {links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class:list={[
+                  'inline-flex items-start gap-2 rounded-[14px] text-base font-medium leading-snug text-primary underline-offset-4 transition-colors hover:text-primary-active hover:underline',
+                  focusRing,
+                ]}
+              >
+                <Icon name="arrow-up-right" size={18} class="mt-0.5" />
+                <span>{link.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {courseLinks.length > 0 && (
+      <section class={plainCardClass}>
+        <h3 class="text-xl font-semibold leading-tight tracking-tight text-foreground">
+          Курсы направления
+        </h3>
+        <ul role="list" class="mt-3 flex flex-wrap gap-2">
+          {courseLinks.map((course) => (
+            <li>
+              <a
+                href={coursePath(course.slug)}
+                class:list={[
+                  'inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-card px-4 py-2 text-sm font-medium leading-tight text-foreground transition-colors hover:border-primary hover:text-primary',
+                  focusRing,
+                ]}
+              >
+                {course.title}
+                <Icon name="arrow-right" size={16} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</article>
