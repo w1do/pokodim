@@ -9,7 +9,10 @@ if (!existsSync(distDir)) {
   process.exit(1);
 }
 
-const SITE_URL = (process.env.SITE_URL?.trim() || 'https://aicraft.agency').replace(/\/+$/, '');
+const SITE_URL = (process.env.SITE_URL?.trim() || 'https://xn--d1aiekgbe.xn--p1ai').replace(
+  /\/+$/,
+  '',
+);
 const SITE_HOST = new URL(SITE_URL).host;
 
 const REQUIRED_ROUTES = [
@@ -29,11 +32,12 @@ const COURSE_TAB_IDS = ['info', 'program', 'instructors', 'reviews'];
 const COURSE_ROUTE_PATTERN = /^\/courses\/([^/]+)\/$/;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ALLOWED_MAILTO = new Set([
-  'info@aicraft.agency',
-  'partners@aicraft.agency',
-  'offer@aicraft.agency',
+  'info@xn--d1aiekgbe.xn--p1ai',
+  'partners@xn--d1aiekgbe.xn--p1ai',
+  'offer@xn--d1aiekgbe.xn--p1ai',
 ]);
 const ALLOWED_CLIENT_DIRECTIVES = new Set(['idle', 'visible']);
+const SAME_HOST_EXTERNAL_PREFIXES = ['/blog'];
 const FORBIDDEN_JSONLD_KEYS = ['aggregateRating', 'review'];
 const TITLE_MIN = 50;
 const TITLE_MAX = 60;
@@ -44,6 +48,7 @@ const MAIN_TEXT_MIN = 300;
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const REVIEW_DRAFT_LABEL = 'Пример отзыва';
 
 const errors = [];
 const stats = new Map();
@@ -228,6 +233,8 @@ function requiredTypesFor(route) {
   if (route === '/courses/') return ['ItemList', 'BreadcrumbList'];
   if (COURSE_ROUTE_PATTERN.test(route)) return ['Course', 'BreadcrumbList'];
   if (route === '/faq/') return ['FAQPage', 'BreadcrumbList'];
+  if (route === '/mentors/') return ['BreadcrumbList', 'Person'];
+  if (route === '/pricing/') return ['BreadcrumbList', 'Service'];
   if (INNER_ROUTES.includes(route)) return ['BreadcrumbList'];
   return [];
 }
@@ -276,6 +283,18 @@ function buildPage(file) {
     html: match[2],
     images: collectTags(match[2], /<img\b[^>]*>/gi).map((tag) => tag.attrs),
   }));
+  const reviewCards = [
+    ...stripped.matchAll(/<article\b([^>]*\bdata-review-card\b[^>]*)>([\s\S]*?)<\/article\s*>/gi),
+  ].map((match) => ({
+    attrs: parseAttrString(match[1]),
+    text: normalizeText(match[2]),
+  }));
+  const planCards = [
+    ...stripped.matchAll(/<article\b([^>]*\bdata-plan-card\b[^>]*)>([\s\S]*?)<\/article\s*>/gi),
+  ].map((match) => ({
+    attrs: parseAttrString(match[1]),
+    text: normalizeText(match[2]),
+  }));
   const jsonLdBlocks = collectTags(html, /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi)
     .filter((tag) => (tag.attrs.type ?? '').toLowerCase() === 'application/ld+json')
     .map((tag) => tag.raw.replace(/^<script\b[^>]*>/i, '').replace(/<\/script\s*>$/i, ''));
@@ -303,6 +322,8 @@ function buildPage(file) {
     headings,
     images,
     cards,
+    reviewCards,
+    planCards,
     anchorTags,
     jsonLdBlocks,
   };
@@ -727,6 +748,123 @@ function checkJsonLd(page) {
     );
   }
 
+  if (route === '/pricing/') {
+    const services = entities.filter((entity) => typeList(entity).includes('Service'));
+    for (const service of services) {
+      const rawOffers = Array.isArray(service.offers)
+        ? service.offers
+        : service.offers
+          ? [service.offers]
+          : [];
+      const offers = rawOffers.filter((offer) => offer && typeList(offer).includes('Offer'));
+      must(
+        'JSON-LD',
+        route,
+        'jsonld.Service.provider',
+        Boolean(service.provider) && typeList(service.provider).includes('Organization'),
+        'Service должен содержать provider типа Organization',
+      );
+      must(
+        'JSON-LD',
+        route,
+        'jsonld.Service.offers.count',
+        offers.length > 0 && offers.length === page.planCards.length,
+        `у Service ${offers.length} Offer, а карточек тарифов в HTML ${page.planCards.length}`,
+      );
+      for (const offer of offers) {
+        const offerUrl = String(offer.url ?? '');
+        const hashIndex = offerUrl.lastIndexOf('#');
+        const planId = hashIndex === -1 ? '' : offerUrl.slice(hashIndex + 1);
+        const card = page.planCards.find((item) => item.attrs['data-plan-id'] === planId);
+        const price = Number(offer.price);
+        const priceText = Number.isFinite(price)
+          ? new Intl.NumberFormat('ru-RU', {
+              style: 'currency',
+              currency: String(offer.priceCurrency ?? 'RUB'),
+              maximumFractionDigits: 0,
+            })
+              .format(price)
+              .replace(/\s+/g, ' ')
+          : '';
+        const spec = offer.priceSpecification;
+        const monthly =
+          Boolean(spec) &&
+          !Array.isArray(spec) &&
+          typeList(spec).includes('UnitPriceSpecification') &&
+          spec.billingDuration === 'P1M';
+        must(
+          'JSON-LD',
+          route,
+          'jsonld.Offer.price',
+          Boolean(card) &&
+            Number.isFinite(price) &&
+            offer.priceCurrency === 'RUB' &&
+            typeof offer.name === 'string' &&
+            offer.name.trim().length > 0 &&
+            priceText.length > 0 &&
+            card.text.includes(priceText),
+          `Offer «${String(offer.name ?? '')}» (${priceText || 'нет цены'}) не совпадает с видимой карточкой тарифа`,
+        );
+        must(
+          'JSON-LD',
+          route,
+          'jsonld.Offer.priceSpecification',
+          monthly && Number(spec.price) === price && spec.priceCurrency === offer.priceCurrency,
+          `у Offer «${String(offer.name ?? '')}» нет помесячной priceSpecification`,
+        );
+      }
+    }
+  }
+
+  const persons = entities.filter((entity) => typeList(entity).includes('Person'));
+  if (route === '/mentors/') {
+    must(
+      'JSON-LD',
+      route,
+      'jsonld.Person.count',
+      persons.length === 1,
+      `Person на /mentors/ должен быть один (только Денис Митрофанов), получено ${persons.length}`,
+    );
+    for (const person of persons) {
+      const image = String(person.image ?? '');
+      const url = String(person.url ?? '');
+      const sameAs = Array.isArray(person.sameAs)
+        ? person.sameAs.map(String)
+        : person.sameAs
+          ? [String(person.sameAs)]
+          : [];
+      const knowsAbout = Array.isArray(person.knowsAbout)
+        ? person.knowsAbout
+        : person.knowsAbout
+          ? [person.knowsAbout]
+          : [];
+      must(
+        'JSON-LD',
+        route,
+        'jsonld.Person.fields',
+        typeof person.name === 'string' &&
+          person.name.trim().length > 0 &&
+          typeof person.jobTitle === 'string' &&
+          person.jobTitle.trim().length > 0 &&
+          image.startsWith(`${SITE_URL}/`) &&
+          url.startsWith(`${SITE_URL}/`) &&
+          person.worksFor &&
+          typeof person.worksFor === 'object' &&
+          knowsAbout.length > 0 &&
+          sameAs.length > 0 &&
+          sameAs.every((item) => item.startsWith('https://')),
+        'Person должен содержать name, jobTitle, image, url, worksFor, knowsAbout и непустой sameAs с адресами https',
+      );
+      must(
+        'JSON-LD',
+        route,
+        'jsonld.Person.visible',
+        page.body.includes(normalizeText(String(person.name ?? ''))),
+        'имя Person не встречается в видимом HTML',
+      );
+    }
+  }
+
   const breadcrumbs = entities.filter((entity) => typeList(entity).includes('BreadcrumbList'));
   for (const breadcrumb of breadcrumbs) {
     const items = Array.isArray(breadcrumb.itemListElement) ? breadcrumb.itemListElement : [];
@@ -878,6 +1016,13 @@ function checkLinks(page) {
         must('Ссылки и якоря', route, 'link.external', true, '');
         continue;
       }
+      const isSameHostExternal = SAME_HOST_EXTERNAL_PREFIXES.some(
+        (prefix) => url.pathname === prefix || url.pathname.startsWith(`${prefix}/`),
+      );
+      if (isSameHostExternal) {
+        must('Ссылки и якоря', route, 'link.external', true, '');
+        continue;
+      }
       internalHref = `${url.pathname}${url.search}${url.hash}`;
     } else if (href.startsWith('//')) {
       try {
@@ -960,6 +1105,25 @@ function checkNoJsContent(page) {
       'catalog.cards',
       missing.length === 0 && page.cards.length >= 6,
       `в HTML каталога нет карточек курсов: ${missing.join(', ') || 'карточек меньше 6'}`,
+    );
+  }
+  if (route === '/') {
+    must(
+      'HTML без JS',
+      route,
+      'reviews.cards',
+      page.reviewCards.length > 0,
+      'на главной нет карточек отзывов в HTML без JavaScript',
+    );
+    const draftCards = page.reviewCards.filter(
+      (card) => card.attrs['data-review-status'] === 'draft',
+    );
+    must(
+      'HTML без JS',
+      route,
+      'reviews.draft.label',
+      draftCards.every((card) => card.text.includes(REVIEW_DRAFT_LABEL)),
+      `у карточки отзыва со статусом draft нет текста метки «${REVIEW_DRAFT_LABEL}»`,
     );
   }
   const requiredIds = [

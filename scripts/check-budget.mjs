@@ -9,7 +9,10 @@ if (!existsSync(distDir)) {
   process.exit(1);
 }
 
-const SITE_URL = (process.env.SITE_URL?.trim() || 'https://aicraft.agency').replace(/\/+$/, '');
+const SITE_URL = (process.env.SITE_URL?.trim() || 'https://xn--d1aiekgbe.xn--p1ai').replace(
+  /\/+$/,
+  '',
+);
 const SITE_HOST = new URL(SITE_URL).host;
 
 const KB = 1024;
