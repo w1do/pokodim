@@ -4,8 +4,8 @@
 начинаются с `/assets/...` или `/fonts/...`. Для содержательных изображений `alt` задаётся
 в контенте; декоративные иллюстрации и иконки имеют пустой `alt` и/или `aria-hidden`.
 
-Источники: бренд-файлы сверялись с `w1do-frontend`; для иллюстраций и иконок точные
-`object_key` media-assets в репозитории не зафиксированы — это пробел аудита. Исходные
+Источники: для иллюстраций и иконок точные `object_key` media-assets в репозитории не
+зафиксированы — это пробел аудита. Исходные
 чёрно-белые иллюстрации (`ai-assistant.svg`, `machine-learning.svg`, `generative-ai.svg`,
 `web-app-development.svg`, `ai-automation.svg`, `agentic-ai.svg`, `app-development.svg`,
 `web-designing.svg`) удалены в редизайне #114; вместо них используются раскрашенные копии и
@@ -15,11 +15,13 @@
 
 | Файл | Размер | Формат | Где используется |
 |---|---|---|---|
-| `public/assets/brand/logo-aicraft-480.png` | 480×160, 34 788 Б | PNG RGBA | Логотип в плавающей шапке главной (`SiteHeader variant="floating"`) и в JSON-LD `Organization` |
-| `public/assets/brand/logo-aicraft-dark.png` | 480×160, 27 274 Б | PNG RGBA | Тёмный логотип по умолчанию в `Logo` (обычная шапка и футер) |
-| `public/assets/brand/logo-aicraft.png` | 2172×724, 405 344 Б | PNG RGBA | Не используется; полноразмерный оригинал |
-| `public/favicon.png` | 120×120, 2 728 Б | PNG RGB | Favicon (`/favicon.png`) |
-| `public/apple-touch-icon.png` | 120×120, 2 728 Б | PNG RGB | Apple touch icon |
+| `public/assets/brand/logo-pokodim-480.png` | 480×160 | PNG | Только `Organization.logo` в JSON-LD; в интерфейсе не используется |
+| `public/favicon.png` | 120×120 | PNG RGBA | Буква «П» на зелёном `#56755e`; `/favicon.png` |
+| `public/apple-touch-icon.png` | 180×180 | PNG RGB | Буква «П» на зелёном `#56755e`; apple-touch-icon |
+
+Логотип в интерфейсе — текстовый компонент `src/shared/ui/logo/Logo.astro` с двумя тонами;
+растровые логотипы прежнего бренда удалены. Источник `logo-pokodim-480.png`, `favicon.png`
+и `apple-touch-icon.png` в репозитории не зафиксирован.
 
 ## Иллюстрации (`public/assets/illustrations/`)
 
@@ -53,6 +55,16 @@
 `loading="lazy"`/`decoding="async"`. В коллаже `AboutSection` у `scene-about-*` заданы
 `width`/`height` 620×956 и 620×462.
 
+## Портрет руководителя (`public/assets/mentors/`)
+
+| Файл | Размер | Байт | Где используется | Происхождение |
+|---|---|---:|---|---|
+| `denis-mitrofanov.webp` | 720×960 | 32 386 | `LeadMentorCard`, `LeadMentorProfile` (Денис Митрофанов) | Портрет предоставлен заказчиком 30.12.2026; сделан из его фото с обработкой нейросетью (одежда, фон, поза), кадрирован и пережат |
+
+Путь, размеры и `alt` («Денис Митрофанов, AI-инженер и руководитель ПоКОДим.РФ») заданы в
+`src/content/mentors.ts` (`avatar`). Портрет реального руководителя ПоКОДим.РФ; источник
+фактов — `w1do-frontend/src/pages/about.astro`.
+
 ## Иконки (`public/assets/icons/`)
 
 Иконки направлений используются в `CategoryCard` и в pill-плашках `CtaSection` как
@@ -84,10 +96,11 @@
 
 | Файл / реализация | Размер | Где используется | Источник |
 |---|---|---|---|
+| `public/assets/backgrounds/counters-waves.webp` | 685×378, 6 384 Б | Фон панели счётчиков на главной (`CountersSection`), декоративный (`alt=""`, `loading="lazy"`) | PromeAI, модель Nano Banana Pro, 30.12.2026; превью сервиса, снизу срезано 4px, пережато в WebP |
 | `public/assets/backgrounds/mesh-08.svg` | viewBox 1440×900, 9 277 Б | Не используется | Не зафиксирован |
 | CSS-утилита `bg-hero-rays` (`src/styles/global.css`) | — | Hero, AboutSection, PageHero | Цвета темы |
 | CSS-утилита `bg-footer-mint` (`src/styles/global.css`) | — | SiteFooter | Цвета темы |
-| `bg-band` (`#1f3329`) | — | CtaSection | Токен `band` |
+| `bg-band` (`#1f3329`) | — | CtaSection, панель CountersSection | Токен `band` |
 
 ## Шрифты
 
@@ -116,20 +129,22 @@ fallback `Inter Fallback`), preload — `src/layouts/BaseLayout.astro`; хара
    абсолютный путь от корня (`/assets/...`, `/fonts/...`), без внешних URL.
 2. Не хотлинкать изображения, шрифты и иконки с чужих доменов; не подключать CDN.
 3. Для содержательного изображения задавать `alt` в контенте; для декоративного — пустой
-   `alt` и/или `aria-hidden`. Сейчас обложки курсов — содержательные, остальные иллюстрации
-   и иконки направлений декоративные.
+   `alt` и/или `aria-hidden`. Сейчас обложки курсов и портрет руководителя —
+   содержательные, остальные иллюстрации и иконки направлений декоративные.
 4. Указывать `width`/`height` (или `viewBox` для SVG) и не растягивать изображение сверх
    исходного размера; для обложки в `CourseHero` — `loading="eager"` и
    `fetchpriority="high"`, на карточках курса (`CourseCard`) — `loading="lazy"` и
    `decoding="async"`.
 5. SVG допускаются как оригинальная графика, раскрашенные копии собственных SVG и сцены
-   `scene-about-*`; растровые фото людей и стоковые изображения не используются. Для новых
-   растровых изображений нужна оптимизация (WebP/AVIF, `srcset`, `sizes`); сейчас
-   контентных растровых изображений, кроме логотипов и favicon, нет.
+   `scene-about-*`; растровые фото людей и стоковые изображения не используются. Исключение —
+   портрет реального руководителя ПоКОДим.РФ (`public/assets/mentors/denis-mitrofanov.webp`),
+   предоставленный заказчиком. Для новых растровых изображений нужна оптимизация
+   (WebP/AVIF, `srcset`, `sizes`); сейчас контентные растровые изображения — портрет
+   руководителя, логотип для JSON-LD и favicon.
 6. Каждый новый или удалённый файл отражается в этой таблице; источник указывается как
    `media-assets` object key, как путь в `w1do-frontend` или как «раскрашенная копия /
    сцена на основе `<файл>`». Если ключ неизвестен — так и пишется, без выдумывания.
-7. Лицензии и права: бренд-файлы принадлежат AiCRAFT; для иллюстраций и иконок при
+7. Лицензии и права: бренд-файлы относятся к бренду ПоКОДим.РФ; для иллюстраций и иконок при
    публикации стоит восстановить происхождение из media-assets. Шрифт Inter распространяется
    по SIL OFL (файл `OFL.txt` в `public/fonts/`).
 

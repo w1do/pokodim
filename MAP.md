@@ -18,16 +18,19 @@
 | Что менять | Где |
 |---|---|
 | Рецепт секций по маршрутам | `src/shared/theme/manifest.ts` (`recipe`), документация — `docs/design/recipe.md`; фактическая композиция — `src/pages/_views/*.astro`. |
-| Кит и инвентарь компонентов | `src/shared/theme/manifest.ts` (`kit`), `docs/design/kit.md`, `STRUCTURE.md`. В `kit` 57 записей и 57 уникальных имён (53 папки, 58 файлов); при добавлении компонента обновляйте и кит, и инвентарь. |
+| Кит и инвентарь компонентов | `src/shared/theme/manifest.ts` (`kit`), `docs/design/kit.md`, `STRUCTURE.md`. В `kit` 61 запись и 61 уникальное имя (55 папок, 62 файла); при добавлении компонента обновляйте и кит, и инвентарь. |
 | Тексты кнопок, подписи, aria-метки | `src/content/site.ts` (`uiCopy`) и тексты секций в `src/content/pages.ts`. |
+| Логотип | `src/shared/ui/logo/Logo.astro` — текстовый логотип с двумя тонами; растровый `/assets/brand/logo-pokodim-480.png` (480×160) — только для `Organization.logo` в JSON-LD. |
 | Переиспользуемый компонент | `src/shared/ui/<name>/` — базовый примитив; `src/entities/<name>/` — доменный элемент; `src/features/<name>/` — действие; `src/widgets/<name>/` — секция. В папке обязателен `index.ts`. Правила — в `docs/design/kit.md`; границы проверяет `npm run check:fsd`. |
 | Шапка и футер | `src/widgets/site-header/SiteHeader.astro` (`variant`: `default` — два яруса, `floating` — плавающая зелёная на главной), `src/widgets/site-footer/SiteFooter.astro`; меню — `src/content/site.ts` (`nav`, `footerNav`, `footerSections`), промо — `site.promo`, контакты — `site.contacts`. |
 | Мобильное меню | `src/features/mobile-menu/MobileMenu.astro` (нативный `details` + скрипт: focus trap, блокировка прокрутки, Escape, `aria-label`; скрыто на ≥1200); десктопное меню — `details[data-header-menu]` в `SiteHeader.astro` с inline-скриптом (одно открыто, Escape, клик вне). |
 | Каталог: сайдбар и поиск | `src/features/catalog-filter/CatalogFilter.tsx` (`client:visible`, кнопки — общий `Button`), `CatalogSearch.astro` (тулбар и GET-форма), `state.ts` (общая фильтрация, URL, DOM, событие `catalog:state`); `src/widgets/catalog-grid/CatalogGrid.astro`. |
 | FAQ-аккордеон | `src/features/faq-accordion/FaqAccordion.astro` и `src/entities/faq-row/FaqRow.astro`. FAQ курса — в `CourseInfoSection` (таб `info`), общий — на `/faq/`. |
-| Новости и отзывы на главной | `src/content/pages.ts` (`news`, `testimonials`), `src/widgets/news-section/NewsSection.astro`, `src/widgets/testimonials-section/TestimonialsSection.astro`; ссылки новостей ведут только на `/courses/` и `/faq/`. |
+| Отзывы на главной | `src/content/reviews.ts` (6 черновых примеров с видимой меткой «Пример отзыва»; настоящий отзыв — `verified` с `author`, `text`, `courseSlug`, `sourceUrl`, `sourceRef`), `src/entities/review-card/ReviewCard.astro`, `src/widgets/testimonials-section/TestimonialsSection.astro`; при пустом списке — прежний нейтральный блок; блок отзывов на страницах курсов (`src/widgets/course-reviews-section/`) не меняется. Порядок добавления — в `README.md` («Как добавить настоящий отзыв»). |
+| Новости на главной | `src/content/pages.ts` (`news`), `src/widgets/news-section/NewsSection.astro`; ссылки ведут только на `/courses/` и `/faq/`. |
 | CTA-полоса | `src/widgets/cta-section/CtaSection.astro` (тёмный `band`, сетка направлений); тексты и ссылки — `src/content/pages.ts` (`cta`). Используется на главной и `/about/`. |
 | О школе | `src/widgets/about-content/AboutContent.astro` (`/about/`), `src/widgets/about-section/AboutSection.astro` (главная), тексты — `src/content/pages.ts` (`about`, `sections`, `counters`, `teachers`). |
+| Руководитель | Данные — `src/content/mentors.ts` (одна запись: Денис Митрофанов, `verified`, `sourceRef` — `w1do-frontend/src/pages/about.astro`); компоненты — `src/entities/mentor-card/` (`LeadMentorCard`, `LeadMentorProfile`, `MentorMedia`), блоки — `src/widgets/teachers-section/` (главная), `src/widgets/course-instructors-section/` (курс), `src/widgets/about-content/` (`/about/`), `src/widgets/mentors-content/` (`/mentors/`). |
 | Контакты | `src/widgets/contacts-content/ContactsContent.astro` (карточка помощи, каналы, реквизиты; формы нет), данные — `src/content/site.ts` (`contacts`) и `src/content/pages.ts` (`sections` контактов). |
 
 ## Контент
@@ -35,16 +38,16 @@
 | Что менять | Где |
 |---|---|
 | Бренд, навигация, футер, контакты, реквизиты, UI-тексты, `promo` | `src/content/site.ts` |
-| Тексты и SEO главной, каталога, тарифа, FAQ, о школе, менторов, контактов, 404 | `src/content/pages.ts` |
+| Тексты и SEO главной, каталога, тарифов, FAQ, о школе, руководителя, контактов, 404 | `src/content/pages.ts` |
 | Заголовки, лид, SEO-текст, FAQ, шаги главной/каталога | `src/content/hub.ts`. |
 | Направления (7) | `src/content/categories.ts` |
 | Курсы и программы (6 курсов, 24 урока) | `src/content/courses.ts` |
-| Тариф | `src/content/pricing.ts` |
+| Тарифы | `src/content/pricing.ts`: `courses` — «Подписка» 1 199 ₽/мес (уроки всех курсов и новые записи), `courses-support` — «Подписка с сопровождением» 4 999 ₽/мес (подключается через `/contacts/`; в карточке три пункта: «Всё, что входит в подписку», «Сопровождение по ходу обучения», «Помощь с уроками и практикой на вашей задаче»; отдельного описания формата нет); первая запись базовая — её цену показывают карточки курсов, страница курса и `/about/`. |
 | Общий FAQ (6) | `src/content/faq.ts` (`generalFaq`); объединённый FAQ (49 уникальных) собирается там же из `categories` и `courses`. |
-| Менторы, отзывы, статьи | `src/content/mentors.ts`, `reviews.ts`, `articles.ts` — сейчас пустые массивы. |
+| Руководитель, отзывы, статьи | `src/content/mentors.ts` — 1 запись (Денис Митрофанов); `src/content/reviews.ts` — 6 черновых примеров с меткой «Пример отзыва»; `src/content/articles.ts` — пустой массив. |
 | Типы и схемы | `src/shared/api/content/types.ts`, `src/shared/api/content/schema.ts`. |
-| Правка цены | `src/content/pricing.ts` (`price.amount`), при необходимости тексты в `pages.ts`, `hub.ts`, `courses.ts` и `docs/seo/descriptions.md`. |
-| Правка контактов | `src/content/site.ts` (`contacts`), затем `docs/seo/descriptions.md` (`/contacts/`) и `seo:check` (белый список `mailto:` в `scripts/check-seo.mjs`). |
+| Правка цен тарифов | `src/content/pricing.ts` (`price.amount` у обеих записей), при необходимости тексты в `pages.ts`, `hub.ts`, `categories.ts`, `courses.ts` и `docs/seo/descriptions.md`; базовая цена на карточках курсов, странице курса и `/about/` берётся из `courses`. |
+| Правка контактов | `src/content/site.ts` (`contacts`), затем `docs/seo/descriptions.md` (`/contacts/`) и `seo:check` (белый список `mailto:` в `scripts/check-seo.mjs`). В `mailto:` и JSON-LD домен переводится в punycode через `toAsciiEmail` (`src/shared/lib/email.ts`). |
 
 После правки контента: `npm run typecheck`, `npm run build`, затем `npm run seo:check` и
 `npm run budget`. Валидация zod запускается при сборке при первом обращении к репозиторию.
@@ -57,7 +60,7 @@
    `id: 'course-<slug>'`, `slug`, `title`, `summary`, `description`, `categoryIds` (id
    категории), `format` из `COURSE_FORMATS`, `level`, `price: null`, `cover` (локальный файл
    в `public/assets/illustrations/` с осмысленным `alt`; обложки — `cover-*.svg` 800×450),
-   `mentorIds: []`, `program` (модули с `durationMinutes`; первый — `isFree: true`),
+   `mentorIds: ['denis-mitrofanov']`, `program` (модули с `durationMinutes`; первый — `isFree: true`),
    `outcomes` (опционально), `seo` (`title`, `description`, `verification`, `sourceRef`),
    `seoText`, `faq` (минимум один вопрос), `keywords`, `lessonCount`, `totalMinutes` (сумма
    длительностей), `order`, `updatedAt` (YYYY-MM-DD), `verification`, `sourceRef`.
@@ -137,8 +140,11 @@
 
 ## Частые вопросы
 
-**Где поменять цену подписки?** `src/content/pricing.ts` (`price.amount`), плюс тексты в
-`pages.ts`, `hub.ts`, `categories.ts`, `courses.ts` и `docs/seo/descriptions.md`.
+**Где поменять цены тарифов?** `src/content/pricing.ts` (`price.amount` у `courses` и
+`courses-support`), плюс тексты в `pages.ts`, `hub.ts`, `categories.ts`, `courses.ts` и
+`docs/seo/descriptions.md`. `courses` — базовая подписка: её цену показывают карточки
+курсов, страница курса и `/about/`. Подписка с сопровождением подключается через
+`/contacts/`; в карточке три общих пункта, отдельного описания формата от владельца нет.
 
 **Где поменять контакты или Telegram?** `src/content/site.ts` (`contacts`); контакты
 используются в футере, `/contacts/`, JSON-LD `Organization`.
@@ -149,24 +155,30 @@
 `SiteHeader.astro`.
 
 **Почему на `/contacts/` нет формы?** Бэкенда и отправки нет: сообщение некуда доставить.
-Кнопки ведут на `mailto:info@aicraft.agency` и Telegram; имитация отправки запрещена.
+Кнопки ведут на `mailto:info@xn--d1aiekgbe.xn--p1ai` и Telegram; ящики на новом домене
+не проверены. Имитация отправки запрещена.
 
-**Почему на `/mentors/` нет преподавателей?** Подтверждённых данных нет:
-`src/content/mentors.ts` пуст, страница показывает нейтральное уведомление. Чтобы добавить
-менторов, нужно заполнить массив, переписать `MentorsPage.astro`/`MentorsNotice.astro` и
-добавить `Person`-разметку только после подтверждения фактов.
+**Почему на `/mentors/` один преподаватель?** Подтверждённые данные есть только о
+руководителе и основателе ПоКОДим.РФ Денисе Митрофанове: `src/content/mentors.ts` (одна
+запись, `verified`, `sourceRef` — `w1do-frontend/src/pages/about.astro`). Он выводится в `MentorsContent` с
+расширенным профилем и JSON-LD `Person` (ровно один `Person` на странице проверяет
+`seo:check`); на главной, `/about/` и страницах курсов — карточка `LeadMentorCard`. Чтобы
+добавить преподавателя, заполните массив с `sourceRef`, положите фото в
+`public/assets/mentors/` и опишите файл в `docs/design/assets.md`.
 
-**Почему нет отзывов и рейтингов?** `reviews` пуст, `aggregateRating`/`review` запрещены
-проверкой `seo:check`. После появления реальных отзывов с `sourceUrl` их можно вывести и
-добавить разметку.
+**Почему нет настоящих отзывов и рейтингов?** В `src/content/reviews.ts` шесть черновых
+примеров с видимой меткой «Пример отзыва», без имён, фото, звёзд и чисел; на страницах
+курсов блок отзывов остаётся прежним нейтральным. `Review` и `AggregateRating` в JSON-LD
+не выводятся, `aggregateRating`/`review` запрещены проверкой `seo:check`. Настоящий отзыв
+добавляется правкой записи на `verified` — порядок в `README.md`.
 
 **Почему нет статей и новостей?** `articles` пуст, маршрутов `/blog/` нет. На главной после
 отзывов выводится нейтральный `NewsSection` из `src/content/pages.ts` (`news`); его ссылки
 ведут только на `/courses/` и `/faq/`. После появления статей понадобятся маршруты, views и
 `BlogPosting`.
 
-**Где страницы уроков?** Их нет: сайт без LMS. «Первый урок бесплатно» и подписка — факты
-контента, а CTA ведут в каталог/тариф/контакты.
+**Где страницы уроков?** Их нет: сайт без LMS. «Первый урок бесплатно» и тарифы — факты
+контента, а CTA ведут в каталог/тарифы/контакты.
 
 **Почему фильтр каталога не работает без JS?** Форма отправляет GET, но статическая
 страница показывает все карточки; фильтрация выполняется скриптом `CatalogSearch` и
