@@ -15,7 +15,7 @@ const {
   eyebrow,
   title,
   lead,
-  align = 'left',
+  align = 'center',
   as: Heading = 'h2',
   titleId,
   class: className,
@@ -35,15 +35,18 @@ const hasActions = Astro.slots.has('actions');
   <Heading
     id={titleId}
     class:list={[
-      'font-semibold tracking-tight text-foreground text-balance',
-      Heading === 'h2' ? 'text-h2' : 'text-h3',
+      'text-foreground text-balance',
+      Heading === 'h2' ? 'type-h2' : 'type-h3',
     ]}
   >
     {title}
   </Heading>
   {lead && (
     <p
-      class:list={['max-w-2xl text-lead text-muted-foreground', isCentered ? 'mx-auto' : undefined]}
+      class:list={[
+        'max-w-2xl text-base leading-[28px] text-muted-foreground',
+        isCentered ? 'mx-auto' : undefined,
+      ]}
     >
       {lead}
     </p>

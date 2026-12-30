@@ -1,63 +1,93 @@
 ---
-import type { Category, Course, UiCopy } from '@/shared/api/content/types';
-import CourseFacts from '@/entities/course-facts/CourseFacts.astro';
+import type { Course, PricingPlan, UiCopy } from '@/shared/api/content/types';
 import { routes } from '@/shared/config/routes';
-import { badgeVariants } from '@/shared/ui/badge';
-import Breadcrumbs from '@/shared/ui/breadcrumbs/Breadcrumbs.astro';
+import { formatDuration, formatPrice } from '@/shared/lib/format';
 import Container from '@/shared/ui/container/Container.astro';
-import ImageFrame from '@/shared/ui/image-frame/ImageFrame.astro';
-import LinkArrow from '@/shared/ui/link-arrow/LinkArrow.astro';
+import Icon from '@/shared/ui/icon/Icon.astro';
+import type { IconName } from '@/shared/ui/icon/icons';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import Section from '@/shared/ui/section/Section.astro';
 
-interface BreadcrumbItem {
-  label: string;
-  href?: string;
-}
-
 interface Props {
   course: Course;
-  category?: Category;
+  plan?: PricingPlan;
   ui: UiCopy;
-  breadcrumbs: BreadcrumbItem[];
-  breadcrumbsLabel: string;
 }
 
-const { course, category, ui, breadcrumbs, breadcrumbsLabel } = Astro.props;
+interface Detail {
+  icon: IconName;
+  label: string;
+  value: string;
+}
+
+const { course, plan, ui } = Astro.props;
+const hasFreeLesson = course.program.some((module) => module.isFree === true);
+const priceLabel = plan?.price
+  ? `${formatPrice(plan.price.amount, plan.price.currency)}${ui.perMonthShort}`
+  : ui.priceTbd;
+const details: Detail[] = [
+  { icon: 'layers', label: ui.levelLabel, value: ui.levelLabels[course.level] },
+  { icon: 'book', label: ui.lessonsCountLabel, value: String(course.lessonCount) },
+  { icon: 'clock', label: ui.durationLabel, value: formatDuration(course.totalMinutes) },
+  { icon: 'play', label: ui.formatLabel, value: course.format },
+  {
+    icon: 'check-circle',
+    label: ui.freeLessonLabel,
+    value: hasFreeLesson ? ui.freeLessonBadge : ui.accessSubscription,
+  },
+];
 ---
 
-<Section class="relative isolate overflow-hidden">
+<Section>
   <Container>
-    <Breadcrumbs items={breadcrumbs} ariaLabel={breadcrumbsLabel} class="mb-8" />
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-14">
-      <div class="flex flex-col items-start gap-5">
-        {category && <span class={badgeVariants({ variant: 'accent' })}>{category.title}</span>}
-        <h1 class="text-display font-semibold tracking-tight text-foreground text-balance">
-          {course.title}
-        </h1>
-        <p class="max-w-2xl text-lead text-muted-foreground">{course.summary}</p>
-        <CourseFacts course={course} ui={ui} class="w-full" />
-        <div class="mt-1 flex flex-wrap items-center gap-4">
-          <LinkButton href={routes.pricing} size="lg">
-            {ui.startLearning}
-          </LinkButton>
-          <LinkArrow href="#program" label={ui.viewProgram} class="min-h-11" />
+    <div class="relative aspect-[414/236] overflow-hidden rounded-[18px] bg-highlight md:aspect-[1296/725]">
+      <img
+        src={course.cover.src}
+        alt={course.cover.alt}
+        width={1296}
+        height={725}
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+        class="absolute inset-0 h-full w-full object-cover"
+      />
+    </div>
+    <div class="grid gap-10 pt-6 lg:grid-cols-12 lg:gap-6 lg:pt-0">
+      <div class="relative z-10 lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:-mt-20 lg:mr-5">
+        <div class="rounded-[14px] border border-border bg-card px-6 py-[30px] shadow-[0_1px_14px_rgb(17_17_17/0.12)] xl:px-10">
+          <dl class="mb-[30px] flex flex-col">
+            {details.map((detail) => (
+              <div class="flex items-center justify-between gap-4 border-b border-border py-[15px] last:border-b-0">
+                <dt class="flex shrink-0 items-center gap-2.5 text-base text-muted-foreground">
+                  <Icon name={detail.icon} size={18} class="text-primary" />
+                  {detail.label}
+                </dt>
+                <dd class="text-right text-base font-medium leading-snug text-foreground">
+                  {detail.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div class="flex flex-col gap-[15px]">
+            <LinkButton href={routes.pricing} size="pill" class="w-full px-4 text-lg xl:text-xl">
+              {priceLabel}
+            </LinkButton>
+            <LinkButton
+              href={routes.pricing}
+              size="pill"
+              class="w-full bg-foreground px-4 text-lg hover:bg-primary xl:text-xl"
+            >
+              {ui.subscribe}
+            </LinkButton>
+            <p class="text-center text-sm leading-snug text-muted-foreground">
+              {ui.firstLessonFreeNote}
+            </p>
+          </div>
         </div>
       </div>
-      <ImageFrame tone="accent" rounded="xl" class="p-2 sm:p-4">
-        <ImageFrame tone="muted" rounded="lg" class="aspect-[16/10] w-full">
-          <img
-            src={course.cover.src}
-            alt={course.cover.alt}
-            width={course.cover.width ?? 480}
-            height={course.cover.height ?? 360}
-            loading="eager"
-            decoding="async"
-            fetchpriority="high"
-            class="block h-full w-full object-contain p-4 md:p-6"
-          />
-        </ImageFrame>
-      </ImageFrame>
+      <div class="min-w-0 lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:pt-[30px]">
+        <slot />
+      </div>
     </div>
   </Container>
 </Section>

@@ -53,6 +53,11 @@ export interface TelegramLink {
   url: string;
 }
 
+export interface PromoBanner {
+  text: string;
+  badge: string;
+}
+
 export interface LegalInfo {
   legalName: string;
   status: string;
@@ -71,27 +76,24 @@ export interface UiCopy {
   skipToContent: string;
   openMenu: string;
   closeMenu: string;
-  menuLabel: string;
+  categoriesLabel: string;
   mainNavLabel: string;
   mobileNavLabel: string;
   breadcrumbsLabel: string;
   logoAlt: string;
   homeLabel: string;
   chooseCourse: string;
-  howItWorks: string;
-  startFreeLesson: string;
-  viewProgram: string;
-  startLearning: string;
   allCourses: string;
   moreDetails: string;
-  goToCatalog: string;
-  backHome: string;
-  openCourse: string;
   relatedCoursesTitle: string;
   askQuestion: string;
   subscribe: string;
   readFaq: string;
   writeTelegram: string;
+  writeEmail: string;
+  aboutTabAbout: string;
+  aboutTabApproach: string;
+  aboutTabFormat: string;
   firstLessonFree: string;
   freeLessonLabel: string;
   freeLessonBadge: string;
@@ -103,7 +105,7 @@ export interface UiCopy {
   priceLabel: string;
   priceTbd: string;
   perMonth: string;
-  categoryLabel: string;
+  perMonthShort: string;
   levelLabels: Record<CourseLevel, string>;
   courseOne: string;
   courseFew: string;
@@ -114,26 +116,23 @@ export interface UiCopy {
   lessonOne: string;
   lessonFew: string;
   lessonMany: string;
-  minuteOne: string;
-  minuteFew: string;
-  minuteMany: string;
-  hourOne: string;
-  hourFew: string;
-  hourMany: string;
   catalogTitle: string;
+  shownCourses: string;
+  ofCourses: string;
+  allLevels: string;
+  descriptionTitle: string;
+  lessonsCountLabel: string;
+  accessSubscription: string;
+  firstLessonFreeNote: string;
   searchLabel: string;
   searchPlaceholder: string;
   categoryFilterLabel: string;
   allCategories: string;
-  formatFilterLabel: string;
-  allFormats: string;
   filtersLabel: string;
   applyFilter: string;
   resetFilter: string;
-  foundCourses: string;
   nothingFound: string;
   nothingFoundHint: string;
-  noCoursesInCategory: string;
   coursesListLabel: string;
   categoriesListLabel: string;
   tabsLabel: string;
@@ -142,12 +141,8 @@ export interface UiCopy {
   tabInstructors: string;
   tabReviews: string;
   programTitle: string;
-  programDurationLabel: string;
-  outcomesTitle: string;
-  mentorsTitle: string;
   mentorsEmptyTitle: string;
   mentorsEmptyText: string;
-  reviewsTitle: string;
   reviewsEmptyTitle: string;
   reviewsEmptyText: string;
   faqTitle: string;
@@ -159,21 +154,14 @@ export interface UiCopy {
   emailLabel: string;
   telegramLabel: string;
   addressLabel: string;
-  legalLabel: string;
   legalNameLabel: string;
   legalStatus: string;
   innLabel: string;
-  notFoundTitle: string;
-  notFoundText: string;
   notFoundCtaHome: string;
-  notFoundCtaCatalog: string;
   footerRights: string;
   footerNavLabel: string;
   footerNavTitle: string;
-  contactsLabel: string;
-  footerAboutTitle: string;
-  draftBadge: string;
-  loadingLabel: string;
+  footerSectionsTitle: string;
   errorMessage: string;
   retry: string;
 }
@@ -183,6 +171,8 @@ export interface SiteSettings {
   brand: BrandInfo;
   nav: NavGroup[];
   footerNav?: NavLink[];
+  footerSections?: NavLink[];
+  promo: PromoBanner;
   contacts: ContactInfo;
   ui: UiCopy;
   verification: Verification;
@@ -318,11 +308,18 @@ export interface Article {
   sourceRef?: string;
 }
 
+export interface HeroLessons {
+  chartTitle: string;
+  badgeLabel: string;
+  totalLabel: string;
+}
+
 export interface HeroContent {
   eyebrow?: string;
   title: string;
   lead: string;
   benefits?: string[];
+  lessons?: HeroLessons;
 }
 
 export interface SectionHeading {
@@ -351,15 +348,23 @@ export interface FeaturesSection extends SectionHeading {
   items: FeatureItem[];
 }
 
-export interface RoleTrack {
-  role: string;
-  task: string;
-  categorySlug: string;
-  href: string;
+export interface AboutSection extends SectionHeading {
+  items: FeatureItem[];
+  cta?: CtaLink;
 }
 
-export interface RoleTracksSection extends SectionHeading {
-  items: RoleTrack[];
+export interface CounterItem {
+  value: string;
+  label: string;
+}
+
+export interface CountersSection {
+  items: CounterItem[];
+}
+
+export interface TeachersSection extends SectionHeading {
+  text: string;
+  cta: CtaLink;
 }
 
 export interface StepItem {
@@ -379,6 +384,12 @@ export interface NewsContent extends SectionHeading {
   text: string;
 }
 
+export interface TestimonialsSection extends SectionHeading {
+  text: string;
+  cta?: CtaLink;
+  secondary?: CtaLink;
+}
+
 export interface CtaSection {
   title: string;
   lead?: string;
@@ -392,12 +403,14 @@ export interface PageContent {
   hero: HeroContent;
   categories?: SectionHeading;
   courses?: SectionHeading;
+  about?: AboutSection;
+  counters?: CountersSection;
+  teachers?: TeachersSection;
   features?: FeaturesSection;
-  roleTracks?: RoleTracksSection;
   steps?: StepsSection;
-  pricing?: SectionHeading;
   faq?: FaqSection;
   news?: NewsContent;
+  testimonials?: TestimonialsSection;
   cta?: CtaSection;
   sections?: PageSection[];
   seoText?: string;

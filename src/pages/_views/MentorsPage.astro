@@ -4,7 +4,6 @@ import { getContentRepository } from '@/shared/api/content';
 import { routes } from '@/shared/config/routes';
 import { breadcrumbSchema } from '@/shared/seo/jsonld';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
-import CtaSection from '@/widgets/cta-section/CtaSection.astro';
 import MentorsNotice from '@/widgets/mentors-notice/MentorsNotice.astro';
 
 const repository = getContentRepository();
@@ -36,20 +35,12 @@ const jsonLd = [breadcrumbSchema(breadcrumbs, routes.mentors)];
   categories={categories}
 >
   <PageHero
-    eyebrow={page.hero.eyebrow}
     title={page.hero.title}
     lead={page.hero.lead}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
   />
-  {notice?.text && <MentorsNotice heading={notice.title} text={notice.text} ui={ui} />}
-  {page.cta && (
-    <CtaSection
-      heading={page.cta.title}
-      text={page.cta.lead}
-      primaryLabel={page.cta.label}
-      primaryHref={page.cta.href}
-      ui={ui}
-    />
+  {notice?.text && (
+    <MentorsNotice eyebrow={notice.eyebrow} heading={notice.title} text={notice.text} ui={ui} />
   )}
 </PageLayout>

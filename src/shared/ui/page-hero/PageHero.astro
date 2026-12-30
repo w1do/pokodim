@@ -1,7 +1,7 @@
 ---
 import Breadcrumbs from '../breadcrumbs/Breadcrumbs.astro';
 import Container from '../container/Container.astro';
-import Eyebrow from '../eyebrow/Eyebrow.astro';
+import Icon from '../icon/Icon.astro';
 
 interface BreadcrumbItem {
   label: string;
@@ -9,7 +9,6 @@ interface BreadcrumbItem {
 }
 
 interface Props {
-  eyebrow?: string;
   title: string;
   lead?: string;
   breadcrumbs?: BreadcrumbItem[];
@@ -17,26 +16,37 @@ interface Props {
   class?: string;
 }
 
-const { eyebrow, title, lead, breadcrumbs, breadcrumbsLabel, class: className } = Astro.props;
+const { title, lead, breadcrumbs, breadcrumbsLabel, class: className } = Astro.props;
 const hasBreadcrumbs = Array.isArray(breadcrumbs) && breadcrumbs.length > 0;
-const hasActions = Astro.slots.has('actions');
 ---
 
-<section class:list={['relative isolate overflow-hidden bg-mesh-soft', className]}>
-  <Container class="py-[clamp(3rem,2.5rem+3vw,5.5rem)]">
-    {hasBreadcrumbs && (
-      <Breadcrumbs items={breadcrumbs} ariaLabel={breadcrumbsLabel} class="mb-6" />
-    )}
-    <div class="flex max-w-3xl flex-col items-start gap-4">
-      {eyebrow && <Eyebrow text={eyebrow} />}
-      <h1 class="text-display font-semibold tracking-tight text-foreground text-balance">
+<section class:list={['relative isolate overflow-hidden bg-hero-rays', className]}>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute right-6 top-1/2 -z-10 hidden size-[340px] -translate-y-1/2 lg:block"
+  >
+    <span class="absolute inset-0 rounded-full border border-primary/15"></span>
+    <span class="absolute inset-[46px] rounded-full border border-dashed border-primary/25"></span>
+    <span class="absolute inset-[116px] flex items-center justify-center rounded-full border border-primary/15 bg-card/80 text-primary shadow-card">
+      <Icon name="spark" size={34} />
+    </span>
+    <span class="absolute -left-10 top-8 size-3 rounded-full bg-primary/25"></span>
+    <span class="absolute bottom-6 right-2 size-2 rounded-full bg-primary/30"></span>
+  </div>
+  <Container class="relative z-10 flex min-h-[444px] flex-col justify-center pb-[56px] pt-[200px] max-[767px]:min-h-[407px] max-[767px]:pb-[48px] max-[767px]:pt-[180px]">
+    <div class="flex max-w-[900px] flex-col items-start">
+      <h1 class="text-[48px] font-semibold leading-[1.21] tracking-tight text-foreground text-balance max-[470px]:text-[40px]">
         {title}
       </h1>
-      {lead && <p class="text-lead text-muted-foreground">{lead}</p>}
-      {hasActions && (
-        <div class="mt-2 flex flex-wrap gap-3">
-          <slot name="actions" />
-        </div>
+      {hasBreadcrumbs && (
+        <Breadcrumbs
+          items={breadcrumbs}
+          ariaLabel={breadcrumbsLabel}
+          class="mt-5 max-[575px]:mt-[15px] [&_ol]:text-base [&_ol]:font-medium [&_ol]:leading-none"
+        />
+      )}
+      {lead && (
+        <p class="mt-3 max-w-[640px] text-base leading-[28px] text-muted-foreground">{lead}</p>
       )}
     </div>
   </Container>

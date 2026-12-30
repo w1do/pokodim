@@ -1,0 +1,109 @@
+---
+import { routes } from '@/shared/config/routes';
+import Icon from '@/shared/ui/icon/Icon.astro';
+import type { CatalogCategory, CatalogCourse, CatalogFilterUi } from './state';
+
+interface Props {
+  courses: CatalogCourse[];
+  categories: CatalogCategory[];
+  ui: CatalogFilterUi;
+  countLabel: string;
+}
+
+const { courses, categories, ui, countLabel } = Astro.props;
+const payload = JSON.stringify({
+  courses,
+  categories,
+  ui: {
+    shownCourses: ui.shownCourses,
+    ofCourses: ui.ofCourses,
+    courseFew: ui.courseFew,
+    courseMany: ui.courseMany,
+  },
+}).replace(/</g, '\\u003c');
+---
+
+<div class="flex flex-col gap-[18px] md:flex-row md:items-center md:justify-between md:gap-[30px]">
+  <p
+    data-catalog-count
+    role="status"
+    aria-live="polite"
+    class="text-base leading-normal text-muted-foreground md:whitespace-nowrap"
+  >
+    {countLabel}
+  </p>
+  <form
+    method="get"
+    action={routes.courses}
+    role="search"
+    aria-label={ui.searchLabel}
+    data-catalog-search
+    class="flex h-[50px] w-full items-center gap-2 rounded-[30px] border border-input bg-card pl-5 pr-1 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-ring md:max-w-[367px]"
+  >
+    <input
+      type="search"
+      name="q"
+      aria-label={ui.searchLabel}
+      placeholder={ui.searchPlaceholder}
+      autocomplete="off"
+      class="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
+    />
+    <button
+      type="submit"
+      aria-label={ui.applyFilter}
+      class="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <Icon name="search" size={20} />
+    </button>
+  </form>
+</div>
+<script type="application/json" id="catalog-filter-data" is:inline set:html={payload}></script>
+<script>
+  import {
+    applyCatalogDom,
+    CATALOG_STATE_EVENT,
+    dispatchCatalogState,
+    filterCourses,
+    readCatalogState,
+    syncCatalogUrl,
+    type CatalogCategory,
+    type CatalogCountUi,
+    type CatalogCourse,
+    type CatalogState,
+  } from './state';
+
+  interface CatalogSearchData {
+    courses: CatalogCourse[];
+    categories: CatalogCategory[];
+    ui: CatalogCountUi;
+  }
+
+  const form = document.querySelector<HTMLFormElement>('[data-catalog-search]');
+  const input = form?.querySelector<HTMLInputElement>('input[name="q"]');
+  const dataNode = document.getElementById('catalog-filter-data');
+  if (form && input && dataNode?.textContent) {
+    const data = JSON.parse(dataNode.textContent) as CatalogSearchData;
+    let state = readCatalogState(data.categories, window.location.search);
+    const apply = (next: CatalogState, writeUrl: boolean) => {
+      state = next;
+      if (writeUrl) syncCatalogUrl(state);
+      input.value = state.q;
+      applyCatalogDom(data.courses, filterCourses(data.courses, data.categories, state), data.ui);
+    };
+    const update = (patch: Partial<CatalogState>) => {
+      const next = { ...state, ...patch };
+      apply(next, true);
+      dispatchCatalogState(next);
+    };
+    apply(state, false);
+    input.addEventListener('input', () => update({ q: input.value }));
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      update({ q: input.value });
+    });
+    window.addEventListener(CATALOG_STATE_EVENT, (event) => {
+      const detail = (event as CustomEvent<CatalogState>).detail;
+      if (detail) apply({ ...detail }, false);
+    });
+  }
+</script>

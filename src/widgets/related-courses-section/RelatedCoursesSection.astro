@@ -1,21 +1,21 @@
 ---
-import type { Category, Course, UiCopy } from '@/shared/api/content/types';
+import type { Category, Course, PricingPlan, UiCopy } from '@/shared/api/content/types';
 import CourseCard from '@/entities/course-card/CourseCard.astro';
-import { routes } from '@/shared/config/routes';
+import { formatPrice } from '@/shared/lib/format';
 import Container from '@/shared/ui/container/Container.astro';
-import LinkArrow from '@/shared/ui/link-arrow/LinkArrow.astro';
 import Section from '@/shared/ui/section/Section.astro';
-import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 
 interface Props {
   heading: string;
   courses: Course[];
   categories: Category[];
   ui: UiCopy;
+  plan?: PricingPlan;
 }
 
-const { heading, courses, categories, ui } = Astro.props;
+const { heading, courses, categories, ui, plan } = Astro.props;
 const categoryById = new Map(categories.map((category) => [category.id, category]));
+const priceText = plan?.price ? formatPrice(plan.price.amount, plan.price.currency) : undefined;
 
 function categoryFor(course: Course): Category | undefined {
   for (const categoryId of course.categoryIds) {
@@ -27,16 +27,20 @@ function categoryFor(course: Course): Category | undefined {
 ---
 
 {courses.length > 0 && (
-  <Section>
+  <Section spacing="bottom">
     <Container class="flex flex-col gap-10">
-      <SectionHeader title={heading}>
-        <Fragment slot="actions">
-          <LinkArrow href={routes.courses} label={ui.allCourses} class="min-h-11" />
-        </Fragment>
-      </SectionHeader>
-      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <h2 class="text-center text-h2 font-semibold leading-[1.12] tracking-tight text-muted-foreground text-balance">
+        {heading}
+      </h2>
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {courses.map((course) => (
-          <CourseCard course={course} category={categoryFor(course)} ui={ui} />
+          <CourseCard
+            course={course}
+            category={categoryFor(course)}
+            ui={ui}
+            priceText={priceText}
+            pricePeriod={ui.perMonthShort}
+          />
         ))}
       </div>
     </Container>

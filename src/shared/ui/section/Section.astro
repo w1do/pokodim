@@ -4,7 +4,7 @@ interface Props {
   id?: string;
   class?: string;
   tone?: 'default' | 'muted' | 'ink' | 'none';
-  spacing?: 'default' | 'tight' | 'none';
+  spacing?: 'default' | 'tight' | 'top' | 'bottom' | 'none';
 }
 
 const {
@@ -17,14 +17,16 @@ const {
 
 const toneClasses = {
   default: 'bg-background text-foreground',
-  muted: 'bg-secondary text-foreground',
-  ink: 'bg-foreground text-background',
+  muted: 'bg-mint-soft text-foreground',
+  ink: 'bg-band text-primary-foreground',
   none: '',
 };
 
 const spacingClasses = {
-  default: 'py-[clamp(4rem,3rem+4vw,7rem)]',
+  default: 'section-pad',
   tight: 'py-[clamp(2.5rem,2rem+2vw,4rem)]',
+  top: 'section-pad-top',
+  bottom: 'section-pad-bottom',
   none: '',
 };
 ---

@@ -6,13 +6,12 @@ import { coursePath, routes } from '@/shared/config/routes';
 import { absoluteUrl } from '@/shared/config/site';
 import { breadcrumbSchema, courseSchema, faqPageSchema } from '@/shared/seo/jsonld';
 import { ogImagePathForRoute } from '@/shared/seo/og';
+import PageHero from '@/shared/ui/page-hero/PageHero.astro';
 import CourseHero from '@/widgets/course-hero/CourseHero.astro';
 import CourseInfoSection from '@/widgets/course-info-section/CourseInfoSection.astro';
 import CourseInstructorsSection from '@/widgets/course-instructors-section/CourseInstructorsSection.astro';
 import CourseProgramSection from '@/widgets/course-program-section/CourseProgramSection.astro';
 import CourseReviewsSection from '@/widgets/course-reviews-section/CourseReviewsSection.astro';
-import CtaSection from '@/widgets/cta-section/CtaSection.astro';
-import FaqSection from '@/widgets/faq-section/FaqSection.astro';
 import RelatedCoursesSection from '@/widgets/related-courses-section/RelatedCoursesSection.astro';
 
 interface Props {
@@ -21,20 +20,18 @@ interface Props {
 
 const { slug } = Astro.props;
 const repository = getContentRepository();
-const [site, pages, courses, categories, course] = await Promise.all([
+const [site, courses, categories, pricing, course] = await Promise.all([
   repository.getSite(),
-  repository.listPages(),
   repository.listCourses(),
   repository.listCategories(),
+  repository.listPricing(),
   repository.getCourse(slug),
 ]);
 if (!course) {
   throw new Error(`В контент-слое нет курса со slug «${slug}»`);
 }
 const ui = site.ui;
-const homePage = pages.find((item) => item.route === routes.home);
-const coursesPage = pages.find((item) => item.route === routes.courses);
-const cta = homePage?.cta ?? coursesPage?.cta;
+const plan = pricing[0];
 const path = coursePath(course.slug);
 const category = categories.find((item) => course.categoryIds.includes(item.id));
 const breadcrumbs = [
@@ -70,33 +67,37 @@ const jsonLd = [
   site={site}
   categories={categories}
 >
-  <CourseHero
-    course={course}
-    category={category}
-    ui={ui}
+  <PageHero
+    title={course.title}
+    lead={course.summary}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
   />
-  <CourseTabsNav items={tabs} ariaLabel={ui.tabsLabel} class="px-5 md:px-8 lg:px-10" />
-  <CourseInfoSection id="info" heading={ui.tabInfo} course={course} ui={ui} />
-  <CourseProgramSection id="program" heading={ui.programTitle} course={course} ui={ui} />
-  <CourseInstructorsSection id="instructors" heading={ui.mentorsTitle} ui={ui} />
-  <CourseReviewsSection id="reviews" heading={ui.reviewsTitle} ui={ui} />
+  <CourseHero course={course} plan={plan} ui={ui}>
+    <div class="flex flex-col items-start gap-5">
+      {category && (
+        <span class="inline-flex rounded-[30px] bg-[#f3f5f4] px-6 py-2.5 text-base font-medium leading-6 text-foreground">
+          {category.title}
+        </span>
+      )}
+      <h2 class="text-[28px] font-semibold leading-[1.21] tracking-tight text-foreground md:text-[36px]">
+        {course.title}
+      </h2>
+    </div>
+    <CourseTabsNav items={tabs} ariaLabel={ui.tabsLabel} class="mt-8" />
+    <div class="mt-[50px] flex flex-col gap-[60px]">
+      <CourseInfoSection id="info" heading={ui.descriptionTitle} course={course} ui={ui} />
+      <CourseProgramSection id="program" heading={ui.programTitle} course={course} ui={ui} />
+      <CourseInstructorsSection id="instructors" heading={ui.tabInstructors} ui={ui} />
+      <CourseReviewsSection id="reviews" heading={ui.reviewsEmptyTitle} ui={ui} />
+    </div>
+  </CourseHero>
   {relatedCourses.length > 0 && (
     <RelatedCoursesSection
       heading={ui.relatedCoursesTitle}
       courses={relatedCourses}
       categories={categories}
-      ui={ui}
-    />
-  )}
-  {course.faq.length > 0 && <FaqSection heading={ui.faqTitle} items={course.faq} ui={ui} />}
-  {cta && (
-    <CtaSection
-      heading={cta.title}
-      text={cta.lead}
-      primaryLabel={cta.label}
-      primaryHref={cta.href}
+      plan={plan}
       ui={ui}
     />
   )}

@@ -3,7 +3,7 @@ import type { Category, Course, UiCopy } from '@/shared/api/content/types';
 import CourseCard from '@/entities/course-card/CourseCard.astro';
 import { routes } from '@/shared/config/routes';
 import Container from '@/shared/ui/container/Container.astro';
-import LinkArrow from '@/shared/ui/link-arrow/LinkArrow.astro';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import Section from '@/shared/ui/section/Section.astro';
 import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 
@@ -16,6 +16,8 @@ interface Props {
   ui: UiCopy;
   showAllLabel?: string;
   allHref?: string;
+  priceText?: string;
+  limit?: number;
 }
 
 const {
@@ -27,8 +29,11 @@ const {
   ui,
   showAllLabel,
   allHref = routes.courses,
+  priceText,
+  limit = 6,
 } = Astro.props;
 const categoryById = new Map(categories.map((category) => [category.id, category]));
+const shownCourses = courses.slice(0, limit);
 
 function categoryFor(course: Course): Category | undefined {
   for (const categoryId of course.categoryIds) {
@@ -39,17 +44,18 @@ function categoryFor(course: Course): Category | undefined {
 }
 ---
 
-<Section>
-  <Container class="flex flex-col gap-10">
-    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead}>
-      <Fragment slot="actions">
-        <LinkArrow href={allHref} label={showAllLabel ?? ui.allCourses} class="min-h-11" />
-      </Fragment>
-    </SectionHeader>
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {courses.map((course) => (
-        <CourseCard course={course} category={categoryFor(course)} ui={ui} />
+<Section spacing="bottom">
+  <Container class="flex flex-col">
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} class="mb-[30px]" />
+    <div class="grid gap-6 min-[768px]:grid-cols-2 min-[1200px]:grid-cols-3">
+      {shownCourses.map((course) => (
+        <CourseCard course={course} category={categoryFor(course)} ui={ui} priceText={priceText} />
       ))}
+    </div>
+    <div class="mt-10 flex justify-center">
+      <LinkButton href={allHref} size="pill" arrow>
+        {showAllLabel ?? `${ui.allCourses} (${courses.length})`}
+      </LinkButton>
     </div>
   </Container>
 </Section>

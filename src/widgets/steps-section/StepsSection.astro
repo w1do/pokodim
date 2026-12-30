@@ -1,7 +1,7 @@
 ---
-import type { UiCopy } from '@/shared/api/content/types';
 import StepItem from '@/entities/step-item/StepItem.astro';
 import Container from '@/shared/ui/container/Container.astro';
+import type { IconName } from '@/shared/ui/icon/icons';
 import Section from '@/shared/ui/section/Section.astro';
 import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 
@@ -16,19 +16,30 @@ interface Props {
   heading: string;
   lead?: string;
   items: StepEntry[];
-  ui: UiCopy;
 }
 
 const { id = 'steps', eyebrow, heading, lead, items } = Astro.props;
+const stepIcons: readonly IconName[] = ['layers', 'book', 'clock', 'spark'];
+const stepTones = ['mint', 'gray', 'lavender', 'sand'] as const;
 ---
 
-<Section id={id}>
-  <Container class="flex flex-col gap-10">
-    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} />
-    <ol class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {items.map((item, index) => (
-        <StepItem index={index + 1} title={item.title} text={item.text} />
-      ))}
-    </ol>
+<Section id={id} spacing="bottom">
+  <Container class="flex flex-col">
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} class="mb-[30px]" />
+    <div class="flex justify-center">
+      <ol class="grid w-full grid-cols-1 gap-5 min-[768px]:grid-cols-2 min-[992px]:grid-cols-3 min-[1400px]:flex min-[1400px]:w-max min-[1400px]:items-center min-[1400px]:justify-center min-[1400px]:gap-0">
+        {items.map((item, index) => (
+          <StepItem
+            index={index + 1}
+            title={item.title}
+            text={item.text}
+            icon={stepIcons[index % stepIcons.length] ?? 'spark'}
+            tone={stepTones[index % stepTones.length] ?? 'mint'}
+            overlap={index < items.length - 1}
+            class={index > 0 ? 'min-[1400px]:-ml-[123px]' : undefined}
+          />
+        ))}
+      </ol>
+    </div>
   </Container>
 </Section>

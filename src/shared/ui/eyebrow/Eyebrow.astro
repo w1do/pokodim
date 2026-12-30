@@ -1,18 +1,22 @@
 ---
+import Icon from '../icon/Icon.astro';
+
 interface Props {
   text?: string;
+  size?: 'default' | 'hero';
   class?: string;
 }
 
-const { text, class: className } = Astro.props;
+const { text, size = 'default', class: className } = Astro.props;
 ---
 
 <span
   class:list={[
-    'inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1.5 text-xs font-medium leading-none text-accent-foreground',
+    'inline-flex items-center gap-2 whitespace-nowrap rounded-[38px] border border-foreground/15 bg-white px-4 text-base font-semibold uppercase leading-none text-primary',
+    size === 'hero' ? 'h-10 rounded-[40px] px-[17px]' : 'h-[38px]',
     className,
   ]}
 >
-  <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-primary"></span>
+  <Icon name="spark" size={14} class="text-primary" />
   {text ?? <slot />}
 </span>

@@ -1,0 +1,37 @@
+---
+import Container from '@/shared/ui/container/Container.astro';
+
+interface CounterItem {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  items: CounterItem[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<section class:list={['section-pad-top bg-background text-foreground', className]}>
+  <Container>
+    <div class="grid grid-cols-1 gap-x-[30px] gap-y-10 min-[576px]:grid-cols-2 min-[768px]:grid-cols-3 min-[1200px]:grid-cols-5">
+      {items.map((item) => (
+        <div class="flex flex-col items-start">
+          <span aria-hidden="true" class="mb-2.5 flex items-center gap-1">
+            <span class="size-2 rounded-full bg-primary"></span>
+            <span class="size-2 rounded-full bg-primary/50"></span>
+            <span class="size-2 rounded-full bg-primary/25"></span>
+          </span>
+          <p class="whitespace-nowrap text-[60px] font-semibold leading-[1.21] tracking-tight text-foreground tabular-nums max-[1199px]:text-[45px]">
+            {item.value}
+          </p>
+          <p class="mt-5 inline-flex h-[34px] items-center rounded-[42px] border border-foreground/10 px-[15px] text-sm font-semibold leading-none text-foreground">
+            {item.label}
+          </p>
+        </div>
+      ))}
+    </div>
+  </Container>
+</section>

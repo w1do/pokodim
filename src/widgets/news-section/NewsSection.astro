@@ -2,7 +2,7 @@
 import type { UiCopy } from '@/shared/api/content/types';
 import { routes } from '@/shared/config/routes';
 import Container from '@/shared/ui/container/Container.astro';
-import LinkArrow from '@/shared/ui/link-arrow/LinkArrow.astro';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import Section from '@/shared/ui/section/Section.astro';
 import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 
@@ -17,14 +17,18 @@ interface Props {
 const { eyebrow, heading, lead, text, ui } = Astro.props;
 ---
 
-<Section>
-  <Container class="flex flex-col gap-8">
-    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} />
-    <div class="max-w-3xl rounded-lg border border-border bg-card p-6 text-card-foreground shadow-card md:p-8">
-      <p class="text-base leading-relaxed text-muted-foreground md:text-lg">{text}</p>
-      <div class="mt-6 flex flex-wrap items-center gap-4">
-        <LinkArrow href={routes.courses} label={ui.chooseCourse} class="min-h-11" />
-        <LinkArrow href={routes.faq} label={ui.readFaq} class="min-h-11" />
+<Section spacing="bottom">
+  <Container class="flex flex-col">
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} class="mb-[30px]" />
+    <div class="flex flex-col items-center gap-6 rounded-[23px] bg-secondary p-[30px] text-center">
+      <p class="max-w-3xl text-[18px] leading-[28px] text-muted-foreground">{text}</p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <LinkButton href={routes.courses} size="pill" arrow>
+          {ui.chooseCourse}
+        </LinkButton>
+        <LinkButton href={routes.faq} variant="outline" size="pill">
+          {ui.readFaq}
+        </LinkButton>
       </div>
     </div>
   </Container>

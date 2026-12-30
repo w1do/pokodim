@@ -6,12 +6,14 @@ import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 interface Props {
   plan: PricingPlan;
   ui: UiCopy;
+  featuresTitle?: string;
   headingLevel?: 'h2' | 'h3';
   class?: string;
 }
 
-const { plan, ui, headingLevel = 'h3', class: className } = Astro.props;
+const { plan, ui, featuresTitle, headingLevel = 'h2', class: className } = Astro.props;
 const Heading = headingLevel;
+const FeaturesHeading = headingLevel === 'h2' ? 'h3' : 'h4';
 const isExternal = /^https?:\/\//.test(plan.cta.href);
 const priceText = plan.price
   ? new Intl.NumberFormat('ru-RU', {
@@ -24,42 +26,47 @@ const priceText = plan.price
 
 <article
   class:list={[
-    'flex h-full flex-col gap-6 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-card md:p-8',
+    'relative flex h-full w-full flex-col rounded-[18px] bg-secondary p-6 text-foreground md:p-[40px_36px]',
     className,
   ]}
 >
-  <div class="flex flex-col gap-2">
-    <Heading class="text-xl font-semibold tracking-tight text-foreground md:text-2xl">
-      {plan.title}
-    </Heading>
-    <p class="text-sm leading-relaxed text-muted-foreground md:text-base">{plan.description}</p>
+  <Heading class="text-[20px] font-semibold leading-[1.4] text-foreground">{plan.title}</Heading>
+  {priceText && plan.price ? (
+    <p class="mb-[10px] mt-5 flex flex-wrap items-baseline gap-x-2">
+      <span class="sr-only">{ui.priceLabel}</span>
+      <span class="text-[60px] font-medium leading-none tracking-tight text-primary tabular-nums max-[1199px]:text-[40px]">
+        {priceText}
+      </span>
+      <span class="text-[18px] font-normal leading-none text-muted-foreground max-[767px]:text-base">
+        {ui.perMonth}
+      </span>
+    </p>
+  ) : (
+    <p class="mb-[10px] mt-5 text-[40px] font-medium leading-none text-primary">{ui.priceTbd}</p>
+  )}
+  <p class="text-base leading-[28px] text-muted-foreground">{plan.description}</p>
+  <div class="mb-10 mt-5 flex flex-col gap-3 max-[767px]:mt-[25px]">
+    <LinkButton
+      href={plan.cta.href}
+      external={isExternal}
+      size="pill"
+      class="w-full bg-foreground px-9 text-xl font-semibold text-primary-foreground hover:bg-primary"
+    >
+      {plan.cta.label}
+    </LinkButton>
   </div>
-  <div class="flex flex-col gap-1 border-y border-border py-5">
-    <span class="sr-only">{ui.priceLabel}</span>
-    {priceText && plan.price ? (
-      <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span class="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
-          {priceText}
-        </span>
-        <span class="text-sm text-muted-foreground">{ui.perMonth}</span>
-      </p>
-    ) : (
-      <p class="text-2xl font-semibold tracking-tight text-foreground">{ui.priceTbd}</p>
-    )}
-    {plan.price?.note && <p class="text-sm text-muted-foreground">{plan.price.note}</p>}
-  </div>
-  <ul class="flex flex-col gap-3">
+  {featuresTitle && (
+    <FeaturesHeading class="border-t border-[#6c706f]/30 pt-[30px] text-2xl font-semibold leading-[1.25] text-foreground">
+      {featuresTitle}
+    </FeaturesHeading>
+  )}
+  <ul class="mt-5 flex flex-col gap-[10px]">
     {plan.features.map((item) => (
-      <li class="flex gap-2.5">
-        <Icon name="check" size={18} class="mt-0.5 text-primary" />
-        <span class="text-sm leading-relaxed text-foreground md:text-base">{item}</span>
+      <li class="flex items-start gap-2 text-base font-normal leading-[28px] text-foreground">
+        <Icon name="check-circle" size={18} class="mt-[5px] text-primary" />
+        <span>{item}</span>
       </li>
     ))}
   </ul>
-  <div class="mt-auto flex flex-col gap-3">
-    <LinkButton href={plan.cta.href} external={isExternal} class="w-full">
-      {plan.cta.label}
-    </LinkButton>
-    {plan.note && <p class="text-sm leading-relaxed text-muted-foreground">{plan.note}</p>}
-  </div>
+  {plan.note && <p class="mt-5 text-sm leading-relaxed text-muted-foreground">{plan.note}</p>}
 </article>

@@ -1,80 +1,168 @@
 ---
 import type { HeroContent, UiCopy } from '@/shared/api/content/types';
 import { routes } from '@/shared/config/routes';
+import { pluralRu } from '@/shared/lib/format';
 import Container from '@/shared/ui/container/Container.astro';
 import Eyebrow from '@/shared/ui/eyebrow/Eyebrow.astro';
 import Icon from '@/shared/ui/icon/Icon.astro';
-import ImageFrame from '@/shared/ui/image-frame/ImageFrame.astro';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
-import StatItem from '@/shared/ui/stat-item/StatItem.astro';
+import HeroLessonsChart from './HeroLessonsChart.astro';
 
-interface Fact {
-  value: string;
-  label: string;
+interface LessonBar {
+  title: string;
+  value: number;
 }
 
 interface Props {
   hero: HeroContent;
   ui: UiCopy;
-  facts?: Fact[];
+  lessons?: LessonBar[];
   image?: string;
 }
 
-const { hero, ui, facts = [], image } = Astro.props;
-const illustration = image ?? '/assets/illustrations/ai-assistant.svg';
-const benefits = hero.benefits ?? [];
+const {
+  hero,
+  ui,
+  lessons = [],
+  image = '/assets/illustrations/hero-robot.svg',
+} = Astro.props;
+const lessonForms: [string, string, string] = [ui.lessonOne, ui.lessonFew, ui.lessonMany];
+const totalLessons = lessons.reduce((sum, item) => sum + item.value, 0);
+const totalLessonsText = `${totalLessons} ${pluralRu(totalLessons, lessonForms)}`;
+const chart = hero.lessons;
+const hasChart = Boolean(chart) && lessons.length > 0;
+const maxLesson = lessons.reduce((max, item) => Math.max(max, item.value), 1);
+const chartAriaLabel = chart
+  ? `${chart.chartTitle}: ${lessons
+      .map((item) => `${item.title} — ${item.value} ${pluralRu(item.value, lessonForms)}`)
+      .join('; ')}. ${chart.totalLabel} ${totalLessonsText}.`
+  : '';
 ---
 
-<section class="relative isolate overflow-hidden">
-  <div
-    aria-hidden="true"
-    class="pointer-events-none absolute inset-0 -z-10 bg-mesh-soft opacity-70"
-  ></div>
-  <Container class="grid gap-10 py-[clamp(3rem,2.5rem+4vw,6rem)] lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-14">
-    <div class="flex flex-col items-start gap-5">
-      {hero.eyebrow && <Eyebrow text={hero.eyebrow} />}
-      <h1 class="text-display font-semibold leading-[1.05] tracking-tight text-foreground text-balance">
-        {hero.title}
-      </h1>
-      <p class="max-w-2xl text-lead leading-relaxed text-muted-foreground">{hero.lead}</p>
-      <div class="mt-2 flex flex-wrap items-center gap-3">
-        <LinkButton href={routes.courses} size="lg">
+<section
+  class="hero-3 relative isolate overflow-hidden bg-hero-rays pb-6 pt-[210px] max-[1199px]:pt-[150px] max-[575px]:pt-[104px]"
+>
+  <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-0">
+    <svg
+      viewBox="0 0 1440 150"
+      preserveAspectRatio="none"
+      class="block h-[92px] w-full min-[992px]:h-[150px]"
+      fill="none"
+    >
+      <path
+        d="M0 96C110 42 210 18 330 52C450 86 520 138 660 118C780 100 830 34 1010 40C1140 44 1210 104 1330 86C1380 78 1415 46 1440 24V150H0Z"
+        fill="#ffffff"
+      />
+    </svg>
+  </div>
+  <Container
+    class="relative z-10 grid gap-8 min-[992px]:grid-cols-2 min-[992px]:items-start min-[992px]:gap-8"
+  >
+    <div
+      class="relative z-10 flex flex-col items-center pb-2 text-center min-[992px]:items-start min-[992px]:pb-[110px] min-[992px]:text-left"
+    >
+      {hero.eyebrow && <Eyebrow text={hero.eyebrow} size="hero" class="mb-[15px]" />}
+      <h1 class="type-hero max-w-[13ch] text-foreground">{hero.title}</h1>
+      <p
+        class="mt-5 max-w-[500px] text-[20px] leading-[28px] text-muted-foreground max-[575px]:text-[18px] max-[575px]:leading-[26px]"
+      >
+        {hero.lead}
+      </p>
+      <div
+        class="mt-8 flex flex-wrap items-center justify-center gap-3 min-[992px]:mt-10 min-[992px]:justify-start"
+      >
+        <LinkButton href={routes.courses} size="pill" arrow>
           {ui.chooseCourse}
         </LinkButton>
-        <LinkButton href="#steps" variant="outline" size="lg">
-          {ui.howItWorks}
-        </LinkButton>
       </div>
-      {benefits.length > 0 && (
-        <ul role="list" class="flex flex-col gap-2.5 text-sm text-foreground sm:text-base">
-          {benefits.map((benefit) => (
-            <li class="flex items-start gap-2.5">
-              <Icon name="check" size={18} class="mt-0.5 text-primary" />
-              <span>{benefit}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {facts.length > 0 && (
-        <div class="mt-2 flex w-full flex-wrap gap-x-10 gap-y-5 border-t border-border pt-6">
-          {facts.map((fact) => (
-            <StatItem value={fact.value} label={fact.label} class="min-w-28" />
-          ))}
-        </div>
-      )}
     </div>
-    <ImageFrame tone="accent" rounded="xl" class="p-6 sm:p-10">
+    <div class="relative mx-auto w-full max-w-[520px] min-[992px]:max-w-none">
+      <span
+        aria-hidden="true"
+        class="absolute right-0 top-0 z-20 hidden size-12 items-center justify-center rounded-[14px] bg-primary text-primary-foreground shadow-soft min-[992px]:inline-flex"
+      >
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M5 19v-8"></path>
+          <path d="M12 19V5"></path>
+          <path d="M19 19v-6"></path>
+        </svg>
+      </span>
+      <svg
+        aria-hidden="true"
+        class="pointer-events-none absolute left-[2%] top-[8%] z-20 hidden w-[78px] text-primary min-[992px]:block"
+        viewBox="0 0 92 62"
+        fill="none"
+      >
+        <path
+          d="M4 52C18 30 32 12 44 22C54 30 44 44 34 38C24 32 34 16 48 10C58 6 68 12 66 22C64 32 52 32 50 24C48 16 60 6 74 8C80 9 86 12 90 16"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"></path>
+      </svg>
+      <svg
+        aria-hidden="true"
+        class="pointer-events-none absolute right-[1%] top-[40%] z-20 hidden w-[88px] text-primary min-[992px]:block"
+        viewBox="0 0 104 58"
+        fill="none"
+      >
+        <path
+          d="M2 14C18 4 34 8 36 20C38 32 22 38 14 28C8 20 20 10 36 14C52 18 56 34 70 34C82 34 88 24 84 16C80 8 66 10 68 20C70 30 84 34 102 26"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"></path>
+      </svg>
       <img
-        src={illustration}
+        src={image}
         alt=""
         aria-hidden="true"
-        width="1024"
-        height="1024"
+        width="488"
+        height="838"
         loading="eager"
         fetchpriority="high"
         decoding="async"
-        class="mx-auto h-auto w-full max-w-xl"
+        class="relative z-10 mx-auto h-auto w-full max-w-[330px] object-contain min-[576px]:max-w-[380px] min-[992px]:-mt-[56px] min-[992px]:h-[620px] min-[992px]:w-auto min-[992px]:max-w-none min-[1200px]:h-[720px]"
       />
-    </ImageFrame>
+      {hasChart && chart && (
+        <div
+          class="absolute left-[3%] top-[36%] z-20 hidden items-center gap-3 rounded-[18px] bg-card px-4 py-3 shadow-[0_12px_28px_rgb(17_17_17/0.10)] min-[992px]:flex"
+        >
+          <span
+            class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+          >
+            <Icon name="book" size={18} />
+          </span>
+          <span class="flex flex-col gap-1">
+            <span class="text-xl font-bold leading-none text-foreground">{totalLessonsText}</span>
+            <span class="text-sm leading-none text-muted-foreground">{chart.badgeLabel}</span>
+          </span>
+        </div>
+      )}
+      {hasChart && chart && (
+        <div
+          class="absolute bottom-[-84px] right-[-52px] z-20 hidden w-[calc(100%+52px)] max-w-[640px] rounded-[20px] border border-foreground/10 bg-card px-6 pt-5 shadow-[0_18px_40px_rgb(17_17_17/0.10)] max-[1399px]:right-0 max-[1399px]:w-full min-[992px]:block"
+        >
+          <div class="flex items-center justify-between gap-4">
+            <p class="text-base font-semibold leading-none text-foreground">{chart.chartTitle}</p>
+            <span class="text-sm font-medium leading-none text-muted-foreground">
+              {totalLessonsText}
+            </span>
+          </div>
+          <HeroLessonsChart
+            bars={lessons}
+            maxValue={maxLesson}
+            ariaLabel={chartAriaLabel}
+            class="mt-3"
+          />
+        </div>
+      )}
+    </div>
   </Container>
 </section>

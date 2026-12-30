@@ -2,30 +2,28 @@
 interface Props {
   href: string;
   name: string;
-  imageSrc: string;
-  imageAlt: string;
-  compact?: boolean;
+  imageSrc?: string;
+  imageAlt?: string;
+  imageClass?: string;
   class?: string;
 }
 
-const { href, name, imageSrc, imageAlt, compact = false, class: className } = Astro.props;
+const {
+  href,
+  name,
+  imageSrc = '/assets/brand/logo-aicraft-dark.png',
+  imageAlt = name,
+  imageClass = 'h-9 w-auto md:h-10',
+  class: className,
+} = Astro.props;
 ---
 
 <a
   href={href}
   class:list={[
-    'inline-flex items-center gap-2.5 rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    'inline-flex min-h-11 shrink-0 items-center rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     className,
   ]}
 >
-  <img
-    src={imageSrc}
-    alt={imageAlt}
-    width="40"
-    height="40"
-    class="size-10 shrink-0 rounded-xl object-contain"
-  />
-  <span class:list={[compact ? 'sr-only' : 'text-lg font-semibold tracking-tight text-foreground']}>
-    {name}
-  </span>
+  <img src={imageSrc} alt={imageAlt} width="480" height="160" class={imageClass} />
 </a>

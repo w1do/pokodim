@@ -1,6 +1,7 @@
 ---
 import type { VariantProps } from 'class-variance-authority';
 import { buttonVariants } from '../button';
+import Icon from '../icon/Icon.astro';
 import { cn } from '@/shared/lib/cn';
 
 type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
@@ -16,6 +17,7 @@ interface Props {
   target?: string;
   rel?: string;
   id?: string;
+  arrow?: boolean;
 }
 
 const {
@@ -28,6 +30,7 @@ const {
   target,
   rel,
   id,
+  arrow = false,
 } = Astro.props;
 
 const resolvedTarget = external ? '_blank' : target;
@@ -40,7 +43,14 @@ const resolvedRel = external ? 'noopener noreferrer' : rel;
   aria-label={ariaLabel}
   target={resolvedTarget}
   rel={resolvedRel}
-  class={cn(buttonVariants({ variant, size }), className)}
+  class={cn('group', buttonVariants({ variant, size }), className)}
 >
   <slot />
+  {arrow && (
+    <Icon
+      name="arrow-right"
+      size={18}
+      class="transition-transform duration-200 group-hover:translate-x-0.5"
+    />
+  )}
 </a>

@@ -1,8 +1,11 @@
 ---
 import type { ContactEmail, LegalInfo, TelegramLink, UiCopy } from '@/shared/api/content/types';
-import ContactChannels from '@/features/contact-channels/ContactChannels.astro';
+import ContactChannel from '@/entities/contact-channel/ContactChannel.astro';
+import { routes } from '@/shared/config/routes';
 import Container from '@/shared/ui/container/Container.astro';
+import Icon from '@/shared/ui/icon/Icon.astro';
 import type { IconName } from '@/shared/ui/icon/icons';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import Section from '@/shared/ui/section/Section.astro';
 
 interface Channel {
@@ -21,8 +24,11 @@ interface Props {
   ui: UiCopy;
   channelsHeading?: string;
   requisitesHeading?: string;
+  helpHeading?: string;
+  helpText?: string;
   channelsId?: string;
   requisitesId?: string;
+  helpId?: string;
 }
 
 const {
@@ -33,8 +39,11 @@ const {
   ui,
   channelsHeading,
   requisitesHeading,
+  helpHeading,
+  helpText,
   channelsId,
   requisitesId,
+  helpId,
 } = Astro.props;
 const channels: Channel[] = [
   ...emails.map((item) => ({
@@ -64,59 +73,119 @@ const channels: Channel[] = [
       ]
     : []),
 ];
+const requisites: Channel[] = [
+  { label: ui.legalNameLabel, value: legal.legalName, icon: 'user' as const },
+  { label: ui.legalStatus, value: legal.status, icon: 'check-circle' as const },
+  { label: ui.innLabel, value: legal.inn, icon: 'book' as const },
+  {
+    label: ui.emailLabel,
+    value: legal.email,
+    href: `mailto:${legal.email}`,
+    icon: 'mail' as const,
+  },
+];
+const primaryEmail = emails[0]?.email ?? legal.email;
 const channelsTitle = channelsHeading ?? ui.contactChannelsTitle;
 const requisitesTitle = requisitesHeading ?? ui.requisitesTitle;
+const cardClass =
+  'flex flex-col rounded-[14px] border border-[#e0e5eb] bg-card p-[24px_18px] text-foreground md:p-[32px_40px_39px]';
+const cardHeadingClass = 'text-[23px] font-semibold leading-[1.4] text-foreground md:text-[30px]';
+const textLinkClass =
+  'inline-flex min-h-11 items-center text-base font-semibold text-primary transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 ---
 
-<Section id={channelsId} spacing="tight">
-  <Container>
-    <div class="mx-auto max-w-4xl">
-      <h2 class="text-h2 font-semibold tracking-tight text-foreground text-balance">
-        {channelsTitle}
-      </h2>
-      <ContactChannels channels={channels} ariaLabel={channelsTitle} class="mt-8" />
+<Section>
+  <Container class="flex flex-col gap-6">
+    <div class="grid gap-6 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <div id={helpId} class:list={[cardClass, 'lg:h-full']}>
+          <div class="mb-5">
+            <h2 class:list={[cardHeadingClass, 'mb-[5px]']}>{helpHeading ?? ui.contactsTitle}</h2>
+            <p class="mb-0 text-base leading-[1.6] text-muted-foreground">{ui.contactsLead}</p>
+          </div>
+          <div class="flex flex-col gap-[15px] sm:flex-row sm:flex-wrap">
+            <LinkButton href={`mailto:${primaryEmail}`} size="pill" class="w-full sm:w-auto">
+              <Icon name="mail" size={18} />
+              {ui.writeEmail}
+            </LinkButton>
+            {telegram && (
+              <LinkButton
+                href={telegram.url}
+                external
+                variant="outline"
+                size="pill"
+                class="w-full sm:w-auto"
+              >
+                <Icon name="send" size={18} />
+                {ui.writeTelegram}
+              </LinkButton>
+            )}
+          </div>
+          <div class="relative mt-6 aspect-video w-full overflow-hidden rounded-[20px] bg-accent lg:aspect-auto lg:min-h-[180px] lg:flex-1">
+            <img
+              src="/assets/illustrations/color-app-development.svg"
+              alt=""
+              aria-hidden="true"
+              width="1024"
+              height="1024"
+              loading="lazy"
+              decoding="async"
+              class="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <div id={channelsId} class:list={[cardClass, 'lg:h-full']}>
+          <div class="mb-[23px]">
+            <h2 class={cardHeadingClass}>{channelsTitle}</h2>
+          </div>
+          <ul role="list" aria-label={channelsTitle} class="flex flex-col">
+            {channels.map((channel) => (
+              <ContactChannel
+                as="li"
+                label={channel.label}
+                value={channel.value}
+                href={channel.href}
+                icon={channel.icon}
+                note={channel.note}
+              />
+            ))}
+          </ul>
+          {helpText && (
+            <div class="mt-6 border-t border-[#e5e9ef] pt-5">
+              <p class="text-base leading-[1.6] text-muted-foreground">{helpText}</p>
+              <div class="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+                <a href={routes.courses} class={textLinkClass}>
+                  {ui.chooseCourse}
+                </a>
+                <a href={routes.faq} class={textLinkClass}>
+                  {ui.readFaq}
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
-  </Container>
-</Section>
-<Section id={requisitesId} tone="muted" spacing="tight">
-  <Container>
-    <div class="mx-auto max-w-4xl">
-      <h2 class="text-h2 font-semibold tracking-tight text-foreground text-balance">
-        {requisitesTitle}
-      </h2>
-      <dl class="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-        <div class="flex flex-col gap-1 border-b border-border pb-4">
-          <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {ui.legalNameLabel}
-          </dt>
-          <dd class="text-base font-medium text-foreground">{legal.legalName}</dd>
-        </div>
-        <div class="flex flex-col gap-1 border-b border-border pb-4">
-          <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {ui.legalStatus}
-          </dt>
-          <dd class="text-base font-medium text-foreground">{legal.status}</dd>
-        </div>
-        <div class="flex flex-col gap-1 border-b border-border pb-4">
-          <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {ui.innLabel}
-          </dt>
-          <dd class="text-base font-medium text-foreground">{legal.inn}</dd>
-        </div>
-        <div class="flex flex-col gap-1 border-b border-border pb-4">
-          <dt class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {ui.emailLabel}
-          </dt>
-          <dd class="text-base font-medium text-foreground">
-            <a
-              href={`mailto:${legal.email}`}
-              class="inline-flex min-h-11 items-center break-words rounded-sm transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              {legal.email}
-            </a>
-          </dd>
-        </div>
-      </dl>
+    <div
+      id={requisitesId}
+      class="flex flex-col rounded-[14px] border border-[#e0e5eb] bg-card p-[24px_18px] text-foreground md:p-[32px_40px_39px]"
+    >
+      <div class="mb-[23px]">
+        <h2 class={cardHeadingClass}>{requisitesTitle}</h2>
+      </div>
+      <div class="grid grid-cols-1 gap-x-6 gap-y-6 min-[768px]:grid-cols-2 min-[1200px]:grid-cols-4">
+        {requisites.map((item) => (
+          <ContactChannel
+            label={item.label}
+            value={item.value}
+            href={item.href}
+            icon={item.icon}
+            flush
+          />
+        ))}
+      </div>
     </div>
   </Container>
 </Section>

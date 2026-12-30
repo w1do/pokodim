@@ -17,21 +17,26 @@ const lastIndex = items.length - 1;
 ---
 
 <nav aria-label={ariaLabel} class:list={['w-full', className]}>
-  <ol class="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-foreground sm:text-base">
     {items.map((item, index) => (
-      <li class="inline-flex items-center gap-1.5">
+      <li class="inline-flex items-center gap-2">
         {item.href && index !== lastIndex ? (
           <a
             href={item.href}
-            class="rounded-sm transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            class="inline-flex items-center gap-1.5 rounded-sm text-primary transition-colors hover:text-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
+            {index === 0 && <Icon name="home" size={16} class="text-primary" />}
             {item.label}
           </a>
         ) : (
           <span
             aria-current={index === lastIndex ? 'page' : undefined}
-            class={index === lastIndex ? 'text-foreground' : undefined}
+            class:list={[
+              'inline-flex items-center gap-1.5',
+              index === lastIndex ? 'text-foreground' : undefined,
+            ]}
           >
+            {index === 0 && <Icon name="home" size={16} class="text-primary" />}
             {item.label}
           </span>
         )}

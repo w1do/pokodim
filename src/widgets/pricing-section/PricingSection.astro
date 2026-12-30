@@ -1,34 +1,22 @@
 ---
 import type { PricingPlan, UiCopy } from '@/shared/api/content/types';
 import PlanCard from '@/entities/plan-card/PlanCard.astro';
-import { routes } from '@/shared/config/routes';
 import Container from '@/shared/ui/container/Container.astro';
-import LinkArrow from '@/shared/ui/link-arrow/LinkArrow.astro';
 import Section from '@/shared/ui/section/Section.astro';
-import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 
 interface Props {
-  id?: string;
-  eyebrow?: string;
-  heading: string;
-  lead?: string;
   plan: PricingPlan;
   ui: UiCopy;
-  showMore?: boolean;
-  moreLabel?: string;
+  featuresTitle?: string;
 }
 
-const { id, eyebrow, heading, lead, plan, ui, showMore = false, moreLabel } = Astro.props;
+const { plan, ui, featuresTitle } = Astro.props;
 ---
 
-<Section id={id} tone="muted">
-  <Container class="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-14">
-    <div class="flex flex-col gap-6 lg:pt-2">
-      <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} />
-      {showMore && (
-        <LinkArrow href={routes.pricing} label={moreLabel ?? ui.moreDetails} class="min-h-11" />
-      )}
+<Section>
+  <Container class="flex flex-col items-center">
+    <div class="mx-auto w-full max-w-[560px]">
+      <PlanCard plan={plan} ui={ui} featuresTitle={featuresTitle} headingLevel="h2" />
     </div>
-    <PlanCard plan={plan} ui={ui} />
   </Container>
 </Section>

@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/shared/lib/cn';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium transition-colors duration-200 ease-out focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-colors duration-200 ease-out focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
@@ -12,15 +12,17 @@ export const buttonVariants = cva(
           'bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-active',
         secondary:
           'bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground',
-        outline: 'border border-border bg-card text-foreground hover:bg-secondary',
+        outline:
+          'border border-border bg-card text-foreground hover:border-primary hover:text-primary',
         ghost: 'text-foreground hover:bg-secondary',
-        highlight: 'bg-highlight text-highlight-foreground hover:brightness-95',
+        highlight: 'bg-card text-primary hover:bg-highlight hover:text-accent-foreground',
       },
       size: {
-        sm: 'h-9 px-4 text-sm',
-        md: 'h-11 px-5 text-sm',
-        lg: 'h-13 px-6 text-base',
-        icon: 'size-11',
+        sm: 'h-11 px-5 text-sm',
+        md: 'h-12 px-6 text-base',
+        lg: 'h-14 px-8 text-lg',
+        pill: 'h-[62px] px-9 text-xl',
+        icon: 'size-12',
       },
     },
     defaultVariants: {

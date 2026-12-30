@@ -6,17 +6,25 @@ interface Props {
   items: FaqItem[];
   ariaLabel: string;
   name?: string;
+  openFirst?: boolean;
   headingLevel?: 'h2' | 'h3' | 'h4';
   class?: string;
 }
 
-const { items, ariaLabel, name, headingLevel = 'h3', class: className } = Astro.props;
+const {
+  items,
+  ariaLabel,
+  name,
+  openFirst = false,
+  headingLevel = 'h3',
+  class: className,
+} = Astro.props;
 ---
 
-<ul role="list" aria-label={ariaLabel} class:list={['flex flex-col gap-3', className]}>
-  {items.map((item) => (
+<ul role="list" aria-label={ariaLabel} class:list={['flex flex-col gap-[17px]', className]}>
+  {items.map((item, index) => (
     <li>
-      <FaqRow item={item} name={name} headingLevel={headingLevel} />
+      <FaqRow item={item} name={name} open={openFirst && index === 0} headingLevel={headingLevel} />
     </li>
   ))}
 </ul>

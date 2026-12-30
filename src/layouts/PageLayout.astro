@@ -13,9 +13,19 @@ interface Props {
   jsonLd?: JsonLd[];
   site: SiteSettings;
   categories: Category[];
+  headerVariant?: 'default' | 'floating';
 }
 
-const { seo, path, ogImage, ogImageAlt, jsonLd = [], site, categories } = Astro.props;
+const {
+  seo,
+  path,
+  ogImage,
+  ogImageAlt,
+  jsonLd = [],
+  site,
+  categories,
+  headerVariant = 'default',
+} = Astro.props;
 ---
 
 <BaseLayout
@@ -27,7 +37,7 @@ const { seo, path, ogImage, ogImageAlt, jsonLd = [], site, categories } = Astro.
   ui={site.ui}
   siteName={site.brand.name}
 >
-  <SiteHeader slot="header" site={site} categories={categories} />
+  <SiteHeader slot="header" site={site} categories={categories} variant={headerVariant} />
   <slot />
   <SiteFooter slot="footer" site={site} />
 </BaseLayout>

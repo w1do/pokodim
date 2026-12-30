@@ -1,0 +1,41 @@
+---
+import type { CtaLink } from '@/shared/api/content/types';
+import Container from '@/shared/ui/container/Container.astro';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface Props {
+  eyebrow?: string;
+  heading: string;
+  lead?: string;
+  text: string;
+  cta?: CtaLink;
+  secondary?: CtaLink;
+}
+
+const { eyebrow, heading, lead, text, cta, secondary } = Astro.props;
+---
+
+<Section spacing="bottom">
+  <Container class="flex flex-col">
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} class="mb-[30px]" />
+    <div class="flex flex-col items-center gap-6 rounded-[23px] bg-secondary p-[30px] text-center">
+      <p class="max-w-3xl text-[18px] leading-[28px] text-muted-foreground">{text}</p>
+      {(cta || secondary) && (
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          {cta && (
+            <LinkButton href={cta.href} size="pill" arrow>
+              {cta.label}
+            </LinkButton>
+          )}
+          {secondary && (
+            <LinkButton href={secondary.href} variant="outline" size="pill">
+              {secondary.label}
+            </LinkButton>
+          )}
+        </div>
+      )}
+    </div>
+  </Container>
+</Section>

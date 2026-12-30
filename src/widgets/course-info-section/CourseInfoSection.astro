@@ -1,8 +1,7 @@
 ---
 import type { Course, UiCopy } from '@/shared/api/content/types';
 import SeoText from '@/entities/seo-text/SeoText.astro';
-import Container from '@/shared/ui/container/Container.astro';
-import Section from '@/shared/ui/section/Section.astro';
+import FaqAccordion from '@/features/faq-accordion/FaqAccordion.astro';
 
 interface Props {
   id?: 'info';
@@ -16,22 +15,22 @@ const hasHtmlDescription = /<[a-z][\s\S]*>/i.test(course.description);
 const hasSeoText = course.seoText.trim().length > 0;
 ---
 
-<Section id={id}>
-  <Container>
-    <div class="mx-auto max-w-3xl">
-      <h2 class="text-h2 font-semibold tracking-tight text-foreground text-balance">{heading}</h2>
-      {hasHtmlDescription ? (
-        <div class="mt-6">
-          <SeoText html={course.description} ariaLabel={ui.tabInfo} />
-        </div>
-      ) : (
-        <p class="mt-6 text-lead leading-relaxed text-muted-foreground">{course.description}</p>
-      )}
-      {hasSeoText && (
-        <div class="mt-10">
-          <SeoText html={course.seoText} ariaLabel={ui.tabInfo} />
-        </div>
-      )}
+<section id={id} class="flex flex-col gap-5">
+  <h2 class="text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-[28px]">
+    {heading}
+  </h2>
+  {hasHtmlDescription ? (
+    <SeoText html={course.description} ariaLabel={ui.tabInfo} />
+  ) : (
+    <p class="text-base leading-[28px] text-muted-foreground">{course.description}</p>
+  )}
+  {hasSeoText && <SeoText html={course.seoText} />}
+  {course.faq.length > 0 && (
+    <div class="mt-5 flex flex-col gap-5">
+      <h2 class="text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-[28px]">
+        {ui.faqTitle}
+      </h2>
+      <FaqAccordion items={course.faq} ariaLabel={ui.faqListLabel} openFirst />
     </div>
-  </Container>
-</Section>
+  )}
+</section>

@@ -13,7 +13,7 @@ export const courses = [
     level: 'middle',
     price: null,
     cover: {
-      src: '/assets/illustrations/ai-assistant.svg',
+      src: '/assets/illustrations/cover-ai-assistant.svg',
       alt: 'Иллюстрация к курсу «ChatGPT в ежедневной работе»',
     },
     mentorIds: [],
@@ -131,7 +131,7 @@ export const courses = [
     level: 'beginner',
     price: null,
     cover: {
-      src: '/assets/illustrations/machine-learning.svg',
+      src: '/assets/illustrations/cover-machine-learning.svg',
       alt: 'Иллюстрация к курсу «Нейросети с нуля»',
     },
     mentorIds: [],
@@ -241,7 +241,7 @@ export const courses = [
     level: 'beginner',
     price: null,
     cover: {
-      src: '/assets/illustrations/generative-ai.svg',
+      src: '/assets/illustrations/cover-generative-ai.svg',
       alt: 'Иллюстрация к курсу «Видео с ИИ: от сценария до монтажа»',
     },
     mentorIds: [],
@@ -338,7 +338,7 @@ export const courses = [
     level: 'middle',
     price: null,
     cover: {
-      src: '/assets/illustrations/web-app-development.svg',
+      src: '/assets/illustrations/cover-web-app-development.svg',
       alt: 'Иллюстрация к курсу «Сайт с ИИ: структура и вёрстка»',
     },
     mentorIds: [],
@@ -441,7 +441,7 @@ export const courses = [
     level: 'middle',
     price: null,
     cover: {
-      src: '/assets/illustrations/ai-automation.svg',
+      src: '/assets/illustrations/cover-ai-automation.svg',
       alt: 'Иллюстрация к курсу «Автоматизация с ИИ без лишних сценариев»',
     },
     mentorIds: [],
@@ -544,7 +544,7 @@ export const courses = [
     level: 'advanced',
     price: null,
     cover: {
-      src: '/assets/illustrations/agentic-ai.svg',
+      src: '/assets/illustrations/cover-agentic-ai.svg',
       alt: 'Иллюстрация к курсу «ИИ-агенты и MCP»',
     },
     mentorIds: [],

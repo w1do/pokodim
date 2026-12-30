@@ -5,34 +5,41 @@ import Icon from '@/shared/ui/icon/Icon.astro';
 interface Props {
   item: FaqItem;
   name?: string;
+  open?: boolean;
   headingLevel?: 'h2' | 'h3' | 'h4';
   class?: string;
 }
 
-const { item, name, headingLevel = 'h3', class: className } = Astro.props;
+const { item, name, open = false, headingLevel = 'h3', class: className } = Astro.props;
 const Heading = headingLevel;
 ---
 
 <details
   name={name}
+  open={open}
   data-faq-row
   class:list={[
-    'group rounded-lg border border-border bg-card text-card-foreground shadow-card transition-colors open:border-primary/30',
+    'group rounded-[14px] border border-[#16333b]/10 bg-card text-foreground transition-colors open:border-primary open:bg-primary open:text-primary-foreground',
     className,
   ]}
 >
-  <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-5 py-4 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
-    <Heading class="text-base font-medium leading-snug text-foreground md:text-lg">
+  <summary class="block cursor-pointer list-none rounded-[14px] p-[25px_20px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:p-[28.5px_25px] [&::-webkit-details-marker]:hidden">
+    <Heading class="relative block pr-10 text-[24px] font-semibold leading-[1.35] text-foreground group-open:text-primary-foreground">
       {item.question}
+      <span
+        aria-hidden="true"
+        class="absolute right-0 top-[-7px] flex size-[35px] items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors group-open:bg-white group-open:text-foreground"
+      >
+        <Icon
+          name="plus"
+          size={16}
+          class="transition-transform duration-300 group-open:rotate-45"
+        />
+      </span>
     </Heading>
-    <Icon
-      name="chevron-down"
-      size={20}
-      class="shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
-    />
   </summary>
-  <div class="border-t border-border px-5 py-4">
-    <p class="whitespace-pre-line text-sm leading-relaxed text-muted-foreground md:text-base">
+  <div class="mt-[22px] px-[20px] pb-[25px] max-md:mt-[10px] md:px-[25px] md:pb-[28.5px]">
+    <p class="max-w-[1190px] whitespace-pre-line text-base font-normal leading-[175%] text-primary-foreground">
       {item.answer}
     </p>
   </div>

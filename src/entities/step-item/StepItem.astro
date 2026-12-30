@@ -1,26 +1,75 @@
 ---
+import Icon from '@/shared/ui/icon/Icon.astro';
+import type { IconName } from '@/shared/ui/icon/icons';
+
 interface Props {
   index: number;
   title: string;
   text: string;
+  icon?: IconName;
+  tone?: 'mint' | 'gray' | 'lavender' | 'sand';
   headingLevel?: 'h2' | 'h3' | 'h4';
+  overlap?: boolean;
   class?: string;
 }
 
-const { index, title, text, headingLevel = 'h3', class: className } = Astro.props;
+const {
+  index,
+  title,
+  text,
+  icon = 'spark',
+  tone = 'mint',
+  headingLevel = 'h3',
+  overlap = false,
+  class: className,
+} = Astro.props;
 const Heading = headingLevel;
 const number = String(index).padStart(2, '0');
+const toneClasses = {
+  mint: 'bg-[#f0fbf8]',
+  gray: 'bg-[#f3f5f4]',
+  lavender: 'bg-[#f5f0ff]',
+  sand: 'bg-[#f1eee3]',
+};
 ---
 
-<li class:list={['flex list-none gap-4 sm:gap-5', className]}>
-  <span
-    aria-hidden="true"
-    class="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold tabular-nums text-accent-foreground"
+<li class:list={['list-none min-[1400px]:shrink-0', className]}>
+  <div
+    class:list={[
+      'relative flex h-full flex-col rounded-[16px] p-6 min-[1400px]:size-[420px] min-[1400px]:items-center min-[1400px]:justify-center min-[1400px]:rounded-full min-[1400px]:p-8',
+      toneClasses[tone],
+    ]}
   >
-    {number}
-  </span>
-  <div class="flex flex-col gap-1.5">
-    <Heading class="text-lg font-semibold tracking-tight text-foreground">{title}</Heading>
-    <p class="text-sm leading-relaxed text-muted-foreground">{text}</p>
+    <span
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-[15.5px] hidden rounded-full border border-dashed border-foreground/50 min-[1400px]:block"
+    >
+    </span>
+    <div
+      class:list={[
+        'relative flex flex-col gap-4 min-[1400px]:items-center min-[1400px]:gap-5 min-[1400px]:text-center',
+        overlap
+          ? 'min-[1400px]:max-w-[250px] min-[1400px]:-translate-x-10'
+          : 'min-[1400px]:max-w-[270px]',
+      ]}
+    >
+      <span
+        aria-hidden="true"
+        class="relative flex size-14 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-card min-[1400px]:size-16"
+      >
+        <Icon name={icon} size={24} />
+        <span class="absolute -right-1 -top-1 flex size-6 items-center justify-center rounded-full bg-primary text-[11px] font-semibold leading-none text-primary-foreground">
+          {number}
+        </span>
+      </span>
+      <div class="flex flex-col gap-2">
+        <Heading class="type-h3 text-foreground">
+          {title}
+        </Heading>
+        <p class="text-base leading-[28px] text-muted-foreground">
+          {text}
+        </p>
+      </div>
+    </div>
   </div>
 </li>

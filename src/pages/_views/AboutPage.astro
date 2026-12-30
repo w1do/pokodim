@@ -19,6 +19,7 @@ const page = pages.find((item) => item.route === routes.about);
 if (!page) {
   throw new Error(`В контент-слое нет страницы для маршрута ${routes.about}`);
 }
+const home = pages.find((item) => item.route === routes.home);
 const ui = site.ui;
 const plan = pricing[0];
 const breadcrumbs = [
@@ -38,20 +39,28 @@ const jsonLd = [breadcrumbSchema(breadcrumbs, routes.about)];
   categories={categories}
 >
   <PageHero
-    eyebrow={page.hero.eyebrow}
     title={page.hero.title}
     lead={page.hero.lead}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
   />
-  <AboutContent page={page} courses={courses} categories={categories} plan={plan} ui={ui} />
-  {page.cta && (
-    <CtaSection
-      heading={page.cta.title}
-      text={page.cta.lead}
-      primaryLabel={page.cta.label}
-      primaryHref={page.cta.href}
-      ui={ui}
-    />
-  )}
+  <AboutContent
+    page={page}
+    courses={courses}
+    categories={categories}
+    plan={plan}
+    ui={ui}
+    teachers={home?.teachers}
+  >
+    {page.cta && (
+      <CtaSection
+        slot="cta"
+        heading={page.cta.title}
+        text={page.cta.lead}
+        primaryLabel={page.cta.label}
+        primaryHref={page.cta.href}
+        categories={categories}
+      />
+    )}
+  </AboutContent>
 </PageLayout>

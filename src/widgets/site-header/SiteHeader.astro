@@ -1,98 +1,239 @@
 ---
 import type { Category, SiteSettings } from '@/shared/api/content/types';
 import MobileMenu from '@/features/mobile-menu/MobileMenu.astro';
-import { routes } from '@/shared/config/routes';
-import Container from '@/shared/ui/container/Container.astro';
+import { courseFilterPath, routes } from '@/shared/config/routes';
 import Icon from '@/shared/ui/icon/Icon.astro';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+import Logo from '@/shared/ui/logo/Logo.astro';
 
 interface Props {
   site: SiteSettings;
   categories: Category[];
+  variant?: 'default' | 'floating';
 }
 
-const { site } = Astro.props;
+const { site, categories, variant = 'default' } = Astro.props;
 const ui = site.ui;
+const sortedCategories = categories.slice().sort((first, second) => first.order - second.order);
+const currentPath = Astro.url.pathname;
+const isFloating = variant === 'floating';
+const focusRing =
+  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+const dropdownLinkClass = `flex min-h-11 items-center gap-3 rounded-[14px] px-3 text-[15px] font-medium text-foreground transition-colors hover:bg-accent hover:text-primary ${focusRing}`;
 ---
 
-<header class="sticky top-0 z-40 border-b border-white/10 bg-foreground text-background">
-  <Container class="flex h-[72px] items-center justify-between gap-4">
-    <a
-      href={routes.home}
-      class="inline-flex shrink-0 items-center rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
-    >
-      <img
-        src="/assets/brand/logo-aicraft-480.png"
-        alt={site.brand.name}
-        width="480"
-        height="160"
-        class="h-9 w-auto"
-      />
-    </a>
-    <nav aria-label={ui.mainNavLabel} class="hidden lg:flex">
-      <ul role="list" class="flex items-center gap-1">
-        {site.nav.map((group) => (
-          <li>
-            {group.items && group.items.length > 0 ? (
-              <details data-nav-menu class="group relative">
-                <summary class="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full px-4 text-sm font-medium text-background/75 transition-colors hover:bg-white/10 hover:text-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-foreground [&::-webkit-details-marker]:hidden">
-                  <span>{group.label}</span>
-                  <Icon
-                    name="chevron-down"
-                    size={16}
-                    class="text-background/60 transition-transform duration-200 group-open:rotate-180"
-                  />
-                </summary>
-                <div class="absolute left-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-card p-2 text-foreground shadow-soft">
-                  <ul role="list" class="flex flex-col">
-                    <li>
-                      <a
-                        href={group.href}
-                        class="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-                      >
-                        {ui.allCourses}
-                      </a>
-                    </li>
-                    {group.items.map((item) => (
-                      <li>
-                        <a
-                          href={item.href}
-                          class="flex min-h-11 items-center rounded-lg px-3 text-sm text-foreground transition-colors hover:bg-secondary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-                        >
-                          {item.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </details>
-            ) : (
-              <a
-                href={group.href}
-                class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-background/75 transition-colors hover:bg-white/10 hover:text-background focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-foreground"
-              >
-                {group.label}
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
-    </nav>
-    <div class="flex shrink-0 items-center gap-2">
-      <LinkButton
-        href={routes.courses}
-        size="sm"
-        variant="highlight"
-        class="focus-visible:ring-highlight focus-visible:ring-offset-foreground"
-      >
-        {ui.chooseCourse}
-      </LinkButton>
-      <MobileMenu groups={site.nav} ui={ui} />
+{isFloating ? (
+  <header data-site-header class="site-header site-header-floating">
+    <div class="mx-auto w-full max-w-[var(--container-page)] px-3">
+      <div class="site-header-bar gap-4 px-[30px] max-[1199px]:gap-3 max-[1199px]:px-4">
+        <Logo
+          href={routes.home}
+          name={site.brand.name}
+          imageSrc="/assets/brand/logo-aicraft-480.png"
+          imageAlt={ui.logoAlt}
+          imageClass="h-[52px] w-auto max-[1199px]:h-[36px]"
+        />
+        <nav aria-label={ui.mainNavLabel} class="hidden min-w-0 flex-1 pl-4 min-[1200px]:block">
+          <ul role="list" class="flex items-center gap-1 min-[1400px]:gap-2">
+            {site.nav.map((group) => (
+              <li>
+                {group.items && group.items.length > 0 ? (
+                  <details data-header-menu class="group/nav relative">
+                    <summary
+                      class:list={[
+                        'flex h-12 cursor-pointer list-none items-center gap-1.5 rounded-full px-3 text-base font-medium text-primary-foreground transition-colors hover:bg-black/10 [&::-webkit-details-marker]:hidden',
+                        focusRing,
+                      ]}
+                    >
+                      <span>{group.label}</span>
+                      <Icon
+                        name="chevron-down"
+                        size={16}
+                        class="transition-transform duration-200 group-open/nav:rotate-180"
+                      />
+                    </summary>
+                    <div class="absolute left-0 top-full z-50 mt-2 w-[340px] max-w-[calc(100vw-2rem)] rounded-[18px] border border-border bg-card p-2 text-foreground shadow-soft">
+                      <ul role="list" class="flex flex-col">
+                        <li>
+                          <a href={group.href} class={dropdownLinkClass}>
+                            <Icon name="layers" size={18} class="text-primary" />
+                            <span>{ui.allCourses}</span>
+                          </a>
+                        </li>
+                        {group.items.map((item) => (
+                          <li>
+                            <a href={item.href} class={dropdownLinkClass}>
+                              {item.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </details>
+                ) : (
+                  <a
+                    href={group.href}
+                    aria-current={group.href === currentPath ? 'page' : undefined}
+                    class:list={[
+                      'inline-flex h-12 items-center rounded-full px-3 text-base font-medium text-primary-foreground transition-colors hover:bg-black/10',
+                      group.href === currentPath &&
+                        'font-semibold underline decoration-2 underline-offset-[10px]',
+                      focusRing,
+                    ]}
+                  >
+                    {group.label}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="ml-auto hidden items-center gap-3 min-[1200px]:flex">
+          <a
+            href={routes.courses}
+            aria-label={ui.searchLabel}
+            class:list={[
+              'inline-flex size-[47px] shrink-0 items-center justify-center rounded-full border border-white/40 text-primary-foreground transition-colors hover:bg-card hover:text-primary',
+              focusRing,
+            ]}
+          >
+            <Icon name="search" size={20} />
+          </a>
+          <LinkButton
+            href={routes.courses}
+            size="pill"
+            class="h-12 bg-card px-6 text-base text-foreground hover:bg-card hover:text-primary"
+          >
+            {ui.chooseCourse}
+          </LinkButton>
+        </div>
+        <div class="ml-auto min-[1200px]:hidden">
+          <MobileMenu groups={site.nav} ui={ui} tone="inverse" />
+        </div>
+      </div>
     </div>
-  </Container>
-</header>
+  </header>
+) : (
+  <header
+    data-site-header
+    class="site-header relative z-50 h-[134px] bg-card max-[575px]:h-[140px]"
+  >
+    <div class="site-header-promo bg-primary text-primary-foreground">
+      <div class="mx-auto flex min-h-[45px] w-full max-w-[1820px] items-center justify-center px-3 text-center">
+        <p class="text-base font-semibold leading-[1.4]">
+          {site.promo.text}{' '}
+          <span class="inline-flex h-[29px] items-center rounded-[10px] bg-white px-[11px] align-middle text-base font-semibold leading-none text-primary">
+            {site.promo.badge}
+          </span>
+        </p>
+      </div>
+    </div>
+    <div class="site-header-main border-b border-border bg-card">
+      <div class="mx-auto flex h-[88px] w-full max-w-[1820px] items-center gap-3 px-3 min-[1200px]:gap-4">
+        <Logo
+          href={routes.home}
+          name={site.brand.name}
+          imageAlt={ui.logoAlt}
+          imageClass="h-10 w-auto"
+        />
+        <div class="hidden shrink-0 min-[1200px]:block">
+          <details data-header-menu class="group/category relative">
+            <summary
+              class:list={[
+                'flex h-12 cursor-pointer list-none items-center gap-2 rounded-full bg-primary pl-4 pr-5 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-hover [&::-webkit-details-marker]:hidden',
+                focusRing,
+              ]}
+            >
+              <Icon name="menu" size={18} />
+              <span>{ui.categoriesLabel}</span>
+              <Icon
+                name="chevron-down"
+                size={16}
+                class="transition-transform duration-200 group-open/category:rotate-180"
+              />
+            </summary>
+            <div class="absolute left-0 top-full z-50 mt-2 w-[340px] max-w-[calc(100vw-2rem)] rounded-[18px] border border-border bg-card p-2 text-foreground shadow-soft">
+              <ul role="list" class="flex flex-col">
+                <li>
+                  <a href={routes.courses} class={dropdownLinkClass}>
+                    <Icon name="layers" size={18} class="text-primary" />
+                    <span>{ui.allCourses}</span>
+                  </a>
+                </li>
+                {sortedCategories.map((category) => (
+                  <li>
+                    <a href={courseFilterPath(category.slug)} class={dropdownLinkClass}>
+                      <img
+                        src={category.icon}
+                        alt=""
+                        width="20"
+                        height="20"
+                        loading="lazy"
+                        decoding="async"
+                        class="size-5 shrink-0"
+                      />
+                      <span>{category.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
+        </div>
+        <nav aria-label={ui.mainNavLabel} class="hidden min-w-0 flex-1 min-[1200px]:flex">
+          <ul role="list" class="flex items-center">
+            {site.nav.map((group) => (
+              <li>
+                <a
+                  href={group.href}
+                  aria-current={group.href === currentPath ? 'page' : undefined}
+                  class:list={[
+                    'inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2 text-base font-medium transition-colors hover:text-primary min-[1400px]:px-3',
+                    group.href === currentPath ? 'text-primary' : 'text-foreground',
+                    focusRing,
+                  ]}
+                >
+                  {group.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="ml-auto flex shrink-0 items-center gap-2 min-[1200px]:gap-3 min-[1400px]:gap-[25px]">
+          <a
+            href={routes.courses}
+            aria-label={ui.searchLabel}
+            class:list={[
+              'inline-flex size-[47px] shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground',
+              focusRing,
+            ]}
+          >
+            <Icon name="search" size={20} />
+          </a>
+          <div class="hidden min-[1200px]:block">
+            <LinkButton href={routes.courses} size="pill" arrow class="px-6 min-[1400px]:px-9">
+              {ui.chooseCourse}
+            </LinkButton>
+          </div>
+          <div class="min-[1200px]:hidden">
+            <MobileMenu groups={site.nav} ui={ui} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+)}
 <script>
-  const menus = document.querySelectorAll<HTMLDetailsElement>('details[data-nav-menu]');
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  if (header) {
+    const syncHeader = () => {
+      header.classList.toggle('is-compact', window.scrollY > 250);
+    };
+    syncHeader();
+    window.addEventListener('scroll', syncHeader, { passive: true });
+  }
+
+  const menus = document.querySelectorAll<HTMLDetailsElement>('details[data-header-menu]');
   for (const details of menus) {
     const summary = details.querySelector<HTMLElement>('summary');
     details.addEventListener('toggle', () => {

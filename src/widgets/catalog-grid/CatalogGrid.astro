@@ -1,15 +1,18 @@
 ---
-import type { Category, Course, UiCopy } from '@/shared/api/content/types';
+import type { Category, Course, PricingPlan, UiCopy } from '@/shared/api/content/types';
 import CourseCard from '@/entities/course-card/CourseCard.astro';
+import { formatPrice } from '@/shared/lib/format';
 
 interface Props {
   courses: Course[];
   categories: Category[];
   ui: UiCopy;
+  plan?: PricingPlan;
 }
 
-const { courses, categories, ui } = Astro.props;
+const { courses, categories, ui, plan } = Astro.props;
 const categoryById = new Map(categories.map((category) => [category.id, category]));
+const priceText = plan?.price ? formatPrice(plan.price.amount, plan.price.currency) : undefined;
 
 function categoryFor(course: Course): Category | undefined {
   for (const categoryId of course.categoryIds) {
@@ -21,17 +24,24 @@ function categoryFor(course: Course): Category | undefined {
 ---
 
 <div>
-  <div data-catalog-grid class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-    {courses.map((course) => (
-      <CourseCard course={course} category={categoryFor(course)} ui={ui} />
+  <div data-catalog-grid class="grid gap-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+    {courses.map((course, index) => (
+      <CourseCard
+        course={course}
+        category={categoryFor(course)}
+        ui={ui}
+        priceText={priceText}
+        priority={index === 0}
+        pricePeriod={ui.perMonthShort}
+      />
     ))}
   </div>
   <div
     data-catalog-empty
     hidden
-    class="rounded-lg border border-border bg-card p-6 text-card-foreground shadow-card md:p-10"
+    class="rounded-[18px] border border-border bg-card p-8 text-center text-card-foreground shadow-card md:p-10"
   >
     <p class="text-lg font-semibold tracking-tight text-foreground">{ui.nothingFound}</p>
-    <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{ui.nothingFoundHint}</p>
+    <p class="mt-2 text-base leading-relaxed text-muted-foreground">{ui.nothingFoundHint}</p>
   </div>
 </div>

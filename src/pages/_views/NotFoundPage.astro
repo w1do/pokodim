@@ -2,8 +2,10 @@
 import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
 import { routes } from '@/shared/config/routes';
+import Container from '@/shared/ui/container/Container.astro';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
+import Section from '@/shared/ui/section/Section.astro';
 
 const repository = getContentRepository();
 const [site, pages, categories] = await Promise.all([
@@ -16,6 +18,7 @@ if (!page) {
   throw new Error(`В контент-слое нет страницы для маршрута ${routes.notFound}`);
 }
 const ui = site.ui;
+const breadcrumbs = [{ label: ui.homeLabel, href: routes.home }, { label: page.hero.title }];
 ---
 
 <PageLayout
@@ -26,12 +29,28 @@ const ui = site.ui;
   site={site}
   categories={categories}
 >
-  <PageHero title={page.hero.title} lead={page.hero.lead} breadcrumbsLabel={ui.breadcrumbsLabel}>
-    <LinkButton slot="actions" href={routes.home}>
-      {ui.notFoundCtaHome}
-    </LinkButton>
-    <LinkButton slot="actions" href={routes.courses} variant="outline">
-      {ui.notFoundCtaCatalog}
-    </LinkButton>
-  </PageHero>
+  <PageHero
+    title={page.hero.title}
+    breadcrumbs={breadcrumbs}
+    breadcrumbsLabel={ui.breadcrumbsLabel}
+  />
+  <Section>
+    <Container>
+      <div class="text-center">
+        <h2 class="text-[100px] font-semibold leading-none text-primary min-[576px]:text-[130px] min-[992px]:text-[140px] min-[1200px]:text-[350px]">
+          404
+        </h2>
+        <div class="mx-auto mt-[10px] max-w-[760px] text-center">
+          <p class="mx-auto max-w-[500px] text-base leading-[28px] text-muted-foreground">
+            {page.hero.lead}
+          </p>
+          <div class="mt-[30px] flex justify-center">
+            <LinkButton href={routes.home} size="pill" arrow>
+              {ui.notFoundCtaHome}
+            </LinkButton>
+          </div>
+        </div>
+      </div>
+    </Container>
+  </Section>
 </PageLayout>

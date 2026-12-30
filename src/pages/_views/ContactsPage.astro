@@ -5,7 +5,6 @@ import { routes } from '@/shared/config/routes';
 import { breadcrumbSchema } from '@/shared/seo/jsonld';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
 import ContactsContent from '@/widgets/contacts-content/ContactsContent.astro';
-import CtaSection from '@/widgets/cta-section/CtaSection.astro';
 
 const repository = getContentRepository();
 const [site, pages, categories] = await Promise.all([
@@ -20,6 +19,7 @@ if (!page) {
 const ui = site.ui;
 const channelsSection = page.sections?.find((section) => section.id === 'contacts-channels');
 const requisitesSection = page.sections?.find((section) => section.id === 'contacts-requisites');
+const helpSection = page.sections?.find((section) => section.id === 'contacts-help');
 const breadcrumbs = [
   { label: ui.homeLabel, href: routes.home },
   { label: page.hero.eyebrow ?? page.hero.title },
@@ -37,7 +37,6 @@ const jsonLd = [breadcrumbSchema(breadcrumbs, routes.contacts)];
   categories={categories}
 >
   <PageHero
-    eyebrow={page.hero.eyebrow}
     title={page.hero.title}
     lead={page.hero.lead}
     breadcrumbs={breadcrumbs}
@@ -51,16 +50,10 @@ const jsonLd = [breadcrumbSchema(breadcrumbs, routes.contacts)];
     ui={ui}
     channelsHeading={channelsSection?.title}
     requisitesHeading={requisitesSection?.title}
+    helpHeading={helpSection?.title}
+    helpText={helpSection?.text}
     channelsId={channelsSection?.id}
     requisitesId={requisitesSection?.id}
+    helpId={helpSection?.id}
   />
-  {page.cta && (
-    <CtaSection
-      heading={page.cta.title}
-      text={page.cta.lead}
-      primaryLabel={page.cta.label}
-      primaryHref={page.cta.href}
-      ui={ui}
-    />
-  )}
 </PageLayout>

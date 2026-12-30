@@ -1,12 +1,14 @@
 import { z } from 'zod';
 import {
   COURSE_FORMATS,
+  type AboutSection,
   type Article,
   type BrandInfo,
   type Category,
   type ContactEmail,
   type ContactInfo,
   type ContentBundle,
+  type CountersSection,
   type Course,
   type CoursePrice,
   type CourseProgramModule,
@@ -21,12 +23,14 @@ import {
   type PageSectionItem,
   type PlanPrice,
   type PricingPlan,
+  type PromoBanner,
   type Review,
-  type RoleTrack,
   type SeoMeta,
   type SiteSettings,
   type StepItem,
+  type TeachersSection,
   type TelegramLink,
+  type TestimonialsSection,
   type UiCopy,
   type Verification,
 } from './types';
@@ -102,6 +106,11 @@ const telegramLinkSchema = z.strictObject({
   url: nonEmpty('url'),
 }) satisfies z.ZodType<TelegramLink>;
 
+const promoBannerSchema = z.strictObject({
+  text: nonEmpty('promo.text'),
+  badge: nonEmpty('promo.badge'),
+}) satisfies z.ZodType<PromoBanner>;
+
 const legalInfoSchema = z.strictObject({
   legalName: nonEmpty('legalName'),
   status: nonEmpty('status'),
@@ -126,27 +135,24 @@ const uiCopySchema = z.strictObject({
   skipToContent: nonEmpty('skipToContent'),
   openMenu: nonEmpty('openMenu'),
   closeMenu: nonEmpty('closeMenu'),
-  menuLabel: nonEmpty('menuLabel'),
+  categoriesLabel: nonEmpty('categoriesLabel'),
   mainNavLabel: nonEmpty('mainNavLabel'),
   mobileNavLabel: nonEmpty('mobileNavLabel'),
   breadcrumbsLabel: nonEmpty('breadcrumbsLabel'),
   logoAlt: nonEmpty('logoAlt'),
   homeLabel: nonEmpty('homeLabel'),
   chooseCourse: nonEmpty('chooseCourse'),
-  howItWorks: nonEmpty('howItWorks'),
-  startFreeLesson: nonEmpty('startFreeLesson'),
-  viewProgram: nonEmpty('viewProgram'),
-  startLearning: nonEmpty('startLearning'),
   allCourses: nonEmpty('allCourses'),
   moreDetails: nonEmpty('moreDetails'),
-  goToCatalog: nonEmpty('goToCatalog'),
-  backHome: nonEmpty('backHome'),
-  openCourse: nonEmpty('openCourse'),
   relatedCoursesTitle: nonEmpty('relatedCoursesTitle'),
   askQuestion: nonEmpty('askQuestion'),
   subscribe: nonEmpty('subscribe'),
   readFaq: nonEmpty('readFaq'),
   writeTelegram: nonEmpty('writeTelegram'),
+  writeEmail: nonEmpty('writeEmail'),
+  aboutTabAbout: nonEmpty('aboutTabAbout'),
+  aboutTabApproach: nonEmpty('aboutTabApproach'),
+  aboutTabFormat: nonEmpty('aboutTabFormat'),
   firstLessonFree: nonEmpty('firstLessonFree'),
   freeLessonLabel: nonEmpty('freeLessonLabel'),
   freeLessonBadge: nonEmpty('freeLessonBadge'),
@@ -158,7 +164,7 @@ const uiCopySchema = z.strictObject({
   priceLabel: nonEmpty('priceLabel'),
   priceTbd: nonEmpty('priceTbd'),
   perMonth: nonEmpty('perMonth'),
-  categoryLabel: nonEmpty('categoryLabel'),
+  perMonthShort: nonEmpty('perMonthShort'),
   levelLabels: levelLabelsSchema,
   courseOne: nonEmpty('courseOne'),
   courseFew: nonEmpty('courseFew'),
@@ -169,26 +175,23 @@ const uiCopySchema = z.strictObject({
   lessonOne: nonEmpty('lessonOne'),
   lessonFew: nonEmpty('lessonFew'),
   lessonMany: nonEmpty('lessonMany'),
-  minuteOne: nonEmpty('minuteOne'),
-  minuteFew: nonEmpty('minuteFew'),
-  minuteMany: nonEmpty('minuteMany'),
-  hourOne: nonEmpty('hourOne'),
-  hourFew: nonEmpty('hourFew'),
-  hourMany: nonEmpty('hourMany'),
   catalogTitle: nonEmpty('catalogTitle'),
+  shownCourses: nonEmpty('shownCourses'),
+  ofCourses: nonEmpty('ofCourses'),
+  allLevels: nonEmpty('allLevels'),
+  descriptionTitle: nonEmpty('descriptionTitle'),
+  lessonsCountLabel: nonEmpty('lessonsCountLabel'),
+  accessSubscription: nonEmpty('accessSubscription'),
+  firstLessonFreeNote: nonEmpty('firstLessonFreeNote'),
   searchLabel: nonEmpty('searchLabel'),
   searchPlaceholder: nonEmpty('searchPlaceholder'),
   categoryFilterLabel: nonEmpty('categoryFilterLabel'),
   allCategories: nonEmpty('allCategories'),
-  formatFilterLabel: nonEmpty('formatFilterLabel'),
-  allFormats: nonEmpty('allFormats'),
   filtersLabel: nonEmpty('filtersLabel'),
   applyFilter: nonEmpty('applyFilter'),
   resetFilter: nonEmpty('resetFilter'),
-  foundCourses: nonEmpty('foundCourses'),
   nothingFound: nonEmpty('nothingFound'),
   nothingFoundHint: nonEmpty('nothingFoundHint'),
-  noCoursesInCategory: nonEmpty('noCoursesInCategory'),
   coursesListLabel: nonEmpty('coursesListLabel'),
   categoriesListLabel: nonEmpty('categoriesListLabel'),
   tabsLabel: nonEmpty('tabsLabel'),
@@ -197,12 +200,8 @@ const uiCopySchema = z.strictObject({
   tabInstructors: nonEmpty('tabInstructors'),
   tabReviews: nonEmpty('tabReviews'),
   programTitle: nonEmpty('programTitle'),
-  programDurationLabel: nonEmpty('programDurationLabel'),
-  outcomesTitle: nonEmpty('outcomesTitle'),
-  mentorsTitle: nonEmpty('mentorsTitle'),
   mentorsEmptyTitle: nonEmpty('mentorsEmptyTitle'),
   mentorsEmptyText: nonEmpty('mentorsEmptyText'),
-  reviewsTitle: nonEmpty('reviewsTitle'),
   reviewsEmptyTitle: nonEmpty('reviewsEmptyTitle'),
   reviewsEmptyText: nonEmpty('reviewsEmptyText'),
   faqTitle: nonEmpty('faqTitle'),
@@ -214,21 +213,14 @@ const uiCopySchema = z.strictObject({
   emailLabel: nonEmpty('emailLabel'),
   telegramLabel: nonEmpty('telegramLabel'),
   addressLabel: nonEmpty('addressLabel'),
-  legalLabel: nonEmpty('legalLabel'),
   legalNameLabel: nonEmpty('legalNameLabel'),
   legalStatus: nonEmpty('legalStatus'),
   innLabel: nonEmpty('innLabel'),
-  notFoundTitle: nonEmpty('notFoundTitle'),
-  notFoundText: nonEmpty('notFoundText'),
   notFoundCtaHome: nonEmpty('notFoundCtaHome'),
-  notFoundCtaCatalog: nonEmpty('notFoundCtaCatalog'),
   footerRights: nonEmpty('footerRights'),
   footerNavLabel: nonEmpty('footerNavLabel'),
   footerNavTitle: nonEmpty('footerNavTitle'),
-  contactsLabel: nonEmpty('contactsLabel'),
-  footerAboutTitle: nonEmpty('footerAboutTitle'),
-  draftBadge: nonEmpty('draftBadge'),
-  loadingLabel: nonEmpty('loadingLabel'),
+  footerSectionsTitle: nonEmpty('footerSectionsTitle'),
   errorMessage: nonEmpty('errorMessage'),
   retry: nonEmpty('retry'),
 }) satisfies z.ZodType<UiCopy>;
@@ -238,6 +230,8 @@ export const siteSettingsSchema = z.strictObject({
   brand: brandInfoSchema,
   nav: z.array(navGroupSchema).min(1),
   footerNav: z.array(navLinkSchema).min(1).optional(),
+  footerSections: z.array(navLinkSchema).min(1).optional(),
+  promo: promoBannerSchema,
   contacts: contactInfoSchema,
   ui: uiCopySchema,
   verification: verificationSchema,
@@ -375,11 +369,18 @@ export const articleSchema = z.strictObject({
   sourceRef: sourceRefSchema,
 }) satisfies z.ZodType<Article>;
 
+const heroLessonsSchema = z.strictObject({
+  chartTitle: nonEmpty('chartTitle'),
+  badgeLabel: nonEmpty('badgeLabel'),
+  totalLabel: nonEmpty('totalLabel'),
+});
+
 const heroContentSchema = z.strictObject({
   eyebrow: nonEmpty('eyebrow').optional(),
   title: nonEmpty('title'),
   lead: nonEmpty('lead'),
   benefits: z.array(nonEmpty('benefits[]')).min(1).optional(),
+  lessons: heroLessonsSchema.optional(),
 }) satisfies z.ZodType<HeroContent>;
 
 const sectionHeadingShape = {
@@ -410,17 +411,26 @@ const featuresSectionSchema = z.strictObject({
   items: z.array(featureItemSchema).min(1),
 });
 
-const roleTrackSchema = z.strictObject({
-  role: nonEmpty('role'),
-  task: nonEmpty('task'),
-  categorySlug: slugSchema,
-  href: hrefSchema,
-}) satisfies z.ZodType<RoleTrack>;
-
-const roleTracksSectionSchema = z.strictObject({
+const aboutSectionSchema = z.strictObject({
   ...sectionHeadingShape,
-  items: z.array(roleTrackSchema).min(1),
+  items: z.array(featureItemSchema).min(1),
+  cta: ctaLinkSchema.optional(),
+}) satisfies z.ZodType<AboutSection>;
+
+const counterItemSchema = z.strictObject({
+  value: nonEmpty('value'),
+  label: nonEmpty('label'),
 });
+
+const countersSectionSchema = z.strictObject({
+  items: z.array(counterItemSchema).min(1),
+}) satisfies z.ZodType<CountersSection>;
+
+const teachersSectionSchema = z.strictObject({
+  ...sectionHeadingShape,
+  text: nonEmpty('text'),
+  cta: ctaLinkSchema,
+}) satisfies z.ZodType<TeachersSection>;
 
 const stepItemSchema = z.strictObject({
   title: nonEmpty('title'),
@@ -442,6 +452,13 @@ const newsContentSchema = z.strictObject({
   text: nonEmpty('news.text'),
 });
 
+const testimonialsSectionSchema = z.strictObject({
+  ...sectionHeadingShape,
+  text: nonEmpty('testimonials.text'),
+  cta: ctaLinkSchema.optional(),
+  secondary: ctaLinkSchema.optional(),
+}) satisfies z.ZodType<TestimonialsSection>;
+
 const ctaSectionSchema = z.strictObject({
   title: nonEmpty('title'),
   lead: nonEmpty('lead').optional(),
@@ -460,12 +477,14 @@ export const pageContentSchema = z.strictObject({
   hero: heroContentSchema,
   categories: z.strictObject(sectionHeadingShape).optional(),
   courses: z.strictObject(sectionHeadingShape).optional(),
+  about: aboutSectionSchema.optional(),
+  counters: countersSectionSchema.optional(),
+  teachers: teachersSectionSchema.optional(),
   features: featuresSectionSchema.optional(),
-  roleTracks: roleTracksSectionSchema.optional(),
   steps: stepsSectionSchema.optional(),
-  pricing: z.strictObject(sectionHeadingShape).optional(),
   faq: faqSectionSchema.optional(),
   news: newsContentSchema.optional(),
+  testimonials: testimonialsSectionSchema.optional(),
   cta: ctaSectionSchema.optional(),
   sections: z.array(pageSectionSchema).min(1).optional(),
   seoText: nonEmpty('seoText').optional(),

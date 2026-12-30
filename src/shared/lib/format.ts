@@ -12,6 +12,14 @@ export function formatDuration(minutes: number): string {
   return `${hours} ч ${restMinutes} мин`;
 }
 
+export function formatPrice(amount: number, currency: string): string {
+  return new Intl.NumberFormat('ru-RU', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
 export function pluralRu(value: number, forms: PluralForms): string {
   const absolute = Math.abs(Math.trunc(value));
   const lastDigit = absolute % 10;

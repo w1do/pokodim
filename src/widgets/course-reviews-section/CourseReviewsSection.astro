@@ -1,8 +1,6 @@
 ---
 import type { UiCopy } from '@/shared/api/content/types';
-import Container from '@/shared/ui/container/Container.astro';
-import Section from '@/shared/ui/section/Section.astro';
-import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+import Icon from '@/shared/ui/icon/Icon.astro';
 
 interface Props {
   id?: 'reviews';
@@ -13,14 +11,17 @@ interface Props {
 const { id = 'reviews', heading, ui } = Astro.props;
 ---
 
-<Section id={id}>
-  <Container>
-    <div class="mx-auto max-w-3xl">
-      <SectionHeader title={heading} />
-      <div class="mt-8 flex flex-col gap-3 rounded-lg border border-border bg-card p-6 text-card-foreground shadow-card md:p-8">
-        <p class="text-lg font-semibold tracking-tight text-foreground">{ui.reviewsEmptyTitle}</p>
-        <p class="text-base leading-relaxed text-muted-foreground">{ui.reviewsEmptyText}</p>
-      </div>
-    </div>
-  </Container>
-</Section>
+<section id={id} class="flex flex-col gap-5">
+  <h2 class="text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-[28px]">
+    {heading}
+  </h2>
+  <div class="flex flex-col items-start gap-4 rounded-[18px] bg-[#f3f5f4] p-6 md:px-10 md:py-[30px]">
+    <span
+      aria-hidden="true"
+      class="flex size-14 items-center justify-center rounded-full bg-white text-primary shadow-card"
+    >
+      <Icon name="spark" size={26} />
+    </span>
+    <p class="text-base leading-relaxed text-muted-foreground">{ui.reviewsEmptyText}</p>
+  </div>
+</section>

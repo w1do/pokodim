@@ -1,5 +1,6 @@
 ---
-import type { UiCopy } from '@/shared/api/content/types';
+import type { Category } from '@/shared/api/content/types';
+import { courseFilterPath } from '@/shared/config/routes';
 import Container from '@/shared/ui/container/Container.astro';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import Section from '@/shared/ui/section/Section.astro';
@@ -11,41 +12,99 @@ interface Props {
   primaryHref: string;
   secondaryLabel?: string;
   secondaryHref?: string;
-  ui: UiCopy;
+  categories?: Category[];
 }
 
-const { heading, text, primaryLabel, primaryHref, secondaryLabel, secondaryHref } = Astro.props;
+const {
+  heading,
+  text,
+  primaryLabel,
+  primaryHref,
+  secondaryLabel,
+  secondaryHref,
+  categories = [],
+} = Astro.props;
+const sortedCategories = categories.slice().sort((first, second) => first.order - second.order);
+const hasCategories = sortedCategories.length > 0;
+const focusRing =
+  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-band';
 ---
 
-<Section>
-  <Container>
-    <div class="relative isolate overflow-hidden rounded-xl bg-foreground px-6 py-12 text-background sm:px-10 md:px-14 md:py-16">
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute -right-16 -top-24 -z-10 size-72 rounded-full bg-primary/30 blur-3xl"
-      ></div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute -bottom-28 -left-16 -z-10 size-80 rounded-full bg-highlight/10 blur-3xl"
-      ></div>
-      <div class="flex max-w-3xl flex-col items-start gap-4">
-        <h2 class="text-h2 font-semibold tracking-tight text-background text-balance">{heading}</h2>
-        {text && <p class="text-lead text-background/80">{text}</p>}
-        <div class="mt-2 flex flex-wrap items-center gap-3">
-          <LinkButton href={primaryHref} variant="highlight" size="lg">
-            {primaryLabel}
-          </LinkButton>
-          {secondaryLabel && secondaryHref && (
-            <LinkButton
-              href={secondaryHref}
-              variant="outline"
-              size="lg"
-              class="border-background/30 bg-transparent text-background hover:bg-background/10 hover:text-background"
+<Section
+  tone="none"
+  spacing="none"
+  class="section-pad relative isolate overflow-hidden bg-band text-white"
+>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 -z-10 bg-[repeating-conic-gradient(from_18deg_at_85%_40%,rgb(255_255_255/0.035)_0deg_9deg,transparent_9deg_22deg)]"
+  ></div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -right-24 -top-32 -z-10 size-[420px] rounded-full border border-white/10"
+  ></div>
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -bottom-40 -left-24 -z-10 size-[380px] rounded-full bg-white/[0.04]"
+  ></div>
+  <Container
+    class:list={[
+      'relative grid gap-10 min-[992px]:items-center min-[992px]:gap-14',
+      hasCategories && 'min-[992px]:grid-cols-2',
+    ]}
+  >
+    {hasCategories && (
+      <ul
+        role="list"
+        class="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 min-[1200px]:grid-cols-3"
+      >
+        {sortedCategories.map((category) => (
+          <li>
+            <a
+              href={courseFilterPath(category.slug)}
+              class:list={[
+                'flex h-16 min-w-0 items-center gap-3 rounded-full border border-white/10 bg-white/[0.06] px-4 text-base font-medium text-white/90 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white min-[1200px]:h-[100px] min-[1200px]:px-5',
+                focusRing,
+              ]}
             >
-              {secondaryLabel}
-            </LinkButton>
-          )}
-        </div>
+              <img
+                src={category.icon}
+                alt=""
+                aria-hidden="true"
+                width="24"
+                height="24"
+                loading="lazy"
+                decoding="async"
+                class="size-6 shrink-0 [filter:brightness(0)_invert(1)]"
+              />
+              <span class="min-w-0 break-words leading-[1.2]">{category.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    <div
+      class:list={[
+        'flex flex-col items-start gap-4',
+        hasCategories ? 'max-w-[570px] min-[992px]:ml-auto' : 'max-w-[720px]',
+      ]}
+    >
+      <h2 class="type-h2 text-white text-balance">{heading}</h2>
+      {text && <p class="text-[18px] leading-[28px] text-white/80">{text}</p>}
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <LinkButton href={primaryHref} variant="highlight" size="pill" arrow>
+          {primaryLabel}
+        </LinkButton>
+        {secondaryLabel && secondaryHref && (
+          <LinkButton
+            href={secondaryHref}
+            variant="outline"
+            size="pill"
+            class="border-white/30 bg-transparent text-white hover:border-white hover:bg-white/10 hover:text-white"
+          >
+            {secondaryLabel}
+          </LinkButton>
+        )}
       </div>
     </div>
   </Container>

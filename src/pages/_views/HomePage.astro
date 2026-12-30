@@ -5,16 +5,17 @@ import { routes } from '@/shared/config/routes';
 import { absoluteUrl } from '@/shared/config/site';
 import { pluralRu } from '@/shared/lib/format';
 import { organizationSchema, websiteSchema } from '@/shared/seo/jsonld';
+import AboutSection from '@/widgets/about-section/AboutSection.astro';
 import CategoriesSection from '@/widgets/categories-section/CategoriesSection.astro';
+import CountersSection from '@/widgets/counters-section/CountersSection.astro';
 import CtaSection from '@/widgets/cta-section/CtaSection.astro';
-import FaqSection from '@/widgets/faq-section/FaqSection.astro';
 import FeaturedCoursesSection from '@/widgets/featured-courses-section/FeaturedCoursesSection.astro';
 import FeaturesSection from '@/widgets/features-section/FeaturesSection.astro';
 import HeroSection from '@/widgets/hero-section/HeroSection.astro';
 import NewsSection from '@/widgets/news-section/NewsSection.astro';
-import PricingSection from '@/widgets/pricing-section/PricingSection.astro';
-import RoleTracksSection from '@/widgets/role-tracks-section/RoleTracksSection.astro';
 import StepsSection from '@/widgets/steps-section/StepsSection.astro';
+import TeachersSection from '@/widgets/teachers-section/TeachersSection.astro';
+import { TestimonialsSection } from '@/widgets/testimonials-section';
 
 const repository = getContentRepository();
 const [site, pages, courses, categories, pricing] = await Promise.all([
@@ -39,21 +40,8 @@ const priceText = planPrice
     }).format(planPrice.amount)
   : null;
 const lessonCount = courses.reduce((sum, course) => sum + course.lessonCount, 0);
-const facts = [
-  {
-    value: String(courses.length),
-    label: pluralRu(courses.length, [ui.courseOne, ui.courseFew, ui.courseMany]),
-  },
-  {
-    value: String(categories.length),
-    label: pluralRu(categories.length, [ui.directionOne, ui.directionFew, ui.directionMany]),
-  },
-  {
-    value: String(lessonCount),
-    label: pluralRu(lessonCount, [ui.lessonOne, ui.lessonFew, ui.lessonMany]),
-  },
-  ...(priceText ? [{ value: priceText, label: ui.perMonth }] : []),
-];
+const lessonsLabel = pluralRu(lessonCount, [ui.lessonOne, ui.lessonFew, ui.lessonMany]);
+const lessonBars = courses.map((course) => ({ title: course.title, value: course.lessonCount }));
 const steps =
   page.steps?.items.map((item) => ({ title: item.title, text: item.description })) ?? [];
 const jsonLd = [
@@ -70,13 +58,9 @@ const jsonLd = [
   jsonLd={jsonLd}
   site={site}
   categories={categories}
+  headerVariant="floating"
 >
-  <HeroSection
-    hero={page.hero}
-    ui={ui}
-    facts={facts}
-    image="/assets/illustrations/ai-assistant.svg"
-  />
+  <HeroSection hero={page.hero} ui={ui} lessons={lessonBars} />
   {page.categories && (
     <CategoriesSection
       eyebrow={page.categories.eyebrow}
@@ -95,16 +79,32 @@ const jsonLd = [
       courses={courses}
       categories={categories}
       ui={ui}
+      priceText={priceText ?? undefined}
+      limit={6}
     />
   )}
-  {page.roleTracks && (
-    <RoleTracksSection
-      eyebrow={page.roleTracks.eyebrow}
-      heading={page.roleTracks.title}
-      lead={page.roleTracks.lead}
-      items={page.roleTracks.items}
-      courses={courses}
-      ui={ui}
+  {page.about && (
+    <AboutSection
+      eyebrow={page.about.eyebrow}
+      heading={page.about.title}
+      lead={page.about.lead}
+      items={page.about.items}
+      cta={page.about.cta}
+      images={[
+        '/assets/illustrations/scene-about-web-designing.svg',
+        '/assets/illustrations/scene-about-app-development.svg',
+        '/assets/illustrations/scene-about-machine-learning.svg',
+      ]}
+    />
+  )}
+  {page.counters && <CountersSection items={page.counters.items} />}
+  {page.teachers && (
+    <TeachersSection
+      eyebrow={page.teachers.eyebrow}
+      heading={page.teachers.title}
+      lead={page.teachers.lead}
+      text={page.teachers.text}
+      cta={page.teachers.cta}
     />
   )}
   {page.steps && (
@@ -113,45 +113,6 @@ const jsonLd = [
       heading={page.steps.title}
       lead={page.steps.lead}
       items={steps}
-      ui={ui}
-    />
-  )}
-  {page.features && (
-    <FeaturesSection
-      eyebrow={page.features.eyebrow}
-      heading={page.features.title}
-      lead={page.features.lead}
-      items={page.features.items}
-      ui={ui}
-    />
-  )}
-  {plan && page.pricing && (
-    <PricingSection
-      eyebrow={page.pricing.eyebrow}
-      heading={page.pricing.title}
-      lead={page.pricing.lead}
-      plan={plan}
-      ui={ui}
-      showMore
-    />
-  )}
-  {page.faq && (
-    <FaqSection
-      eyebrow={page.faq.eyebrow}
-      heading={page.faq.title}
-      lead={page.faq.lead}
-      items={page.faq.items}
-      ui={ui}
-      showAll
-    />
-  )}
-  {page.news && (
-    <NewsSection
-      eyebrow={page.news.eyebrow}
-      heading={page.news.title}
-      lead={page.news.lead}
-      text={page.news.text}
-      ui={ui}
     />
   )}
   {page.cta && (
@@ -160,6 +121,34 @@ const jsonLd = [
       text={page.cta.lead}
       primaryLabel={page.cta.label}
       primaryHref={page.cta.href}
+      categories={categories}
+    />
+  )}
+  {page.features && (
+    <FeaturesSection
+      eyebrow={page.features.eyebrow}
+      heading={page.features.title}
+      lead={page.features.lead}
+      items={page.features.items}
+      badge={{ value: String(lessonCount), label: lessonsLabel }}
+    />
+  )}
+  {page.testimonials && (
+    <TestimonialsSection
+      eyebrow={page.testimonials.eyebrow}
+      heading={page.testimonials.title}
+      lead={page.testimonials.lead}
+      text={page.testimonials.text}
+      cta={page.testimonials.cta}
+      secondary={page.testimonials.secondary}
+    />
+  )}
+  {page.news && (
+    <NewsSection
+      eyebrow={page.news.eyebrow}
+      heading={page.news.title}
+      lead={page.news.lead}
+      text={page.news.text}
       ui={ui}
     />
   )}

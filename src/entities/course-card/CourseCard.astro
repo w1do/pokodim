@@ -2,10 +2,8 @@
 import type { Category, Course, UiCopy } from '@/shared/api/content/types';
 import { coursePath } from '@/shared/config/routes';
 import { formatDuration, pluralRu } from '@/shared/lib/format';
-import { badgeVariants } from '@/shared/ui/badge';
 import Icon from '@/shared/ui/icon/Icon.astro';
-import ImageFrame from '@/shared/ui/image-frame/ImageFrame.astro';
-import LinkArrow from '@/shared/ui/link-arrow/LinkArrow.astro';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 
 interface Props {
   course: Course;
@@ -13,16 +11,29 @@ interface Props {
   ui: UiCopy;
   headingLevel?: 'h2' | 'h3';
   linkLabel?: string;
+  priceText?: string;
+  pricePeriod?: string;
+  priority?: boolean;
   class?: string;
 }
 
-const { course, category, ui, headingLevel = 'h3', linkLabel, class: className } = Astro.props;
+const {
+  course,
+  category,
+  ui,
+  headingLevel = 'h3',
+  linkLabel,
+  priceText,
+  pricePeriod = ui.perMonth,
+  priority = false,
+  class: className,
+} = Astro.props;
 const Heading = headingLevel;
 const href = coursePath(course.slug);
 const hasFreeLesson = course.program.some((module) => module.isFree === true);
 const ctaLabel = linkLabel ?? ui.moreDetails;
-const coverWidth = course.cover.width ?? 480;
-const coverHeight = course.cover.height ?? 360;
+const coverWidth = course.cover.width ?? 800;
+const coverHeight = course.cover.height ?? 450;
 const lessonsLabel = `${course.lessonCount} ${pluralRu(course.lessonCount, [
   ui.lessonOne,
   ui.lessonFew,
@@ -36,55 +47,70 @@ const durationLabel = formatDuration(course.totalMinutes);
   data-course-slug={course.slug}
   data-course-category={category?.slug}
   class:list={[
-    'flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-card transition-shadow duration-200 ease-out hover:shadow-soft focus-within:shadow-soft',
+    'group flex h-full flex-col overflow-hidden rounded-[23px] border border-foreground/10 bg-card text-card-foreground transition duration-300 ease-out hover:border-[#d5ded7] hover:shadow-[0_10px_24px_rgb(0_0_0/0.06)]',
     className,
   ]}
 >
-  <ImageFrame tone="muted" rounded="none" class="aspect-[16/10] w-full">
-    <img
-      src={course.cover.src}
-      alt={course.cover.alt}
-      width={coverWidth}
-      height={coverHeight}
-      loading="lazy"
-      decoding="async"
-      class="block h-full w-full object-contain p-4 md:p-6"
-    />
-  </ImageFrame>
-  <div class="flex flex-1 flex-col gap-3 p-5 md:p-6">
-    {category && (
-      <div>
-        <span class={badgeVariants({ variant: 'accent' })}>{category.title}</span>
+  <div class="overflow-hidden rounded-[20px]">
+    <a href={href} tabindex="-1" aria-hidden="true" class="block">
+      <div class="aspect-[414/236] w-full overflow-hidden">
+        <img
+          src={course.cover.src}
+          alt={course.cover.alt}
+          width={coverWidth}
+          height={coverHeight}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : undefined}
+          decoding="async"
+          class="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
       </div>
-    )}
-    <Heading class="text-lg font-semibold leading-snug tracking-tight text-foreground md:text-xl">
+    </a>
+  </div>
+  <div class="flex flex-1 flex-col px-5 pb-5 pt-[18px]">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-[1.4] text-muted-foreground">
+      {category && (
+        <span class="max-w-full truncate font-medium text-primary">
+          {category.title}
+        </span>
+      )}
+      <span>{ui.levelLabels[course.level]}</span>
+    </div>
+    <Heading class="mt-2 text-[24px] font-semibold leading-[30px] tracking-[-0.5px] text-foreground">
       <a
         href={href}
-        class="rounded-sm transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+        class="rounded-[14px] transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
       >
         {course.title}
       </a>
     </Heading>
-    <p class="text-sm leading-relaxed text-muted-foreground">{course.summary}</p>
-    <ul class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-      <li class="inline-flex items-center gap-1.5">
-        <Icon name="layers" size={16} />
-        <span>{ui.levelLabels[course.level]}</span>
-      </li>
-      <li class="inline-flex items-center gap-1.5">
-        <Icon name="book" size={16} />
-        <span>{lessonsLabel}</span>
-      </li>
-      <li class="inline-flex items-center gap-1.5">
-        <Icon name="clock" size={16} />
-        <span>{durationLabel}</span>
-      </li>
-    </ul>
-    <div class="flex flex-wrap items-center gap-3 border-t border-border pt-4">
-      {hasFreeLesson && (
-        <span class={badgeVariants({ variant: 'highlight' })}>{ui.firstLessonFree}</span>
-      )}
-      <LinkArrow href={href} label={ctaLabel} class="ml-auto min-h-11" />
+    <div class="mt-auto pt-5">
+      <div class="flex flex-wrap items-center justify-between gap-4 rounded-[14px] bg-secondary px-5 py-4">
+        <div class="flex min-w-0 flex-col gap-2">
+          {priceText && (
+            <p class="flex items-baseline gap-1.5">
+              <span class="text-[20px] font-bold leading-none text-foreground">{priceText}</span>
+              <span class="text-sm text-muted-foreground">{pricePeriod}</span>
+            </p>
+          )}
+          <ul class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-[1.4] text-foreground">
+            <li class="inline-flex items-center gap-1.5">
+              <Icon name="book" size={14} class="text-primary" />
+              <span>{lessonsLabel}</span>
+            </li>
+            <li class="inline-flex items-center gap-1.5">
+              <Icon name="clock" size={14} class="text-primary" />
+              <span>{durationLabel}</span>
+            </li>
+          </ul>
+          {hasFreeLesson && (
+            <p class="text-sm font-medium leading-snug text-primary">{ui.firstLessonFree}</p>
+          )}
+        </div>
+        <LinkButton href={href} size="sm" class="shrink-0">
+          {ctaLabel}
+        </LinkButton>
+      </div>
     </div>
   </div>
 </article>

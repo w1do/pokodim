@@ -25,15 +25,21 @@ for (const course of courses) {
 ---
 
 <Section>
-  <Container class="flex flex-col gap-10">
-    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} />
-    <ul role="list" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {sortedCategories.map((category) => (
-        <li class="h-full">
+  <Container class="flex flex-col">
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} class="mb-[30px]" />
+    <ul
+      role="list"
+      tabindex="0"
+      aria-label={ui.categoriesListLabel}
+      class="scroll-rail flex snap-x snap-mandatory gap-[18px] overflow-x-auto pb-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      {sortedCategories.map((category, index) => (
+        <li class="shrink-0 snap-start">
           <CategoryCard
             category={category}
             courseCount={countByCategory.get(category.id) ?? 0}
             ui={ui}
+            index={index}
           />
         </li>
       ))}

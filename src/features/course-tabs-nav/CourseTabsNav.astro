@@ -7,24 +7,31 @@ interface TabItem {
 interface Props {
   items: TabItem[];
   ariaLabel: string;
-  stickyClass?: string;
   class?: string;
 }
 
-const { items, ariaLabel, stickyClass = 'top-[4.5rem]', class: className } = Astro.props;
+const { items, ariaLabel, class: className } = Astro.props;
 ---
 
 <nav
   aria-label={ariaLabel}
-  class:list={['sticky z-30 border-y border-border bg-background', stickyClass, className]}
+  class:list={[
+    'rounded-[14px] border border-border bg-card shadow-[10px_4px_30px_rgb(168_168_168/0.2)]',
+    className,
+  ]}
 >
-  <div class="overflow-x-auto overscroll-x-contain">
-    <ul class="flex w-max items-center gap-1 py-2">
-      {items.map((item) => (
+  <div class="scroll-rail overflow-x-auto overscroll-x-contain rounded-[14px]">
+    <ul class="flex w-max min-w-full items-center gap-[30px] px-[30px] py-[14px] xl:gap-[50px]">
+      {items.map((item, index) => (
         <li>
           <a
             href={`#${item.id}`}
-            class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            class:list={[
+              'relative -my-2 flex items-center whitespace-nowrap rounded-sm py-2 text-base transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+              index === 0
+                ? 'font-semibold text-primary after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:bg-primary'
+                : 'font-medium text-muted-foreground hover:text-primary',
+            ]}
           >
             {item.label}
           </a>

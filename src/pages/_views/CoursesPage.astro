@@ -2,16 +2,14 @@
 import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
 import { routes } from '@/shared/config/routes';
+import { catalogCountLabel } from '@/shared/lib/catalog';
 import { breadcrumbSchema, itemListSchema } from '@/shared/seo/jsonld';
 import Container from '@/shared/ui/container/Container.astro';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
 import Section from '@/shared/ui/section/Section.astro';
-import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 import CatalogFilter from '@/features/catalog-filter';
+import CatalogSearch from '@/features/catalog-filter/CatalogSearch.astro';
 import CatalogGrid from '@/widgets/catalog-grid/CatalogGrid.astro';
-import CtaSection from '@/widgets/cta-section/CtaSection.astro';
-import FaqSection from '@/widgets/faq-section/FaqSection.astro';
-import PricingSection from '@/widgets/pricing-section/PricingSection.astro';
 import SeoSection from '@/widgets/seo-section/SeoSection.astro';
 
 const repository = getContentRepository();
@@ -26,7 +24,6 @@ const page = pages.find((item) => item.route === routes.courses);
 if (!page) {
   throw new Error(`В контент-слое нет страницы для маршрута ${routes.courses}`);
 }
-const homePage = pages.find((item) => item.route === routes.home);
 const ui = site.ui;
 const plan = pricing[0];
 const breadcrumbs = [{ label: ui.homeLabel, href: routes.home }, { label: ui.catalogTitle }];
@@ -34,8 +31,40 @@ const jsonLd = [
   breadcrumbSchema(breadcrumbs, routes.courses),
   itemListSchema(courses, site.brand.name),
 ];
-const pricingContent = homePage?.pricing;
-const faqContent = homePage?.faq;
+const countLabel = catalogCountLabel(courses.length, courses.length, ui);
+const filterCourses = courses.map(({ slug, title, summary, description, level, categoryIds }) => ({
+  slug,
+  title,
+  summary,
+  description,
+  level,
+  categoryIds,
+}));
+const filterCategories = categories.map(({ id, slug, title, order }) => ({
+  id,
+  slug,
+  title,
+  order,
+}));
+const filterUi = {
+  allCategories: ui.allCategories,
+  allLevels: ui.allLevels,
+  applyFilter: ui.applyFilter,
+  categoryFilterLabel: ui.categoryFilterLabel,
+  courseFew: ui.courseFew,
+  courseMany: ui.courseMany,
+  courseOne: ui.courseOne,
+  errorMessage: ui.errorMessage,
+  filtersLabel: ui.filtersLabel,
+  levelLabel: ui.levelLabel,
+  levelLabels: ui.levelLabels,
+  ofCourses: ui.ofCourses,
+  resetFilter: ui.resetFilter,
+  retry: ui.retry,
+  searchLabel: ui.searchLabel,
+  searchPlaceholder: ui.searchPlaceholder,
+  shownCourses: ui.shownCourses,
+};
 ---
 
 <PageLayout
@@ -48,47 +77,32 @@ const faqContent = homePage?.faq;
   categories={categories}
 >
   <PageHero
-    eyebrow={page.hero.eyebrow}
     title={page.hero.title}
     lead={page.hero.lead}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
   />
   <Section>
-    <Container class="flex flex-col gap-8">
-      <SectionHeader title={ui.coursesListLabel} />
-      <CatalogFilter client:visible courses={courses} categories={categories} ui={ui} />
-      <CatalogGrid courses={courses} categories={categories} ui={ui} />
+    <Container class="grid gap-10 lg:grid-cols-[416px_minmax(0,1fr)] lg:gap-6">
+      <div class="flex min-w-0 flex-col gap-[30px] lg:order-2">
+        <h2 class="sr-only">{ui.coursesListLabel}</h2>
+        <CatalogSearch
+          courses={filterCourses}
+          categories={filterCategories}
+          ui={filterUi}
+          countLabel={countLabel}
+        />
+        <CatalogGrid courses={courses} categories={categories} ui={ui} plan={plan} />
+      </div>
+      <aside aria-label={ui.filtersLabel} class="min-w-0 lg:order-1">
+        <CatalogFilter
+          client:visible
+          courses={filterCourses}
+          categories={filterCategories}
+          ui={filterUi}
+        />
+      </aside>
     </Container>
   </Section>
-  {plan && pricingContent && (
-    <PricingSection
-      eyebrow={pricingContent.eyebrow}
-      heading={pricingContent.title}
-      lead={pricingContent.lead}
-      plan={plan}
-      ui={ui}
-      showMore
-    />
-  )}
   <SeoSection html={page.seoText ?? ''} />
-  {faqContent && (
-    <FaqSection
-      eyebrow={faqContent.eyebrow}
-      heading={faqContent.title}
-      lead={faqContent.lead}
-      items={faqContent.items}
-      ui={ui}
-      showAll
-    />
-  )}
-  {page.cta && (
-    <CtaSection
-      heading={page.cta.title}
-      text={page.cta.lead}
-      primaryLabel={page.cta.label}
-      primaryHref={page.cta.href}
-      ui={ui}
-    />
-  )}
 </PageLayout>
