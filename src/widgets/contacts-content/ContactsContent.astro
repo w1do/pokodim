@@ -2,6 +2,7 @@
 import type { ContactEmail, LegalInfo, TelegramLink, UiCopy } from '@/shared/api/content/types';
 import ContactChannel from '@/entities/contact-channel/ContactChannel.astro';
 import { routes } from '@/shared/config/routes';
+import { toAsciiEmail } from '@/shared/lib/email';
 import Container from '@/shared/ui/container/Container.astro';
 import Icon from '@/shared/ui/icon/Icon.astro';
 import type { IconName } from '@/shared/ui/icon/icons';
@@ -49,7 +50,7 @@ const channels: Channel[] = [
   ...emails.map((item) => ({
     label: item.label,
     value: item.email,
-    href: `mailto:${item.email}`,
+    href: `mailto:${toAsciiEmail(item.email)}`,
     icon: 'mail' as const,
     note: item.note,
   })),
@@ -80,7 +81,7 @@ const requisites: Channel[] = [
   {
     label: ui.emailLabel,
     value: legal.email,
-    href: `mailto:${legal.email}`,
+    href: `mailto:${toAsciiEmail(legal.email)}`,
     icon: 'mail' as const,
   },
 ];
@@ -104,7 +105,11 @@ const textLinkClass =
             <p class="mb-0 text-base leading-[1.6] text-muted-foreground">{ui.contactsLead}</p>
           </div>
           <div class="flex flex-col gap-[15px] sm:flex-row sm:flex-wrap">
-            <LinkButton href={`mailto:${primaryEmail}`} size="pill" class="w-full sm:w-auto">
+            <LinkButton
+              href={`mailto:${toAsciiEmail(primaryEmail)}`}
+              size="pill"
+              class="w-full sm:w-auto"
+            >
               <Icon name="mail" size={18} />
               {ui.writeEmail}
             </LinkButton>

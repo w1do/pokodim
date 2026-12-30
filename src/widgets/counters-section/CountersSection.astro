@@ -16,22 +16,58 @@ const { items, class: className } = Astro.props;
 
 <section class:list={['section-pad-top bg-background text-foreground', className]}>
   <Container>
-    <div class="grid grid-cols-1 gap-x-[30px] gap-y-10 min-[576px]:grid-cols-2 min-[768px]:grid-cols-3 min-[1200px]:grid-cols-5">
-      {items.map((item) => (
-        <div class="flex flex-col items-start">
-          <span aria-hidden="true" class="mb-2.5 flex items-center gap-1">
-            <span class="size-2 rounded-full bg-primary"></span>
-            <span class="size-2 rounded-full bg-primary/50"></span>
-            <span class="size-2 rounded-full bg-primary/25"></span>
-          </span>
-          <p class="whitespace-nowrap text-[60px] font-semibold leading-[1.21] tracking-tight text-foreground tabular-nums max-[1199px]:text-[45px]">
-            {item.value}
-          </p>
-          <p class="mt-5 inline-flex h-[34px] items-center rounded-[42px] border border-foreground/10 px-[15px] text-sm font-semibold leading-none text-foreground">
-            {item.label}
-          </p>
-        </div>
-      ))}
+    <div class="relative isolate overflow-hidden rounded-[24px] bg-band text-white min-[576px]:rounded-[30px]">
+      <img
+        src="/assets/backgrounds/counters-waves.webp"
+        alt=""
+        aria-hidden="true"
+        width="685"
+        height="378"
+        loading="lazy"
+        decoding="async"
+        class="pointer-events-none absolute inset-0 -z-10 size-full object-cover object-[68%_78%]"
+      />
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-band/55 via-band/62 to-band/72 min-[1200px]:hidden"
+      ></div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 -z-10 hidden bg-linear-to-r from-band/30 via-band/42 to-band/62 min-[1200px]:block"
+      ></div>
+      <div class="grid grid-cols-2 gap-x-5 gap-y-9 px-6 py-7 min-[576px]:gap-x-8 min-[576px]:gap-y-10 min-[576px]:px-8 min-[576px]:py-10 min-[768px]:grid-cols-3 min-[1200px]:grid-cols-11 min-[1200px]:gap-x-0 min-[1200px]:gap-y-0 min-[1200px]:px-14 min-[1200px]:py-16">
+        {items.map((item, index) => {
+          const isLong = item.value.length > 4;
+          const isFirst = index === 0;
+          const isLast = index === items.length - 1;
+          return (
+            <div
+              class:list={[
+                'flex min-w-0 flex-col items-start min-[1200px]:px-5',
+                isLong
+                  ? 'max-[575px]:col-span-2 max-[575px]:order-last min-[1200px]:col-span-3'
+                  : 'max-[575px]:col-span-1 min-[1200px]:col-span-2',
+                isFirst
+                  ? 'min-[1200px]:pl-0'
+                  : 'min-[1200px]:border-l min-[1200px]:border-white/15',
+                isLast && 'min-[1200px]:pr-0',
+              ]}
+            >
+              <span aria-hidden="true" class="mb-2.5 flex items-center gap-1">
+                <span class="size-2 rounded-full bg-accent"></span>
+                <span class="size-2 rounded-full bg-accent/60"></span>
+                <span class="size-2 rounded-full bg-accent/30"></span>
+              </span>
+              <p class="whitespace-nowrap text-[clamp(2.25rem,6.5vw,2.8125rem)] font-semibold leading-[1.21] tracking-tight text-white tabular-nums min-[1200px]:text-[clamp(2.75rem,1rem+2.6vw,3.75rem)]">
+                {item.value}
+              </p>
+              <p class="mt-4 inline-flex h-[34px] items-center rounded-full border border-white/20 bg-white/10 px-[14px] text-sm font-semibold leading-none whitespace-nowrap text-white min-[1200px]:mt-5">
+                {item.label}
+              </p>
+            </div>
+          );
+        })}
+      </div>
     </div>
   </Container>
 </section>
