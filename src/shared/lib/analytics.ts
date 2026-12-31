@@ -92,7 +92,6 @@ function ensureYmQueue(): YmFunction {
 
 export function startMetrika(): void {
   if (metrikaStarted) return;
-  if (currentConsent() !== 'accepted') return;
   saveUtmParams();
   metrikaStarted = true;
   const ym = ensureYmQueue();
@@ -112,7 +111,7 @@ export function startMetrika(): void {
 }
 
 export function trackGoal(name: string, params?: GoalParams): void {
-  if (!metrikaStarted || currentConsent() !== 'accepted') return;
+  if (!metrikaStarted) return;
   const ym = window.ym;
   if (!ym) return;
   if (params) ym(COUNTER_ID, 'reachGoal', name, params);
@@ -234,10 +233,8 @@ function setupScrollTracking(): void {
 export function initAnalyticsRuntime(): void {
   if (runtimeStarted) return;
   runtimeStarted = true;
-  const consent = currentConsent();
-  if (consent === 'accepted') {
-    startMetrika();
-  } else if (consent === null) {
+  startMetrika();
+  if (currentConsent() === null) {
     const banner = document.querySelector<HTMLElement>('[data-cookie-banner]');
     if (banner) banner.hidden = false;
   }

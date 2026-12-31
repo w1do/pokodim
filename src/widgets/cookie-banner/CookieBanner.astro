@@ -2,8 +2,7 @@
 import { cookieConsentText } from '@/content/cookie';
 import { routes } from '@/shared/config/routes';
 
-const { message, accept, decline, customize, policyLabel, analyticsLabel, save } =
-  cookieConsentText;
+const { message, dismiss, policyLabel } = cookieConsentText;
 ---
 
 <aside
@@ -25,85 +24,27 @@ const { message, accept, decline, customize, policyLabel, analyticsLabel, save }
         </a>
       </p>
       <div class="flex flex-wrap items-center gap-2 md:shrink-0">
-        <button type="button" data-cookie-accept class="btn btn-primary btn-sm">
-          {accept}
-        </button>
-        <button type="button" data-cookie-decline class="btn btn-outline btn-sm">
-          {decline}
-        </button>
-        <button
-          type="button"
-          data-cookie-customize
-          aria-expanded="false"
-          aria-controls="cookie-banner-settings"
-          class="btn btn-outline btn-sm"
-        >
-          {customize}
+        <button type="button" data-cookie-dismiss class="btn btn-primary btn-sm">
+          {dismiss}
         </button>
       </div>
-    </div>
-    <div
-      id="cookie-banner-settings"
-      data-cookie-settings
-      hidden
-      class="flex flex-wrap items-center gap-3 border-t border-line pt-3"
-    >
-      <label class="inline-flex min-h-11 cursor-pointer items-center gap-3 text-base font-medium text-foreground">
-        <input
-          type="checkbox"
-          data-cookie-analytics
-          class="size-5 shrink-0 cursor-pointer accent-[var(--primary)]"
-        />
-        <span>{analyticsLabel}</span>
-      </label>
-      <button type="button" data-cookie-save class="btn btn-primary btn-sm md:ml-auto">
-        {save}
-      </button>
     </div>
   </div>
 </aside>
 <script>
-  import { saveConsent, startMetrika } from '@/shared/lib/analytics';
+  import { saveConsent } from '@/shared/lib/analytics';
 
   const banner = document.querySelector<HTMLElement>('[data-cookie-banner]');
   if (banner) {
-    const acceptButton = banner.querySelector<HTMLButtonElement>('[data-cookie-accept]');
-    const declineButton = banner.querySelector<HTMLButtonElement>('[data-cookie-decline]');
-    const customizeButton = banner.querySelector<HTMLButtonElement>('[data-cookie-customize]');
-    const settings = banner.querySelector<HTMLElement>('[data-cookie-settings]');
-    const analyticsCheckbox = banner.querySelector<HTMLInputElement>('[data-cookie-analytics]');
-    const saveButton = banner.querySelector<HTMLButtonElement>('[data-cookie-save]');
+    const dismissButton = banner.querySelector<HTMLButtonElement>('[data-cookie-dismiss]');
     const close = () => {
       const active = document.activeElement;
       if (active instanceof HTMLElement && banner.contains(active)) active.blur();
       banner.hidden = true;
     };
-    if (acceptButton) {
-      acceptButton.addEventListener('click', () => {
+    if (dismissButton) {
+      dismissButton.addEventListener('click', () => {
         saveConsent('accepted');
-        startMetrika();
-        close();
-      });
-    }
-    if (declineButton) {
-      declineButton.addEventListener('click', () => {
-        saveConsent('declined');
-        close();
-      });
-    }
-    if (customizeButton && settings) {
-      customizeButton.addEventListener('click', () => {
-        const next = customizeButton.getAttribute('aria-expanded') !== 'true';
-        customizeButton.setAttribute('aria-expanded', String(next));
-        settings.hidden = !next;
-        if (next) analyticsCheckbox?.focus();
-      });
-    }
-    if (saveButton) {
-      saveButton.addEventListener('click', () => {
-        const accepted = analyticsCheckbox?.checked === true;
-        saveConsent(accepted ? 'accepted' : 'declined');
-        if (accepted) startMetrika();
         close();
       });
     }

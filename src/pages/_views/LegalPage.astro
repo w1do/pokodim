@@ -1,11 +1,13 @@
 ---
 import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
+import type { ContentTextSection } from '@/shared/api/content/types';
 import { routes, type RoutePath } from '@/shared/config/routes';
 import { breadcrumbSchema } from '@/shared/seo/jsonld';
 import { ogImagePathForRoute } from '@/shared/seo/og';
-import PageHero from '@/shared/ui/page-hero/PageHero.astro';
-import ContentSections from '@/widgets/content-sections/ContentSections.astro';
+import Container from '@/shared/ui/container/Container.astro';
+import Prose from '@/shared/ui/prose/Prose.astro';
+import Section from '@/shared/ui/section/Section.astro';
 
 interface Props {
   route: RoutePath;
@@ -21,6 +23,11 @@ if (!page) {
 const ui = site.ui;
 const breadcrumbs = [{ label: ui.homeLabel, href: routes.home }, { label: page.hero.title }];
 const jsonLd = [breadcrumbSchema(breadcrumbs, route)];
+const sections = (page.sections ?? []).filter(
+  (section): section is ContentTextSection => 'kind' in section && section.kind === 'text',
+);
+const [updatedYear, updatedMonth, updatedDay] = page.updatedAt.split('-');
+const editionDate = `${updatedDay}.${updatedMonth}.${updatedYear}`;
 ---
 
 <PageLayout
@@ -31,12 +38,28 @@ const jsonLd = [breadcrumbSchema(breadcrumbs, route)];
   jsonLd={jsonLd}
   site={site}
 >
-  <PageHero
-    title={page.hero.title}
-    titleAccent={page.hero.titleAccent}
-    lead={page.hero.lead}
-    breadcrumbs={breadcrumbs}
-    breadcrumbsLabel={ui.breadcrumbsLabel}
-  />
-  <ContentSections sections={page.sections} before="background" after="card" />
+  <Section background="background" spacing="both">
+    <Container>
+      <article class="mx-auto w-full max-w-3xl">
+        {page.hero.eyebrow && (
+          <p class="text-sm font-semibold tracking-wide text-primary-ink">{page.hero.eyebrow}</p>
+        )}
+        <h1 class="mt-3 text-3xl leading-[1.15] sm:text-[2.5rem]">{page.hero.title}</h1>
+        <p class="mt-3 text-base text-soft">Редакция от {editionDate}</p>
+        <Prose class="mt-8">
+          {sections.map((section) => (
+            <section id={section.id}>
+              <h2>{section.title}</h2>
+              {section.paragraphs.map((paragraph) => (
+                <>
+                  {paragraph.heading && <h3>{paragraph.heading}</h3>}
+                  <Fragment set:html={paragraph.html} />
+                </>
+              ))}
+            </section>
+          ))}
+        </Prose>
+      </article>
+    </Container>
+  </Section>
 </PageLayout>
