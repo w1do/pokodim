@@ -5,6 +5,7 @@ import type { ContentTextSection } from '@/shared/api/content/types';
 import { routes, type RoutePath } from '@/shared/config/routes';
 import { breadcrumbSchema } from '@/shared/seo/jsonld';
 import { ogImagePathForRoute } from '@/shared/seo/og';
+import Breadcrumbs from '@/shared/ui/breadcrumbs/Breadcrumbs.astro';
 import Container from '@/shared/ui/container/Container.astro';
 import Prose from '@/shared/ui/prose/Prose.astro';
 import Section from '@/shared/ui/section/Section.astro';
@@ -41,6 +42,7 @@ const editionDate = `${updatedDay}.${updatedMonth}.${updatedYear}`;
   <Section background="background" spacing="both">
     <Container>
       <article class="w-full">
+        <Breadcrumbs items={breadcrumbs} ariaLabel={ui.breadcrumbsLabel} class="mb-3" />
         {page.hero.eyebrow && (
           <p class="text-sm font-semibold tracking-wide text-primary-ink">{page.hero.eyebrow}</p>
         )}
