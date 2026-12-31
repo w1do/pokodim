@@ -8,6 +8,12 @@ export const OG_STATIC_SLUGS = {
   about: routes.about,
   mentors: routes.mentors,
   contacts: routes.contacts,
+  privacy: routes.privacy,
+  cookies: routes.cookies,
+  consent: routes.consent,
+  offer: routes.offer,
+  terms: routes.terms,
+  'consent-mailing': routes.consentMailing,
   notFound: routes.notFound,
 } as const;
 
@@ -23,6 +29,12 @@ const STATIC_SLUG_BY_ROUTE: Record<string, OgStaticSlug> = {
   [routes.about]: 'about',
   [routes.mentors]: 'mentors',
   [routes.contacts]: 'contacts',
+  [routes.privacy]: 'privacy',
+  [routes.cookies]: 'cookies',
+  [routes.consent]: 'consent',
+  [routes.offer]: 'offer',
+  [routes.terms]: 'terms',
+  [routes.consentMailing]: 'consent-mailing',
   [routes.notFound]: 'notFound',
 };
 

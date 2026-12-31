@@ -1,0 +1,42 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { getContentRepository } from '@/shared/api/content';
+import { routes, type RoutePath } from '@/shared/config/routes';
+import { breadcrumbSchema } from '@/shared/seo/jsonld';
+import { ogImagePathForRoute } from '@/shared/seo/og';
+import PageHero from '@/shared/ui/page-hero/PageHero.astro';
+import ContentSections from '@/widgets/content-sections/ContentSections.astro';
+
+interface Props {
+  route: RoutePath;
+}
+
+const { route } = Astro.props;
+const repository = getContentRepository();
+const [site, pages] = await Promise.all([repository.getSite(), repository.listPages()]);
+const page = pages.find((item) => item.route === route);
+if (!page) {
+  throw new Error(`В контент-слое нет страницы для маршрута ${route}`);
+}
+const ui = site.ui;
+const breadcrumbs = [{ label: ui.homeLabel, href: routes.home }, { label: page.hero.title }];
+const jsonLd = [breadcrumbSchema(breadcrumbs, route)];
+---
+
+<PageLayout
+  seo={page.seo}
+  path={route}
+  ogImage={ogImagePathForRoute(route)}
+  ogImageAlt={page.hero.title}
+  jsonLd={jsonLd}
+  site={site}
+>
+  <PageHero
+    title={page.hero.title}
+    titleAccent={page.hero.titleAccent}
+    lead={page.hero.lead}
+    breadcrumbs={breadcrumbs}
+    breadcrumbsLabel={ui.breadcrumbsLabel}
+  />
+  <ContentSections sections={page.sections} before="background" after="card" />
+</PageLayout>

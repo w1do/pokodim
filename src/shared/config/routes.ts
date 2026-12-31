@@ -6,6 +6,12 @@ export const routes = {
   about: '/about/',
   mentors: '/mentors/',
   contacts: '/contacts/',
+  privacy: '/privacy/',
+  cookies: '/cookies/',
+  consent: '/consent/',
+  offer: '/offer/',
+  terms: '/terms/',
+  consentMailing: '/consent-mailing/',
   notFound: '/404/',
 } as const;
 

@@ -1,7 +1,9 @@
 ---
 import { cookieConsentText } from '@/content/cookie';
+import { routes } from '@/shared/config/routes';
 
-const { message, accept, customize, analyticsLabel, save } = cookieConsentText;
+const { message, accept, decline, customize, policyLabel, analyticsLabel, save } =
+  cookieConsentText;
 ---
 
 <aside
@@ -14,11 +16,20 @@ const { message, accept, customize, analyticsLabel, save } = cookieConsentText;
   <div class="mx-auto flex w-full max-w-[1320px] flex-col gap-3 rounded-[var(--radius-card)] border border-line bg-card p-4 text-foreground shadow-[var(--shadow-hover)] md:px-6 md:py-4">
     <div class="flex flex-col gap-3 md:flex-row md:items-center md:gap-5">
       <p id="cookie-banner-message" class="text-[15px] leading-[1.5] text-soft md:flex-1">
-        {message}
+        {message}{' '}
+        <a
+          href={routes.cookies}
+          class="inline-flex min-h-11 items-center rounded-sm font-medium text-primary-ink underline underline-offset-2 hover:text-primary"
+        >
+          {policyLabel}
+        </a>
       </p>
       <div class="flex flex-wrap items-center gap-2 md:shrink-0">
         <button type="button" data-cookie-accept class="btn btn-primary btn-sm">
           {accept}
+        </button>
+        <button type="button" data-cookie-decline class="btn btn-outline btn-sm">
+          {decline}
         </button>
         <button
           type="button"
@@ -57,6 +68,7 @@ const { message, accept, customize, analyticsLabel, save } = cookieConsentText;
   const banner = document.querySelector<HTMLElement>('[data-cookie-banner]');
   if (banner) {
     const acceptButton = banner.querySelector<HTMLButtonElement>('[data-cookie-accept]');
+    const declineButton = banner.querySelector<HTMLButtonElement>('[data-cookie-decline]');
     const customizeButton = banner.querySelector<HTMLButtonElement>('[data-cookie-customize]');
     const settings = banner.querySelector<HTMLElement>('[data-cookie-settings]');
     const analyticsCheckbox = banner.querySelector<HTMLInputElement>('[data-cookie-analytics]');
@@ -70,6 +82,12 @@ const { message, accept, customize, analyticsLabel, save } = cookieConsentText;
       acceptButton.addEventListener('click', () => {
         saveConsent('accepted');
         startMetrika();
+        close();
+      });
+    }
+    if (declineButton) {
+      declineButton.addEventListener('click', () => {
+        saveConsent('declined');
         close();
       });
     }

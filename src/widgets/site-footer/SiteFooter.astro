@@ -1,5 +1,6 @@
 ---
 import type { SiteSettings } from '@/shared/api/content/types';
+import { legalLinks } from '@/content/legal';
 import { routes } from '@/shared/config/routes';
 import { toAsciiEmail } from '@/shared/lib/email';
 import Container from '@/shared/ui/container/Container.astro';
@@ -71,9 +72,18 @@ const pillButtonClass =
       </div>
       <div>
         <p class={columnTitleClass}>{ui.footerSectionsTitle}</p>
-        <nav aria-label={ui.footerSectionsTitle} class="mt-4">
+        <nav aria-label={ui.footerSectionsTitle} class="mt-4 flex flex-col">
           <ul role="list" class="flex flex-col">
             {sectionLinks.map((link) => (
+              <li>
+                <a href={link.href} class={linkClass}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <ul role="list" class="mt-4 flex flex-col border-t border-line pt-4">
+            {legalLinks.map((link) => (
               <li>
                 <a href={link.href} class={linkClass}>
                   {link.label}

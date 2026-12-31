@@ -93,6 +93,7 @@ function ensureYmQueue(): YmFunction {
 export function startMetrika(): void {
   if (metrikaStarted) return;
   if (currentConsent() !== 'accepted') return;
+  saveUtmParams();
   metrikaStarted = true;
   const ym = ensureYmQueue();
   if (!document.getElementById(YM_SCRIPT_ID)) {
@@ -233,7 +234,6 @@ function setupScrollTracking(): void {
 export function initAnalyticsRuntime(): void {
   if (runtimeStarted) return;
   runtimeStarted = true;
-  saveUtmParams();
   const consent = currentConsent();
   if (consent === 'accepted') {
     startMetrika();

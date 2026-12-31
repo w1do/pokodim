@@ -4,6 +4,7 @@ import { categories } from './categories';
 import { courses } from './courses';
 import { faq } from './faq';
 import { coursesHub } from './hub';
+import { legalPages } from './legal';
 import { mentors } from './mentors';
 import { pages } from './pages';
 import { pricing } from './pricing';
@@ -16,6 +17,7 @@ export {
   courses,
   coursesHub,
   faq,
+  legalPages,
   mentors,
   pages,
   pricing,
@@ -26,7 +28,7 @@ export {
 
 export const contentBundle = {
   site,
-  pages,
+  pages: [...pages, ...legalPages],
   courses,
   categories,
   pricing,
