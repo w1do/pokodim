@@ -1,4 +1,5 @@
 import { contentBundle } from '../../../content';
+import { normalizeContentTypography } from '@/shared/lib/typography';
 import type { ContentRepository } from './repository';
 import { validateContent } from './schema';
 import type {
@@ -22,7 +23,7 @@ function ensureValid(): void {
 }
 
 function copy<T>(value: T): T {
-  return structuredClone(value);
+  return normalizeContentTypography(structuredClone(value));
 }
 
 export const localContentRepository: ContentRepository = {

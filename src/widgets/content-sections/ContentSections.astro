@@ -1,0 +1,83 @@
+---
+import type { ContentSection, PageSection } from '@/shared/api/content/types';
+import {
+  assignContentBackgrounds,
+  buildContentBlocks,
+  selectContentSections,
+  type ContentBackground,
+} from '@/shared/lib/content-sections';
+import Container from '@/shared/ui/container/Container.astro';
+import Section from '@/shared/ui/section/Section.astro';
+import ContentSectionBody from './ContentSectionBody.astro';
+import ContentTextGroup from './ContentTextGroup.astro';
+
+interface Props {
+  sections?: readonly (ContentSection | PageSection)[];
+  before?: ContentBackground;
+  after?: ContentBackground;
+  embedded?: boolean;
+  mentorAfterId?: string;
+}
+
+const {
+  sections = [],
+  before = 'background',
+  after = 'background',
+  embedded = false,
+  mentorAfterId,
+} = Astro.props;
+const content = selectContentSections(sections);
+const blocks = buildContentBlocks(content);
+const backgrounds = assignContentBackgrounds(blocks.length, before, after);
+const hasMentor = Astro.slots.has('mentor');
+let imageIndex = 0;
+const entries = blocks.map((block, index) => {
+  const hasImage =
+    block.kind === 'text' && (Boolean(block.image) || (hasMentor && block.id === mentorAfterId));
+  const imageLeft = hasImage ? imageIndex % 2 === 1 : false;
+  if (hasImage) imageIndex += 1;
+  return { block, background: backgrounds[index] ?? 'background', imageLeft };
+});
+---
+
+{entries.length > 0 && (
+  embedded ? (
+    <div class="flex flex-col gap-8">
+      {entries.map((entry) =>
+        entry.block.kind === 'text-group' ? (
+          <section class="min-w-0">
+            <ContentTextGroup sections={entry.block.sections} />
+          </section>
+        ) : (
+          <section id={entry.block.id} class="min-w-0">
+            <ContentSectionBody section={entry.block} imageLeft={entry.imageLeft} embedded />
+          </section>
+        ),
+      )}
+    </div>
+  ) : (
+    entries.map((entry) => (
+      <Section
+        id={entry.block.kind === 'text-group' ? undefined : entry.block.id}
+        background={entry.background}
+        spacing="both"
+      >
+        <Container>
+          {entry.block.kind === 'text-group' ? (
+            <ContentTextGroup sections={entry.block.sections} />
+          ) : (
+            <ContentSectionBody
+              section={entry.block}
+              imageLeft={entry.imageLeft}
+              mediaSlot={hasMentor && entry.block.id === mentorAfterId}
+            >
+              {hasMentor && entry.block.id === mentorAfterId && (
+                <slot name="mentor" slot="media" />
+              )}
+            </ContentSectionBody>
+          )}
+        </Container>
+      </Section>
+    ))
+  )
+)}

@@ -649,6 +649,7 @@ function checkJsonLd(page) {
   }
 
   const faqPages = entities.filter((entity) => typeList(entity).includes('FAQPage'));
+  const bodyText = normalizeText(page.body);
   for (const faq of faqPages) {
     const items = Array.isArray(faq.mainEntity)
       ? faq.mainEntity
@@ -671,7 +672,7 @@ function checkJsonLd(page) {
         'JSON-LD',
         route,
         'jsonld.FAQPage.question',
-        question.length > 0 && page.body.includes(question),
+        question.length > 0 && bodyText.includes(question),
         `вопрос FAQPage не найден в видимом HTML: «${question.slice(0, 80)}»`,
       );
       const answer = normalizeText(String(item?.acceptedAnswer?.text ?? ''));
@@ -679,7 +680,7 @@ function checkJsonLd(page) {
         'JSON-LD',
         route,
         'jsonld.FAQPage.answer',
-        answer.length > 0 && page.body.includes(answer),
+        answer.length > 0 && bodyText.includes(answer),
         `ответ FAQPage не найден в видимом HTML для вопроса «${question.slice(0, 80)}»`,
       );
     }

@@ -1,0 +1,27 @@
+---
+import type { ContentSection } from '@/shared/api/content/types';
+import ContentCards from './ContentCards.astro';
+import ContentCompare from './ContentCompare.astro';
+import ContentFaq from './ContentFaq.astro';
+import ContentSteps from './ContentSteps.astro';
+import ContentText from './ContentText.astro';
+
+interface Props {
+  section: ContentSection;
+  imageLeft?: boolean;
+  embedded?: boolean;
+  mediaSlot?: boolean;
+}
+
+const { section, imageLeft = false, embedded = false, mediaSlot = false } = Astro.props;
+---
+
+{section.kind === 'text' && (
+  <ContentText section={section} imageLeft={imageLeft} embedded={embedded} mediaSlot={mediaSlot}>
+    {mediaSlot && <slot name="media" slot="media" />}
+  </ContentText>
+)}
+{section.kind === 'cards' && <ContentCards section={section} embedded={embedded} />}
+{section.kind === 'steps' && <ContentSteps section={section} embedded={embedded} />}
+{section.kind === 'compare' && <ContentCompare section={section} embedded={embedded} />}
+{section.kind === 'faq' && <ContentFaq section={section} embedded={embedded} />}

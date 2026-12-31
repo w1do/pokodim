@@ -4,6 +4,7 @@ import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
 import { coursePath, routes } from '@/shared/config/routes';
 import { absoluteUrl } from '@/shared/config/site';
+import { mergeFaqQuestions, sectionFaqQuestions } from '@/shared/lib/content-sections';
 import { breadcrumbSchema, courseSchema, faqPageSchema } from '@/shared/seo/jsonld';
 import { ogImagePathForRoute } from '@/shared/seo/og';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
@@ -11,6 +12,7 @@ import CourseHero from '@/widgets/course-hero/CourseHero.astro';
 import CourseInfoSection from '@/widgets/course-info-section/CourseInfoSection.astro';
 import CourseInstructorsSection from '@/widgets/course-instructors-section/CourseInstructorsSection.astro';
 import CourseProgramSection from '@/widgets/course-program-section/CourseProgramSection.astro';
+import ContentSections from '@/widgets/content-sections/ContentSections.astro';
 import CourseReviewsSection from '@/widgets/course-reviews-section/CourseReviewsSection.astro';
 import RelatedCoursesSection from '@/widgets/related-courses-section/RelatedCoursesSection.astro';
 
@@ -56,10 +58,11 @@ const sameCategoryCourses = otherCourses.filter((item) =>
 );
 const restCourses = otherCourses.filter((item) => !sameCategoryCourses.includes(item));
 const relatedCourses = [...sameCategoryCourses, ...restCourses].slice(0, 3);
+const courseFaq = mergeFaqQuestions(course.faq, sectionFaqQuestions(course.sections));
 const jsonLd = [
   breadcrumbSchema(breadcrumbs, path),
   courseSchema(course, site, absoluteUrl(routes.home)),
-  ...(course.faq.length > 0 ? [faqPageSchema(course.faq)] : []),
+  ...(courseFaq.length > 0 ? [faqPageSchema(courseFaq)] : []),
 ];
 ---
 
@@ -70,32 +73,47 @@ const jsonLd = [
   ogImageAlt={course.title}
   jsonLd={jsonLd}
   site={site}
-  categories={categories}
 >
   <PageHero
     title={course.title}
+    titleAccent={course.titleAccent}
     lead={course.summary}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
   />
   <CourseHero course={course} plan={plan} ui={ui}>
-    <div class="flex flex-col items-start gap-5">
+    <div class="flex flex-col gap-6">
       {category && (
-        <span class="inline-flex rounded-[30px] bg-[#f3f5f4] px-6 py-2.5 text-base font-medium leading-6 text-foreground">
+        <span class="badge badge--soft self-start">
+          <img
+            src={category.icon}
+            alt=""
+            width={24}
+            height={24}
+            loading="lazy"
+            decoding="async"
+            class="size-6"
+          />
           {category.title}
         </span>
       )}
-      <h2 class="text-[28px] font-semibold leading-[1.21] tracking-tight text-foreground md:text-[36px]">
-        {course.title}
-      </h2>
+      <CourseTabsNav items={tabs} ariaLabel={ui.tabsLabel} />
     </div>
-    <CourseTabsNav items={tabs} ariaLabel={ui.tabsLabel} class="mt-8" />
-    <div class="mt-[50px] flex flex-col gap-[60px]">
-      <CourseInfoSection id="info" heading={ui.descriptionTitle} course={course} ui={ui} />
-      <CourseProgramSection id="program" heading={ui.programTitle} course={course} ui={ui} />
+    <div class="mt-10 flex flex-col gap-16 lg:mt-14 lg:gap-20">
+      <CourseInfoSection id="info" heading={ui.descriptionTitle} course={course} ui={ui}>
+        <ContentSections sections={course.sections} embedded before="card" after="card" />
+      </CourseInfoSection>
+      <CourseProgramSection
+        id="program"
+        heading={course.programTitle ?? ui.programTitle}
+        lead={course.programLead}
+        course={course}
+        ui={ui}
+      />
       <CourseInstructorsSection
         id="instructors"
         heading={ui.tabInstructors}
+        lead={course.instructorLead}
         ui={ui}
         mentors={courseMentors}
       />

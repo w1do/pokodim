@@ -2,15 +2,17 @@
 import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
 import { routes } from '@/shared/config/routes';
-import { breadcrumbSchema, pricingServiceSchema } from '@/shared/seo/jsonld';
+import { sectionFaqQuestions, splitFinalCta } from '@/shared/lib/content-sections';
+import { breadcrumbSchema, faqPageSchema, pricingServiceSchema } from '@/shared/seo/jsonld';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
+import ContentSections from '@/widgets/content-sections/ContentSections.astro';
+import CtaSection from '@/widgets/cta-section/CtaSection.astro';
 import PricingSection from '@/widgets/pricing-section/PricingSection.astro';
 
 const repository = getContentRepository();
-const [site, pages, categories, pricing] = await Promise.all([
+const [site, pages, pricing] = await Promise.all([
   repository.getSite(),
   repository.listPages(),
-  repository.listCategories(),
   repository.listPricing(),
 ]);
 const page = pages.find((item) => item.route === routes.pricing);
@@ -22,11 +24,13 @@ const breadcrumbs = [
   { label: ui.homeLabel, href: routes.home },
   { label: page.hero.eyebrow ?? page.hero.title },
 ];
+const pageFaq = sectionFaqQuestions(page.sections);
+const { body: bodySections, cta: finalCta } = splitFinalCta(page.sections);
 const jsonLd = [
   breadcrumbSchema(breadcrumbs, routes.pricing),
   pricingServiceSchema(pricing, site, routes.pricing, page.hero.title),
+  ...(pageFaq.length > 0 ? [faqPageSchema(pageFaq)] : []),
 ];
-const details = page.sections?.find((section) => section.id === 'pricing-details');
 ---
 
 <PageLayout
@@ -36,13 +40,27 @@ const details = page.sections?.find((section) => section.id === 'pricing-details
   ogImageAlt={page.hero.title}
   jsonLd={jsonLd}
   site={site}
-  categories={categories}
 >
   <PageHero
     title={page.hero.title}
+    titleAccent={page.hero.titleAccent}
     lead={page.hero.lead}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
   />
-  <PricingSection plans={pricing} featuresTitle={details?.title} ui={ui} />
+  <PricingSection
+    plans={pricing}
+    ui={ui}
+    background="card"
+  />
+  <ContentSections sections={bodySections} before="card" after="card" />
+  {finalCta?.cta && (
+    <CtaSection
+      heading={finalCta.title}
+      text={finalCta.paragraphs.map((block) => block.html).join('')}
+      primaryLabel={finalCta.cta.label}
+      primaryHref={finalCta.cta.href}
+      background="card"
+    />
+  )}
 </PageLayout>

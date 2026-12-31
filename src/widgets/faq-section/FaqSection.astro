@@ -1,23 +1,141 @@
 ---
-import type { FaqItem } from '@/shared/api/content/types';
+import type { FaqQuestion, ImageRef, SectionHeading, UiCopy } from '@/shared/api/content/types';
+import { routes } from '@/shared/config/routes';
 import FaqAccordion from '@/features/faq-accordion/FaqAccordion.astro';
 import Container from '@/shared/ui/container/Container.astro';
 import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+type SectionBackground = 'background' | 'card' | 'stage';
 
 interface Props {
-  heading: string;
-  items: FaqItem[];
+  heading?: SectionHeading;
+  items: FaqQuestion[];
   openFirst?: boolean;
+  background?: SectionBackground;
+  ui?: UiCopy;
+  action?: { label: string; href: string };
+  image?: ImageRef;
 }
 
-const { heading, items, openFirst = false } = Astro.props;
+const { heading, items, openFirst = false, background, ui, action, image } = Astro.props;
+const resolvedAction = action ?? (ui ? { label: ui.readFaq, href: routes.faq } : undefined);
+const listLabel = heading?.title ?? ui?.faqTitle;
+const spacing = background === 'card' || background === 'stage' ? 'both' : 'default';
+
+interface FaqGroup {
+  title: string;
+  anchor: string;
+  items: FaqQuestion[];
+}
+
+const hasGroup = items.some((item) => Boolean(item.group));
+const hasHumanCategory = items.some(
+  (item) => Boolean(item.category) && !/^[a-z0-9-]+$/.test(item.category ?? ''),
+);
+const grouped = hasGroup || hasHumanCategory;
+const groups: FaqGroup[] = [];
+const ungrouped: FaqQuestion[] = [];
+if (grouped) {
+  for (const item of items) {
+    const title = item.group ?? (hasHumanCategory ? item.category : undefined);
+    if (!title) {
+      ungrouped.push(item);
+      continue;
+    }
+    let group = groups.find((entry) => entry.title === title);
+    if (!group) {
+      group = { title, anchor: `faq-group-${groups.length + 1}`, items: [] };
+      groups.push(group);
+    }
+    group.items.push(item);
+  }
+}
 ---
 
-<Section>
+<Section background={background} spacing={spacing}>
   <Container>
-    <div class="mx-auto flex w-full max-w-[1080px] flex-col items-center">
-      <h2 class="sr-only">{heading}</h2>
-      <FaqAccordion items={items} ariaLabel={heading} openFirst={openFirst} class="w-full" />
+    <div class="grid grid-cols-1 gap-x-[86.4px] gap-y-10 lg:grid-cols-[5fr_7fr]">
+      <div class="flex flex-col gap-3 lg:sticky lg:top-[172px] lg:self-start">
+        {heading && (
+          <SectionHeader
+            eyebrow={heading.eyebrow}
+            title={heading.title}
+            titleAccent={heading.titleAccent}
+            titleNowrap={heading.titleNowrap}
+            lead={heading.lead}
+            align="left"
+            class="mb-0 [&>h2]:max-w-[11ch]"
+          />
+        )}
+        {resolvedAction && (
+          <a href={resolvedAction.href} class="btn-link-arrow">
+            {resolvedAction.label}
+          </a>
+        )}
+        {image && (
+          <div class="custom-stage relative hidden aspect-[1.72] w-full overflow-hidden lg:block">
+            <img
+              src={image.src}
+              alt=""
+              width={image.width}
+              height={image.height}
+              loading="lazy"
+              decoding="async"
+              class="absolute left-1/2 top-[8.75%] w-[41%] max-w-none -translate-x-1/2"
+            />
+          </div>
+        )}
+      </div>
+      {grouped ? (
+        <div class="flex min-w-0 flex-col gap-8">
+          {groups.length > 0 && (
+            <nav aria-label={listLabel} class="flex flex-wrap gap-2">
+              {groups.map((group) => (
+                <a href={`#${group.anchor}`} class="custom-pill">
+                  {group.title}
+                </a>
+              ))}
+            </nav>
+          )}
+          {groups.map((group, index) => (
+            <div class="flex min-w-0 flex-col gap-4">
+              <h2
+                id={group.anchor}
+                class="font-display text-[clamp(1.5rem,1.2rem+1vw,2rem)] font-normal leading-[1.1] tracking-[-0.04em] text-foreground"
+              >
+                {group.title}
+              </h2>
+              <FaqAccordion
+                items={group.items}
+                ariaLabel={group.title}
+                name="faq"
+                openFirst={openFirst && index === 0}
+                headingLevel="h3"
+                class="w-full"
+              />
+            </div>
+          ))}
+          {ungrouped.length > 0 && (
+            <FaqAccordion
+              items={ungrouped}
+              ariaLabel={listLabel}
+              name="faq"
+              headingLevel="h3"
+              class="w-full"
+            />
+          )}
+        </div>
+      ) : (
+        <FaqAccordion
+          items={items}
+          ariaLabel={listLabel}
+          name="faq"
+          openFirst={openFirst}
+          headingLevel="h3"
+          class="w-full"
+        />
+      )}
     </div>
   </Container>
 </Section>

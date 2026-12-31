@@ -14,6 +14,7 @@ interface Props {
   priceText?: string;
   pricePeriod?: string;
   priority?: boolean;
+  showSummary?: boolean;
   class?: string;
 }
 
@@ -26,6 +27,7 @@ const {
   priceText,
   pricePeriod = ui.perMonth,
   priority = false,
+  showSummary = false,
   class: className,
 } = Astro.props;
 const Heading = headingLevel;
@@ -46,71 +48,67 @@ const durationLabel = formatDuration(course.totalMinutes);
   data-course-card
   data-course-slug={course.slug}
   data-course-category={category?.slug}
-  class:list={[
-    'group flex h-full flex-col overflow-hidden rounded-[23px] border border-foreground/10 bg-card text-card-foreground transition duration-300 ease-out hover:border-[#d5ded7] hover:shadow-[0_10px_24px_rgb(0_0_0/0.06)]',
-    className,
-  ]}
+  class:list={['custom-card custom-card-link group flex h-full flex-col px-5 py-4', className]}
 >
-  <div class="overflow-hidden rounded-[20px]">
-    <a href={href} tabindex="-1" aria-hidden="true" class="block">
-      <div class="aspect-[414/236] w-full overflow-hidden">
-        <img
-          src={course.cover.src}
-          alt={course.cover.alt}
-          width={coverWidth}
-          height={coverHeight}
-          loading={priority ? 'eager' : 'lazy'}
-          fetchpriority={priority ? 'high' : undefined}
-          decoding="async"
-          class="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-        />
-      </div>
-    </a>
-  </div>
-  <div class="flex flex-1 flex-col px-5 pb-5 pt-[18px]">
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-[1.4] text-muted-foreground">
-      {category && (
-        <span class="max-w-full truncate font-medium text-primary">
-          {category.title}
-        </span>
-      )}
-      <span>{ui.levelLabels[course.level]}</span>
+  <a href={href} tabindex="-1" aria-hidden="true" class="block">
+    <div class="custom-media aspect-[4/3] w-full">
+      <img
+        src={course.cover.src}
+        alt={course.cover.alt}
+        width={coverWidth}
+        height={coverHeight}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : undefined}
+        decoding="async"
+      />
     </div>
-    <Heading class="mt-2 text-[24px] font-semibold leading-[30px] tracking-[-0.5px] text-foreground">
+  </a>
+  <div class="flex flex-1 flex-col pt-5">
+    {category && (
+      <span class="badge badge--soft max-w-full self-start whitespace-normal text-left leading-[1.3]">
+        {category.title}
+      </span>
+    )}
+    <Heading class="mt-4 text-[24px] font-semibold leading-[30px] tracking-[-0.01em] text-foreground">
       <a
         href={href}
-        class="rounded-[14px] transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+        class="inline-flex min-h-11 items-center -my-[7px] py-[7px] decoration-[1.5px] underline-offset-[0.2em] group-hover:underline focus-visible:underline"
       >
         {course.title}
       </a>
     </Heading>
-    <div class="mt-auto pt-5">
-      <div class="flex flex-wrap items-center justify-between gap-4 rounded-[14px] bg-secondary px-5 py-4">
-        <div class="flex min-w-0 flex-col gap-2">
-          {priceText && (
-            <p class="flex items-baseline gap-1.5">
-              <span class="text-[20px] font-bold leading-none text-foreground">{priceText}</span>
-              <span class="text-sm text-muted-foreground">{pricePeriod}</span>
-            </p>
-          )}
-          <ul class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-[1.4] text-foreground">
-            <li class="inline-flex items-center gap-1.5">
-              <Icon name="book" size={14} class="text-primary" />
-              <span>{lessonsLabel}</span>
-            </li>
-            <li class="inline-flex items-center gap-1.5">
-              <Icon name="clock" size={14} class="text-primary" />
-              <span>{durationLabel}</span>
-            </li>
-          </ul>
-          {hasFreeLesson && (
-            <p class="text-sm font-medium leading-snug text-primary">{ui.firstLessonFree}</p>
-          )}
-        </div>
-        <LinkButton href={href} size="sm" class="shrink-0">
-          {ctaLabel}
-        </LinkButton>
-      </div>
+    {showSummary && (
+      <p class="mt-3 text-[16px] leading-[1.55] text-soft">{course.summary}</p>
+    )}
+    <ul class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-base leading-[1.4] text-soft">
+      <li class="inline-flex items-center gap-1.5">
+        <Icon name="book" size={18} class="text-primary-ink" />
+        <span>{lessonsLabel}</span>
+      </li>
+      <li class="inline-flex items-center gap-1.5">
+        <Icon name="clock" size={18} class="text-primary-ink" />
+        <span>{durationLabel}</span>
+      </li>
+      <li>{ui.levelLabels[course.level]}</li>
+    </ul>
+    {hasFreeLesson && (
+      <p class="mt-3 inline-flex items-center gap-1.5 text-base font-semibold leading-[1.4] text-primary-ink">
+        <Icon name="check-circle" size={18} />
+        <span>{ui.firstLessonFree}</span>
+      </p>
+    )}
+    <div class="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-6">
+      {priceText ? (
+        <p class="flex items-baseline gap-1.5">
+          <span class="text-base font-semibold leading-[1.4] text-foreground">{priceText}</span>
+          <span class="text-base leading-[1.4] text-soft">{pricePeriod}</span>
+        </p>
+      ) : (
+        <span />
+      )}
+      <LinkButton href={href} size="md" arrow class="shrink-0">
+        {ctaLabel}
+      </LinkButton>
     </div>
   </div>
 </article>

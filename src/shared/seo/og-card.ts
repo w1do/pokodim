@@ -4,7 +4,7 @@ const CARD_X = 56;
 const CARD_Y = 56;
 const CARD_WIDTH = 1088;
 const CARD_HEIGHT = 518;
-const CARD_RADIUS = 36;
+const CARD_RADIUS = 42;
 const CONTENT_X = 112;
 const CONTENT_WIDTH = 976;
 const BRAND_SIZE = 30;
@@ -20,14 +20,14 @@ const DOMAIN_SIZE = 22;
 const FONT_FAMILY = 'DejaVu Sans, Arial, sans-serif';
 
 const COLORS = {
-  background: '#f0fbf8',
-  backgroundSoft: '#edf7f2',
-  foreground: '#111111',
-  muted: '#555555',
-  primary: '#56755e',
-  accent: '#618169',
+  background: '#f7f5ff',
+  scene: '#e7e3ff',
+  foreground: '#16132b',
+  muted: '#56516e',
+  primary: '#6754e9',
+  accent: '#ffbd14',
   card: '#ffffff',
-  border: '#e5e5e5',
+  border: '#e2ddf5',
 } as const;
 
 export type OgCardContent = {
@@ -187,33 +187,33 @@ export function renderOgCardSvg({ title, subtitle, brand, domain }: OgCardConten
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
   <defs>
-    <radialGradient id="og-mint" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="${COLORS.accent}" stop-opacity="0.26"/>
+    <radialGradient id="og-accent" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="${COLORS.accent}" stop-opacity="0.34"/>
       <stop offset="100%" stop-color="${COLORS.accent}" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="og-soft" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="${COLORS.card}" stop-opacity="0.92"/>
-      <stop offset="100%" stop-color="${COLORS.card}" stop-opacity="0"/>
+    <radialGradient id="og-scene" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="${COLORS.scene}" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="${COLORS.scene}" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="og-card" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="${COLORS.card}"/>
-      <stop offset="100%" stop-color="${COLORS.backgroundSoft}"/>
+      <stop offset="100%" stop-color="${COLORS.background}"/>
     </linearGradient>
   </defs>
   <rect width="${WIDTH}" height="${HEIGHT}" fill="${COLORS.background}"/>
-  <g fill="none" stroke="${COLORS.accent}" stroke-opacity="0.14" stroke-width="2">
+  <g fill="none" stroke="${COLORS.primary}" stroke-opacity="0.16" stroke-width="2">
     <path d="M-40 520 C 260 360 620 250 1240 190"/>
     <path d="M-40 600 C 300 440 700 330 1240 280"/>
     <path d="M120 680 C 420 520 780 430 1240 400"/>
     <path d="M400 680 C 640 560 900 500 1240 490"/>
   </g>
-  <circle cx="1120" cy="30" r="380" fill="url(#og-mint)"/>
-  <circle cx="40" cy="620" r="340" fill="url(#og-soft)"/>
+  <circle cx="1120" cy="30" r="380" fill="url(#og-accent)"/>
+  <circle cx="40" cy="620" r="340" fill="url(#og-scene)"/>
   <rect x="${CARD_X}" y="${CARD_Y}" width="${CARD_WIDTH}" height="${CARD_HEIGHT}" rx="${CARD_RADIUS}" fill="url(#og-card)" stroke="${COLORS.border}" stroke-width="2"/>
   <rect x="${CONTENT_X}" y="92" width="44" height="44" rx="14" fill="${COLORS.primary}"/>
   <text x="${CONTENT_X + 22}" y="124" text-anchor="middle" font-family="${FONT_FAMILY}" font-size="26" font-weight="700" fill="${COLORS.card}">П</text>
   <text x="${CONTENT_X + 58}" y="125" font-family="${FONT_FAMILY}" font-size="${BRAND_SIZE}" font-weight="700" fill="${COLORS.foreground}">${escapeXml(safeBrand)}</text>
-  <rect x="${CONTENT_X}" y="${ACCENT_Y}" width="64" height="8" rx="4" fill="${COLORS.primary}"/>
+  <rect x="${CONTENT_X}" y="${ACCENT_Y}" width="64" height="8" rx="4" fill="${COLORS.accent}"/>
   ${titleMarkup}
   ${subtitleMarkup}
   <circle cx="${CONTENT_X + 6}" cy="${DOMAIN_BASELINE - 7}" r="5" fill="${COLORS.primary}"/>

@@ -2,10 +2,9 @@
 import type { Course, CtaLink, Review, UiCopy } from '@/shared/api/content/types';
 import ReviewCard from '@/entities/review-card';
 import Container from '@/shared/ui/container/Container.astro';
-import Icon from '@/shared/ui/icon/Icon.astro';
+import Eyebrow from '@/shared/ui/eyebrow/Eyebrow.astro';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import Section from '@/shared/ui/section/Section.astro';
-import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 
 interface Props {
   eyebrow?: string;
@@ -21,205 +20,104 @@ interface Props {
 
 const { eyebrow, heading, lead, text, cta, secondary, reviews, courses, ui } = Astro.props;
 const courseTitles = new Map(courses.map((course) => [course.slug, course.title]));
+const hasReviews = reviews.length > 0;
 const hasDraft = reviews.some((review) => review.verification === 'draft');
 ---
 
-<Section spacing="bottom">
-  <Container class="flex flex-col">
-    <SectionHeader
-      eyebrow={eyebrow}
-      title={heading}
-      lead={lead}
-      class={reviews.length > 0 && hasDraft ? 'mb-4' : 'mb-[30px]'}
-    />
-    {reviews.length > 0 && hasDraft && (
-      <p class="mx-auto mb-[30px] max-w-3xl text-center text-base leading-[28px] text-muted-foreground">
-        {ui.reviewsExampleNote}
-      </p>
-    )}
-  </Container>
-  {reviews.length > 0 ? (
-    <>
-      <div
-        data-review-rail
-        role="region"
-        tabindex="0"
-        aria-label={heading}
-        class="reviews-rail scroll-rail flex snap-x snap-mandatory items-stretch gap-[30px] overflow-x-auto pb-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-      >
-        {reviews.map((review) => (
-          <div data-review-item class="w-[min(438px,calc(100vw-44px))] shrink-0 snap-start">
-            <ReviewCard
-              review={review}
-              courseTitle={courseTitles.get(review.courseSlug) ?? ''}
-              ui={ui}
-            />
-          </div>
-        ))}
-      </div>
-      <div class="mt-[50px] flex justify-center">
-        <div
-          data-review-controls
-          hidden
-          class="flex h-[50px] w-[225px] items-center justify-between rounded-full border border-[rgb(17_17_17/0.1)] px-5"
-        >
-          <button
-            type="button"
-            data-review-prev
-            aria-label={ui.reviewPrevLabel}
-            class="group inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed"
-          >
-            <span class="flex size-7 items-center justify-center rounded-full border border-[rgb(17_17_17/0.1)] text-foreground transition-colors group-enabled:group-hover:border-primary group-enabled:group-hover:bg-primary group-enabled:group-hover:text-primary-foreground group-disabled:opacity-40">
-              <Icon name="chevron-right" size={14} class="rotate-180" />
-            </span>
-          </button>
-          <span data-review-dots aria-hidden="true" class="flex items-center gap-2"></span>
-          <button
-            type="button"
-            data-review-next
-            aria-label={ui.reviewNextLabel}
-            class="group inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed"
-          >
-            <span class="flex size-7 items-center justify-center rounded-full border border-[rgb(17_17_17/0.1)] text-foreground transition-colors group-enabled:group-hover:border-primary group-enabled:group-hover:bg-primary group-enabled:group-hover:text-primary-foreground group-disabled:opacity-40">
-              <Icon name="chevron-right" size={14} />
-            </span>
-          </button>
-        </div>
-      </div>
-    </>
-  ) : (
-    <Container class="flex flex-col">
-      <div class="flex flex-col items-center gap-6 rounded-[23px] bg-secondary p-[30px] text-center">
-        <p class="max-w-3xl text-[18px] leading-[28px] text-muted-foreground">{text}</p>
-        {(cta || secondary) && (
-          <div class="flex flex-wrap items-center justify-center gap-3">
-            {cta && (
-              <LinkButton href={cta.href} size="pill" arrow>
-                {cta.label}
-              </LinkButton>
-            )}
-            {secondary && (
-              <LinkButton href={secondary.href} variant="outline" size="pill">
-                {secondary.label}
-              </LinkButton>
-            )}
-          </div>
+<Section background="background" spacing="both">
+  <Container>
+    <div class="grid gap-10 xl:grid-cols-[4fr_8fr] xl:items-start xl:gap-12">
+      <div class="flex flex-col items-start gap-4 xl:sticky xl:top-[172px]">
+        {eyebrow && <Eyebrow text={eyebrow} />}
+        <h2 class="font-display text-[clamp(2rem,1.35rem+2vw,3.15rem)] font-normal leading-[1.04] tracking-[-0.045em] text-balance text-foreground">
+          {heading}
+        </h2>
+        {lead && <p class="type-lead-sm max-w-md text-soft">{lead}</p>}
+        {hasReviews && hasDraft && (
+          <p class="text-base leading-[1.55] text-soft">{ui.reviewsExampleNote}</p>
         )}
       </div>
-    </Container>
-  )}
+      {hasReviews ? (
+        <div
+          data-review-rail
+          data-review-label={heading}
+          role="region"
+          tabindex="0"
+          aria-label={heading}
+          class="scroll-rail -mx-5 flex snap-x snap-mandatory items-start gap-5 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0"
+        >
+          {reviews.map((review) => (
+            <div class="w-[84%] flex-none snap-start md:w-auto md:even:pt-20">
+              <ReviewCard
+                review={review}
+                courseTitle={courseTitles.get(review.courseSlug) ?? ''}
+                ui={ui}
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div data-anim="fade-up" class="custom-card flex flex-col items-start gap-5 p-6 md:p-9">
+          <span class="flex size-11 items-center justify-center rounded-full bg-stage">
+            <img
+              src="/assets/icons/chat.svg"
+              alt=""
+              aria-hidden="true"
+              width="24"
+              height="24"
+              loading="lazy"
+              decoding="async"
+              class="size-6"
+            />
+          </span>
+          <div class="flex flex-col gap-2">
+            <h3 class="text-xl font-semibold leading-[1.2] text-foreground">
+              {ui.reviewsEmptyTitle}
+            </h3>
+            <p class="text-[17px] leading-[1.6] text-soft">{text}</p>
+          </div>
+          {(cta || secondary) && (
+            <div class="flex flex-wrap items-center gap-3">
+              {cta && (
+                <LinkButton href={cta.href} size="pill" arrow>
+                  {cta.label}
+                </LinkButton>
+              )}
+              {secondary && (
+                <LinkButton href={secondary.href} variant="outline" size="pill">
+                  {secondary.label}
+                </LinkButton>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  </Container>
 </Section>
 
-<style>
-  .reviews-rail {
-    --review-card-width: min(438px, calc(100vw - 44px));
-    padding-inline: calc((100% - var(--review-card-width)) / 2);
-    scroll-padding-inline: calc((100% - var(--review-card-width)) / 2);
-  }
-
-  @media (min-width: 1000px) {
-    .reviews-rail {
-      padding-inline: calc((100% - 906px) / 2);
-      scroll-padding-inline: calc((100% - 906px) / 2);
-    }
-  }
-</style>
-
 <script>
-  const rail = document.querySelector<HTMLElement>('[data-review-rail]');
-  const controls = document.querySelector<HTMLElement>('[data-review-controls]');
-  if (rail && controls) {
-    const items = rail.querySelectorAll<HTMLElement>('[data-review-item]');
-    const prev = controls.querySelector<HTMLButtonElement>('[data-review-prev]');
-    const next = controls.querySelector<HTMLButtonElement>('[data-review-next]');
-    const dots = controls.querySelector<HTMLElement>('[data-review-dots]');
-    const firstItem = items[0];
-    if (items.length > 0 && firstItem && prev && next && dots) {
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const wideLayout = window.matchMedia('(min-width: 1000px)');
-      let step = 0;
-      let positionCount = 1;
-      let currentIndex = 0;
-      let isWide = wideLayout.matches;
-
-      const measureStep = () => {
-        const gap = Number.parseFloat(getComputedStyle(rail).columnGap) || 0;
-        step = firstItem.getBoundingClientRect().width + gap;
-      };
-
-      const maxScroll = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
-
-      const activeIndex = () => {
-        if (step <= 0) return 0;
-        const index = Math.round(rail.scrollLeft / step);
-        return Math.min(positionCount - 1, Math.max(0, index));
-      };
-
-      const syncControls = () => {
-        currentIndex = activeIndex();
-        prev.disabled = rail.scrollLeft <= 1;
-        next.disabled = rail.scrollLeft >= maxScroll() - 1;
-        Array.from(dots.children).forEach((dot, index) => {
-          dot.classList.toggle('bg-primary', index === currentIndex);
-          dot.classList.toggle('bg-foreground/10', index !== currentIndex);
-        });
-      };
-
-      const buildDots = () => {
-        positionCount = step > 0 ? Math.round(maxScroll() / step) + 1 : 1;
-        dots.replaceChildren(
-          ...Array.from({ length: positionCount }, () => {
-            const dot = document.createElement('span');
-            dot.className = 'size-[7px] rounded-full bg-foreground/10 transition-colors';
-            return dot;
-          }),
-        );
-      };
-
-      const scrollToIndex = (index: number, behavior: ScrollBehavior) => {
-        const target = Math.min(positionCount - 1, Math.max(0, index));
-        rail.scrollTo({ left: target * step, behavior });
-      };
-
-      const layout = () => {
-        measureStep();
-        buildDots();
-      };
-
-      const startIndex = () => (wideLayout.matches ? Math.round((positionCount - 1) / 2) : 0);
-
-      layout();
-      currentIndex = startIndex();
-      scrollToIndex(currentIndex, 'auto');
-      syncControls();
-      controls.hidden = false;
-
-      prev.addEventListener('click', () => {
-        scrollToIndex(activeIndex() - 1, reduceMotion.matches ? 'auto' : 'smooth');
-      });
-      next.addEventListener('click', () => {
-        scrollToIndex(activeIndex() + 1, reduceMotion.matches ? 'auto' : 'smooth');
-      });
-      rail.addEventListener('scroll', syncControls, { passive: true });
-
-      let resizeTimer = 0;
-      window.addEventListener('resize', () => {
-        window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(() => {
-          const nextWide = wideLayout.matches;
-          if (nextWide !== isWide) {
-            isWide = nextWide;
-            layout();
-            currentIndex = startIndex();
-          } else {
-            const ratio = positionCount > 1 ? currentIndex / (positionCount - 1) : 0;
-            layout();
-            currentIndex = Math.round(ratio * (positionCount - 1));
-          }
-          scrollToIndex(currentIndex, 'auto');
-          syncControls();
-        }, 150);
-      });
+  const rails = Array.from(document.querySelectorAll<HTMLElement>('[data-review-rail]'));
+  const syncRail = (rail: HTMLElement) => {
+    const scrollable = rail.scrollWidth > rail.clientWidth + 1;
+    if (scrollable) {
+      rail.setAttribute('role', 'region');
+      rail.setAttribute('tabindex', '0');
+      const label = rail.dataset.reviewLabel;
+      if (label) rail.setAttribute('aria-label', label);
+    } else {
+      rail.removeAttribute('role');
+      rail.removeAttribute('tabindex');
+      rail.removeAttribute('aria-label');
     }
-  }
+  };
+  const syncAll = () => {
+    for (const rail of rails) syncRail(rail);
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncAll, { once: true });
+  } else syncAll();
+  window.addEventListener('resize', syncAll);
+  const regions = new ResizeObserver(syncAll);
+  for (const rail of rails) regions.observe(rail);
 </script>

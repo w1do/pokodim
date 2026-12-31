@@ -2,22 +2,18 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { ComponentProps } from 'react';
 import { cn } from '@/shared/lib/cn';
 
-export const badgeVariants = cva(
-  'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold leading-none',
-  {
-    variants: {
-      variant: {
-        soft: 'bg-accent text-accent-foreground',
-        outline: 'border border-border bg-card text-muted-foreground',
-        highlight: 'bg-highlight text-highlight-foreground',
-        accent: 'bg-accent text-accent-foreground',
-      },
-    },
-    defaultVariants: {
-      variant: 'soft',
+export const badgeVariants = cva('badge', {
+  variants: {
+    variant: {
+      soft: 'badge--soft',
+      accent: 'badge--accent',
+      ink: 'badge--ink',
     },
   },
-);
+  defaultVariants: {
+    variant: 'soft',
+  },
+});
 
 type BadgeVariantProps = VariantProps<typeof badgeVariants>;
 

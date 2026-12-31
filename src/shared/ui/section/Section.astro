@@ -3,34 +3,35 @@ interface Props {
   as?: 'div' | 'section' | 'article' | 'aside' | 'header' | 'footer';
   id?: string;
   class?: string;
-  tone?: 'default' | 'muted' | 'ink' | 'none';
-  spacing?: 'default' | 'tight' | 'top' | 'bottom' | 'none';
+  background?: 'background' | 'card' | 'stage' | 'ink' | 'hot';
+  spacing?: 'default' | 'both';
 }
 
 const {
   as: Tag = 'section',
   id,
   class: className,
-  tone = 'default',
+  background = 'background',
   spacing = 'default',
 } = Astro.props;
 
-const toneClasses = {
-  default: 'bg-background text-foreground',
-  muted: 'bg-mint-soft text-foreground',
-  ink: 'bg-band text-primary-foreground',
-  none: '',
-};
+const backgroundClasses = {
+  background: 'bg-background text-foreground',
+  card: 'bg-card text-foreground',
+  stage: 'bg-stage text-foreground',
+  ink: 'bg-ink text-on-ink on-ink',
+  hot: 'bg-hot text-accent-foreground on-hot',
+} as const;
 
 const spacingClasses = {
-  default: 'section-pad',
-  tight: 'py-[clamp(2.5rem,2rem+2vw,4rem)]',
-  top: 'section-pad-top',
-  bottom: 'section-pad-bottom',
-  none: '',
-};
+  default: '',
+  both: 'custom-section--top',
+} as const;
 ---
 
-<Tag id={id} class:list={[toneClasses[tone], spacingClasses[spacing], className]}>
+<Tag
+  id={id}
+  class:list={['custom-section', backgroundClasses[background], spacingClasses[spacing], className]}
+>
   <slot />
 </Tag>

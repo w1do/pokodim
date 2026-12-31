@@ -1,7 +1,7 @@
 import type {
   Course,
   CourseLevel,
-  FaqItem,
+  FaqQuestion,
   Mentor,
   PricingPlan,
   SiteSettings,
@@ -32,7 +32,7 @@ const ORGANIZATION_LOGO = {
 function plainText(value: string): string {
   return value
     .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
+    .replace(/[ \t\n\r\f\v]+/g, ' ')
     .trim();
 }
 
@@ -150,7 +150,7 @@ export function itemListSchema(courses: Course[], siteName: string): JsonLd {
   };
 }
 
-export function faqPageSchema(faqs: FaqItem[]): JsonLd {
+export function faqPageSchema(faqs: FaqQuestion[]): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

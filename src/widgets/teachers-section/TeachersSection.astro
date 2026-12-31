@@ -10,33 +10,51 @@ import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 interface Props {
   eyebrow?: string;
   heading: string;
+  titleNowrap?: string;
   lead?: string;
   cta?: CtaLink;
   mentors: Mentor[];
   ui: UiCopy;
 }
 
-const { eyebrow, heading, lead, cta, mentors, ui } = Astro.props;
+const { eyebrow, heading, titleNowrap, lead, cta, mentors, ui } = Astro.props;
 const mentor = mentors[0];
-const mentorHref = cta?.href ?? `${routes.mentors}#${mentor?.id ?? ''}`;
+const mentorHref = cta?.href ?? routes.mentors;
 ---
 
-<Section>
+<Section background="background" spacing="both">
   <Container class="flex flex-col">
-    <SectionHeader
-      eyebrow={eyebrow}
-      title={heading}
-      lead={lead}
-      titleNowrap="AI-инженер"
-      class="mb-6"
-    />
+    <SectionHeader eyebrow={eyebrow} title={heading} titleNowrap={titleNowrap} lead={lead} />
     {mentor ? (
-      <LeadMentorCard mentor={mentor} href={mentorHref} linkLabel={cta?.label} headingLevel="h3" />
+      <div class="mx-auto w-full max-w-[704px]" data-anim="fade-up">
+        <LeadMentorCard
+          mentor={mentor}
+          href={mentorHref}
+          linkLabel={cta?.label}
+          headingLevel="h3"
+          ui={ui}
+        />
+      </div>
     ) : (
-      <div class="mx-auto flex w-full max-w-[960px] flex-col items-center gap-6 rounded-[23px] border border-foreground/10 bg-card p-6 text-center text-card-foreground shadow-card md:p-10">
+      <div
+        class="custom-card mx-auto flex w-full max-w-[704px] flex-col items-center gap-5 p-6 text-center md:p-9"
+        data-anim="fade-up"
+      >
+        <span class="flex size-11 items-center justify-center rounded-full bg-stage">
+          <img
+            src="/assets/icons/user.svg"
+            alt=""
+            aria-hidden="true"
+            width="24"
+            height="24"
+            loading="lazy"
+            decoding="async"
+            class="size-6"
+          />
+        </span>
         <div class="flex flex-col gap-2">
-          <p class="text-lg font-semibold tracking-tight text-foreground">{ui.mentorsEmptyTitle}</p>
-          <p class="text-base leading-[28px] text-muted-foreground">{ui.mentorsEmptyText}</p>
+          <p class="text-lg font-semibold text-foreground">{ui.mentorsEmptyTitle}</p>
+          <p class="text-base leading-[1.6] text-soft">{ui.mentorsEmptyText}</p>
         </div>
         <LinkButton href={routes.mentors} size="pill" arrow>
           {ui.moreDetails}

@@ -2,37 +2,60 @@
 import type { Mentor, UiCopy } from '@/shared/api/content/types';
 import { routes } from '@/shared/config/routes';
 import { LeadMentorCard } from '@/entities/mentor-card';
+import { linkifyEmails } from '@/shared/lib/email';
+import Icon from '@/shared/ui/icon/Icon.astro';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 
 interface Props {
   id?: 'instructors';
   heading: string;
+  lead?: string;
   ui: UiCopy;
   mentors: Mentor[];
 }
 
-const { id = 'instructors', heading, ui, mentors } = Astro.props;
+const { id = 'instructors', heading, lead, ui, mentors } = Astro.props;
 const mentor = mentors[0];
 ---
 
-<section id={id} class="flex flex-col gap-5">
-  <h2 class="text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-[28px]">
-    {heading}
-  </h2>
+<section id={id} class="flex flex-col gap-8">
+  <div class="flex flex-col gap-8">
+    <h2 class="text-[clamp(1.75rem,1.2rem_+_2vw,3rem)] leading-[1.1] text-foreground text-balance">
+      {heading}
+    </h2>
+    {lead && (
+      <p
+        class="max-w-2xl text-[17px] leading-[1.6] text-soft [&_a]:font-medium [&_a]:text-primary-ink [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-primary"
+        set:html={linkifyEmails(lead)}
+      />
+    )}
+  </div>
   {mentor ? (
-    <LeadMentorCard
-      mentor={mentor}
-      href={`${routes.mentors}#${mentor.id}`}
-      headingLevel="h3"
-      showHighlights={false}
-    />
+    <div class="w-full max-w-[704px]">
+      <LeadMentorCard
+        mentor={mentor}
+        href={`${routes.mentors}#${mentor.id}`}
+        headingLevel="h3"
+        ui={ui}
+      />
+    </div>
   ) : (
-    <div class="flex flex-col items-start gap-4 rounded-[18px] bg-[#f3f5f4] p-6 md:px-10 md:py-[30px]">
+    <div
+      class="flex w-full max-w-[704px] flex-col items-start gap-4 rounded-xl border border-line bg-card p-6 md:p-9"
+    >
+      <span
+        aria-hidden="true"
+        class="flex size-11 items-center justify-center rounded-full bg-stage text-primary-ink"
+      >
+        <Icon name="user" size={22} />
+      </span>
       <div class="flex flex-col gap-2">
-        <p class="text-lg font-semibold tracking-tight text-foreground">{ui.mentorsEmptyTitle}</p>
-        <p class="text-base leading-relaxed text-muted-foreground">{ui.mentorsEmptyText}</p>
+        <p class="text-[19px] font-semibold leading-snug text-foreground">
+          {ui.mentorsEmptyTitle}
+        </p>
+        <p class="text-[17px] leading-[1.6] text-soft">{ui.mentorsEmptyText}</p>
       </div>
-      <LinkButton href={routes.mentors} variant="outline" size="md" arrow>
+      <LinkButton href={routes.mentors} variant="outline" arrow>
         {ui.moreDetails}
       </LinkButton>
     </div>

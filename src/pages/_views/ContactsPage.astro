@@ -2,29 +2,32 @@
 import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
 import { routes } from '@/shared/config/routes';
-import { breadcrumbSchema } from '@/shared/seo/jsonld';
+import { sectionFaqQuestions, splitFinalCta } from '@/shared/lib/content-sections';
+import { breadcrumbSchema, faqPageSchema } from '@/shared/seo/jsonld';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
-import ContactsContent from '@/widgets/contacts-content/ContactsContent.astro';
+import ContentSections from '@/widgets/content-sections/ContentSections.astro';
+import CtaSection from '@/widgets/cta-section/CtaSection.astro';
 
 const repository = getContentRepository();
-const [site, pages, categories] = await Promise.all([
+const [site, pages] = await Promise.all([
   repository.getSite(),
   repository.listPages(),
-  repository.listCategories(),
 ]);
 const page = pages.find((item) => item.route === routes.contacts);
 if (!page) {
   throw new Error(`В контент-слое нет страницы для маршрута ${routes.contacts}`);
 }
 const ui = site.ui;
-const channelsSection = page.sections?.find((section) => section.id === 'contacts-channels');
-const requisitesSection = page.sections?.find((section) => section.id === 'contacts-requisites');
-const helpSection = page.sections?.find((section) => section.id === 'contacts-help');
 const breadcrumbs = [
   { label: ui.homeLabel, href: routes.home },
   { label: page.hero.eyebrow ?? page.hero.title },
 ];
-const jsonLd = [breadcrumbSchema(breadcrumbs, routes.contacts)];
+const pageFaq = sectionFaqQuestions(page.sections);
+const { body: bodySections, cta: finalCta } = splitFinalCta(page.sections);
+const jsonLd = [
+  breadcrumbSchema(breadcrumbs, routes.contacts),
+  ...(pageFaq.length > 0 ? [faqPageSchema(pageFaq)] : []),
+];
 ---
 
 <PageLayout
@@ -34,26 +37,22 @@ const jsonLd = [breadcrumbSchema(breadcrumbs, routes.contacts)];
   ogImageAlt={page.hero.title}
   jsonLd={jsonLd}
   site={site}
-  categories={categories}
 >
   <PageHero
     title={page.hero.title}
+    titleAccent={page.hero.titleAccent}
     lead={page.hero.lead}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
   />
-  <ContactsContent
-    emails={site.contacts.emails}
-    telegram={site.contacts.telegram}
-    address={site.contacts.address}
-    legal={site.contacts.legal}
-    ui={ui}
-    channelsHeading={channelsSection?.title}
-    requisitesHeading={requisitesSection?.title}
-    helpHeading={helpSection?.title}
-    helpText={helpSection?.text}
-    channelsId={channelsSection?.id}
-    requisitesId={requisitesSection?.id}
-    helpId={helpSection?.id}
-  />
+  <ContentSections sections={bodySections} before="background" after="card" />
+  {finalCta?.cta && (
+    <CtaSection
+      heading={finalCta.title}
+      text={finalCta.paragraphs.map((block) => block.html).join('')}
+      primaryLabel={finalCta.cta.label}
+      primaryHref={finalCta.cta.href}
+      background="card"
+    />
+  )}
 </PageLayout>

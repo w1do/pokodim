@@ -8,7 +8,7 @@ interface Props {
   ui: UiCopy;
   featuresTitle?: string;
   headingLevel?: 'h2' | 'h3';
-  variant?: 'default' | 'accent';
+  variant?: 'light' | 'ink';
   class?: string;
 }
 
@@ -17,14 +17,13 @@ const {
   ui,
   featuresTitle,
   headingLevel = 'h2',
-  variant = 'default',
+  variant = 'light',
   class: className,
 } = Astro.props;
 const Heading = headingLevel;
 const FeaturesHeading = headingLevel === 'h2' ? 'h3' : 'h4';
+const isInk = variant === 'ink';
 const isExternal = /^https?:\/\//.test(plan.cta.href);
-const buttonClass =
-  variant === 'accent' ? 'bg-primary hover:bg-foreground' : 'bg-foreground hover:bg-primary';
 const priceText = plan.price
   ? new Intl.NumberFormat('ru-RU', {
       style: 'currency',
@@ -32,6 +31,8 @@ const priceText = plan.price
       maximumFractionDigits: 0,
     }).format(plan.price.amount)
   : null;
+const mutedClass = isInk ? 'text-on-ink-muted' : 'text-soft';
+const strongClass = isInk ? 'text-on-ink' : 'text-foreground';
 ---
 
 <article
@@ -39,52 +40,70 @@ const priceText = plan.price
   data-plan-card
   data-plan-id={plan.id}
   class:list={[
-    'relative flex h-full w-full flex-col rounded-[18px] bg-secondary p-6 text-foreground md:row-span-5 md:grid md:[grid-template-rows:subgrid] md:p-[40px_36px]',
+    'flex h-full w-full flex-col rounded-2xl border p-[28px] md:p-[clamp(28px,1.25rem_+_1.25vw,40px)]',
+    isInk ? 'custom-ink on-ink border-transparent' : 'border-line bg-card text-foreground',
     className,
   ]}
 >
-  <Heading class="text-[20px] font-semibold leading-[1.4] text-foreground">{plan.title}</Heading>
+  <Heading class:list={['font-sans text-[22px] font-semibold leading-[1.2]', strongClass]}>
+    {plan.title}
+  </Heading>
   {priceText && plan.price ? (
-    <p class="mb-[10px] mt-5 flex flex-wrap items-baseline gap-x-2">
+    <p class="mt-4 flex flex-wrap items-baseline gap-x-2">
       <span class="sr-only">{ui.priceLabel}</span>
-      <span class="whitespace-nowrap text-[60px] font-medium leading-none tracking-tight text-primary tabular-nums max-[1199px]:text-[40px]">
+      <span
+        class:list={[
+          'whitespace-nowrap font-display text-[clamp(2.75rem,2.25rem_+_1.5vw,3.75rem)] font-medium leading-none tracking-tight tabular-nums',
+          isInk ? 'text-on-ink' : 'text-primary-ink',
+        ]}
+      >
         {priceText}
       </span>
-      <span class="text-[18px] font-normal leading-none text-muted-foreground max-[767px]:text-base">
-        {ui.perMonth}
-      </span>
+      <span class:list={['text-base leading-none', mutedClass]}>{ui.perMonthShort}</span>
     </p>
   ) : (
-    <p class="mb-[10px] mt-5 text-[40px] font-medium leading-none text-primary">{ui.priceTbd}</p>
-  )}
-  <p class="text-base leading-[28px] text-muted-foreground">{plan.description}</p>
-  <div class="mb-10 mt-5 flex flex-col gap-3 max-[767px]:mt-[25px]">
-    <LinkButton
-      href={plan.cta.href}
-      external={isExternal}
-      size="pill"
+    <p
       class:list={[
-        'w-full px-6 text-lg font-semibold text-primary-foreground min-[880px]:px-9 min-[880px]:text-xl',
-        buttonClass,
+        'mt-4 font-display text-[clamp(2.25rem,1.8rem_+_1.5vw,3rem)] font-medium leading-none tracking-tight',
+        isInk ? 'text-on-ink' : 'text-primary-ink',
       ]}
     >
-      {plan.cta.label}
-    </LinkButton>
-  </div>
-  <div class="flex flex-col">
+      {ui.priceTbd}
+    </p>
+  )}
+  <p class:list={['mt-4 text-[17px] leading-[1.6]', mutedClass]}>{plan.description}</p>
+  <div class="mt-6 flex flex-1 flex-col">
     {featuresTitle && (
-      <FeaturesHeading class="border-t border-[#6c706f]/30 pt-[30px] text-2xl font-semibold leading-[1.25] text-foreground">
+      <FeaturesHeading class:list={['text-[19px] font-semibold leading-[1.3]', strongClass]}>
         {featuresTitle}
       </FeaturesHeading>
     )}
-    <ul class="mt-5 flex flex-col gap-[10px]">
+    <ul class:list={['flex flex-col gap-3', featuresTitle ? 'mt-4' : 'mt-0']}>
       {plan.features.map((item) => (
-        <li class="flex items-start gap-2 text-base font-normal leading-[28px] text-foreground">
-          <Icon name="check-circle" size={18} class="mt-[5px] text-primary" />
+        <li class:list={['flex items-start gap-3 text-[17px] leading-[1.35]', strongClass]}>
+          <Icon
+            name="check"
+            size={24}
+            class:list={['mt-[-1px]', isInk ? 'text-accent' : 'text-primary']}
+          />
           <span>{item}</span>
         </li>
       ))}
     </ul>
-    {plan.note && <p class="mt-5 text-sm leading-relaxed text-muted-foreground">{plan.note}</p>}
+    {plan.note && (
+      <p class:list={['mt-4 text-base leading-[1.5]', mutedClass]}>{plan.note}</p>
+    )}
+  </div>
+  <div class="mt-8">
+    <LinkButton
+      href={plan.cta.href}
+      external={isExternal}
+      variant={isInk ? 'primary' : 'outline'}
+      size="pill"
+      arrow={isInk}
+      class:list={['w-full whitespace-normal text-left', isInk && 'justify-between']}
+    >
+      {plan.cta.label}
+    </LinkButton>
   </div>
 </article>

@@ -1,15 +1,16 @@
 import { z } from 'zod';
+import { normalizeContentTypography } from '@/shared/lib/typography';
 import type { ContentRepository } from './repository';
 import {
   articleSchema,
   categorySchema,
+  cmsPageContentSchema,
+  cmsSiteSettingsSchema,
   courseSchema,
   faqItemSchema,
   mentorSchema,
-  pageContentSchema,
   pricingPlanSchema,
   reviewSchema,
-  siteSettingsSchema,
 } from './schema';
 import type {
   Article,
@@ -79,7 +80,7 @@ async function readJson(response: Response, path: string): Promise<unknown> {
 
 function parsePayload<T>(payload: unknown, schema: z.ZodType<T>, path: string): T {
   const parsed = schema.safeParse(payload);
-  if (parsed.success) return parsed.data;
+  if (parsed.success) return normalizeContentTypography(parsed.data);
   const details = parsed.error.issues
     .map((issue) => {
       const issuePath = issue.path.length > 0 ? issue.path.map(String).join('.') : 'ответ';
@@ -110,10 +111,10 @@ async function getList<T>(path: string, schema: z.ZodType<T>): Promise<T[]> {
 
 export const httpContentRepository: ContentRepository = {
   async getSite(): Promise<SiteSettings> {
-    return getRequired('/site', siteSettingsSchema);
+    return getRequired('/site', cmsSiteSettingsSchema);
   },
   async listPages(): Promise<PageContent[]> {
-    return getList('/pages', pageContentSchema);
+    return getList('/pages', cmsPageContentSchema);
   },
   async listCourses(): Promise<Course[]> {
     return getList('/courses', courseSchema);

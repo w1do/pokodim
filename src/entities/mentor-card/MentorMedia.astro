@@ -10,7 +10,7 @@ const { mentor, class: className } = Astro.props;
 const avatar = mentor.avatar;
 ---
 
-<div class:list={['relative overflow-hidden bg-highlight', className]}>
+<div class:list={['relative overflow-hidden bg-stage', className]}>
   <img
     src={avatar.src}
     alt={avatar.alt}
@@ -18,6 +18,6 @@ const avatar = mentor.avatar;
     height={avatar.height ?? 960}
     loading="lazy"
     decoding="async"
-    class="block h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+    class="block h-full w-full object-cover"
   />
 </div>

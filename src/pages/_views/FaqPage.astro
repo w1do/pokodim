@@ -7,10 +7,9 @@ import PageHero from '@/shared/ui/page-hero/PageHero.astro';
 import FaqSection from '@/widgets/faq-section/FaqSection.astro';
 
 const repository = getContentRepository();
-const [site, pages, categories, faqs] = await Promise.all([
+const [site, pages, faqs] = await Promise.all([
   repository.getSite(),
   repository.listPages(),
-  repository.listCategories(),
   repository.listFaq(),
 ]);
 const page = pages.find((item) => item.route === routes.faq);
@@ -22,6 +21,8 @@ const breadcrumbs = [
   { label: ui.homeLabel, href: routes.home },
   { label: page.hero.eyebrow ?? page.hero.title },
 ];
+const heading = page.faq ?? { title: ui.faqTitle };
+const action = { label: ui.askQuestion, href: routes.contacts };
 const jsonLd = [breadcrumbSchema(breadcrumbs, routes.faq), faqPageSchema(faqs)];
 ---
 
@@ -32,15 +33,22 @@ const jsonLd = [breadcrumbSchema(breadcrumbs, routes.faq), faqPageSchema(faqs)];
   ogImageAlt={page.hero.title}
   jsonLd={jsonLd}
   site={site}
-  categories={categories}
 >
   <PageHero
     title={page.hero.title}
+    titleAccent={page.hero.titleAccent}
     lead={page.hero.lead}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
   />
   {faqs.length > 0 && (
-    <FaqSection heading={page.faq?.title ?? ui.faqTitle} items={faqs} openFirst />
+    <FaqSection
+      heading={heading}
+      items={faqs}
+      openFirst
+      background="card"
+      action={action}
+      image={page.faq?.image}
+    />
   )}
 </PageLayout>

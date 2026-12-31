@@ -53,6 +53,8 @@ export const LEVELS: readonly CourseLevel[] = ['beginner', 'middle', 'advanced']
 
 export const CATALOG_STATE_EVENT = 'catalog:state';
 
+export const CATALOG_FORM_ID = 'catalog-search-form';
+
 export function normalize(value: string): string {
   return value.toLowerCase().replace(/ё/g, 'е');
 }

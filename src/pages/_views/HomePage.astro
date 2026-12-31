@@ -3,19 +3,21 @@ import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
 import { routes } from '@/shared/config/routes';
 import { absoluteUrl } from '@/shared/config/site';
-import { pluralRu } from '@/shared/lib/format';
-import { organizationSchema, websiteSchema } from '@/shared/seo/jsonld';
+import { formatPrice, pluralRu } from '@/shared/lib/format';
+import { faqPageSchema, organizationSchema, websiteSchema } from '@/shared/seo/jsonld';
 import AboutSection from '@/widgets/about-section/AboutSection.astro';
 import CategoriesSection from '@/widgets/categories-section/CategoriesSection.astro';
 import CountersSection from '@/widgets/counters-section/CountersSection.astro';
 import CtaSection from '@/widgets/cta-section/CtaSection.astro';
+import FaqSection from '@/widgets/faq-section/FaqSection.astro';
 import FeaturedCoursesSection from '@/widgets/featured-courses-section/FeaturedCoursesSection.astro';
 import FeaturesSection from '@/widgets/features-section/FeaturesSection.astro';
 import HeroSection from '@/widgets/hero-section/HeroSection.astro';
 import NewsSection from '@/widgets/news-section/NewsSection.astro';
+import PricingSection from '@/widgets/pricing-section/PricingSection.astro';
 import StepsSection from '@/widgets/steps-section/StepsSection.astro';
 import TeachersSection from '@/widgets/teachers-section/TeachersSection.astro';
-import { TestimonialsSection } from '@/widgets/testimonials-section';
+import TestimonialsSection from '@/widgets/testimonials-section/TestimonialsSection.astro';
 
 const repository = getContentRepository();
 const [site, pages, courses, categories, pricing, mentors, reviews] = await Promise.all([
@@ -33,22 +35,29 @@ if (!page) {
 }
 const ui = site.ui;
 const plan = pricing[0];
-const planPrice = plan?.price ?? null;
-const priceText = planPrice
-  ? new Intl.NumberFormat('ru-RU', {
-      style: 'currency',
-      currency: planPrice.currency,
-      maximumFractionDigits: 0,
-    }).format(planPrice.amount)
-  : null;
+const priceText = plan?.price ? formatPrice(plan.price.amount, plan.price.currency) : undefined;
 const lessonCount = courses.reduce((sum, course) => sum + course.lessonCount, 0);
 const lessonsLabel = pluralRu(lessonCount, [ui.lessonOne, ui.lessonFew, ui.lessonMany]);
-const lessonBars = courses.map((course) => ({ title: course.title, value: course.lessonCount }));
 const steps =
-  page.steps?.items.map((item) => ({ title: item.title, text: item.description })) ?? [];
+  page.steps?.items.map((item) => ({
+    title: item.title,
+    text: item.description,
+    image: item.image,
+  })) ?? [];
+const faqItems = page.faq?.items ?? [];
+const faqHeading = page.faq
+  ? {
+      eyebrow: page.faq.eyebrow,
+      title: page.faq.title,
+      titleAccent: page.faq.titleAccent,
+      titleNowrap: page.faq.titleNowrap,
+      lead: page.faq.lead,
+    }
+  : undefined;
 const jsonLd = [
   organizationSchema(site, absoluteUrl(routes.home)),
   websiteSchema(site, absoluteUrl(routes.home)),
+  ...(faqItems.length > 0 ? [faqPageSchema(faqItems)] : []),
 ];
 ---
 
@@ -59,10 +68,8 @@ const jsonLd = [
   ogImageAlt={page.hero.title}
   jsonLd={jsonLd}
   site={site}
-  categories={categories}
-  headerVariant="floating"
 >
-  <HeroSection hero={page.hero} ui={ui} lessons={lessonBars} />
+  <HeroSection hero={page.hero} ui={ui} courses={courses} priceText={priceText} />
   {page.categories && (
     <CategoriesSection
       eyebrow={page.categories.eyebrow}
@@ -81,7 +88,7 @@ const jsonLd = [
       courses={courses}
       categories={categories}
       ui={ui}
-      priceText={priceText ?? undefined}
+      priceText={priceText}
       limit={6}
     />
   )}
@@ -89,21 +96,20 @@ const jsonLd = [
     <AboutSection
       eyebrow={page.about.eyebrow}
       heading={page.about.title}
+      titleAccent={page.about.titleAccent}
       lead={page.about.lead}
       items={page.about.items}
       cta={page.about.cta}
-      images={[
-        '/assets/illustrations/scene-about-web-designing.svg',
-        '/assets/illustrations/scene-about-app-development.svg',
-        '/assets/illustrations/scene-about-machine-learning.svg',
-      ]}
     />
   )}
-  {page.counters && <CountersSection items={page.counters.items} />}
+  {page.counters && (
+    <CountersSection items={page.counters.items} heading={page.counters} background="card" />
+  )}
   {page.teachers && (
     <TeachersSection
       eyebrow={page.teachers.eyebrow}
       heading={page.teachers.title}
+      titleNowrap={page.teachers.titleNowrap}
       lead={page.teachers.lead}
       cta={page.teachers.cta}
       mentors={mentors}
@@ -112,19 +118,11 @@ const jsonLd = [
   )}
   {page.steps && (
     <StepsSection
+      id="steps"
       eyebrow={page.steps.eyebrow}
       heading={page.steps.title}
       lead={page.steps.lead}
       items={steps}
-    />
-  )}
-  {page.cta && (
-    <CtaSection
-      heading={page.cta.title}
-      text={page.cta.lead}
-      primaryLabel={page.cta.label}
-      primaryHref={page.cta.href}
-      categories={categories}
     />
   )}
   {page.features && (
@@ -133,7 +131,17 @@ const jsonLd = [
       heading={page.features.title}
       lead={page.features.lead}
       items={page.features.items}
+      image={page.features.image}
       badge={{ value: String(lessonCount), label: lessonsLabel }}
+    />
+  )}
+  {page.pricing && (
+    <PricingSection
+      plans={pricing}
+      ui={ui}
+      heading={page.pricing}
+      background="card"
+      action={{ label: ui.allPlans, href: routes.pricing }}
     />
   )}
   {page.testimonials && (
@@ -149,6 +157,16 @@ const jsonLd = [
       ui={ui}
     />
   )}
+  {page.faq && faqItems.length > 0 && (
+    <FaqSection
+      heading={faqHeading}
+      items={faqItems}
+      openFirst
+      background="card"
+      ui={ui}
+      image={page.faq.image}
+    />
+  )}
   {page.news && (
     <NewsSection
       eyebrow={page.news.eyebrow}
@@ -156,6 +174,17 @@ const jsonLd = [
       lead={page.news.lead}
       text={page.news.text}
       ui={ui}
+    />
+  )}
+  {page.cta && (
+    <CtaSection
+      heading={page.cta.title}
+      titleAccent={page.cta.titleAccent}
+      text={page.cta.lead}
+      primaryLabel={page.cta.label}
+      primaryHref={page.cta.href}
+      categories={categories}
+      background="card"
     />
   )}
 </PageLayout>

@@ -1,10 +1,14 @@
 ---
 import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
+import { LeadMentorCard } from '@/entities/mentor-card';
 import { routes } from '@/shared/config/routes';
-import { breadcrumbSchema } from '@/shared/seo/jsonld';
+import { sectionFaqQuestions } from '@/shared/lib/content-sections';
+import { formatPrice, pluralRu } from '@/shared/lib/format';
+import { breadcrumbSchema, faqPageSchema } from '@/shared/seo/jsonld';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
-import AboutContent from '@/widgets/about-content/AboutContent.astro';
+import CountersSection from '@/widgets/counters-section/CountersSection.astro';
+import ContentSections from '@/widgets/content-sections/ContentSections.astro';
 import CtaSection from '@/widgets/cta-section/CtaSection.astro';
 
 const repository = getContentRepository();
@@ -23,11 +27,35 @@ if (!page) {
 const leadMentor = mentors[0];
 const ui = site.ui;
 const plan = pricing[0];
+const courseCount = courses.length;
+const directionCount = categories.length;
+const lessonCount = courses.reduce((sum, course) => sum + course.lessonCount, 0);
+const priceText = plan?.price ? formatPrice(plan.price.amount, plan.price.currency) : null;
+const counters = [
+  {
+    value: String(courseCount),
+    label: pluralRu(courseCount, [ui.courseOne, ui.courseFew, ui.courseMany]),
+  },
+  {
+    value: String(directionCount),
+    label: pluralRu(directionCount, [ui.directionOne, ui.directionFew, ui.directionMany]),
+  },
+  {
+    value: String(lessonCount),
+    label: pluralRu(lessonCount, [ui.lessonOne, ui.lessonFew, ui.lessonMany]),
+  },
+  ...(priceText ? [{ value: priceText, label: ui.perMonth }] : []),
+  { value: '0 ₽', label: ui.freeLessonLabel },
+];
 const breadcrumbs = [
   { label: ui.homeLabel, href: routes.home },
   { label: page.hero.eyebrow ?? page.hero.title },
 ];
-const jsonLd = [breadcrumbSchema(breadcrumbs, routes.about)];
+const pageFaq = sectionFaqQuestions(page.sections);
+const jsonLd = [
+  breadcrumbSchema(breadcrumbs, routes.about),
+  ...(pageFaq.length > 0 ? [faqPageSchema(pageFaq)] : []),
+];
 ---
 
 <PageLayout
@@ -37,32 +65,47 @@ const jsonLd = [breadcrumbSchema(breadcrumbs, routes.about)];
   ogImageAlt={page.hero.title}
   jsonLd={jsonLd}
   site={site}
-  categories={categories}
 >
   <PageHero
     title={page.hero.title}
+    titleAccent={page.hero.titleAccent}
     lead={page.hero.lead}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
+    figure={{
+      src: '/assets/illustrations/color-web-designing.svg',
+      alt: '',
+      width: 1300,
+      height: 1300,
+      loading: 'eager',
+    }}
   />
-  <AboutContent
-    page={page}
-    courses={courses}
-    categories={categories}
-    plan={plan}
-    ui={ui}
-    teachers={page.teachers}
-    mentor={leadMentor}
+  <CountersSection items={counters} background="card" />
+  <ContentSections
+    sections={page.sections}
+    before="card"
+    after="stage"
+    mentorAfterId="about-team"
   >
-    {page.cta && (
-      <CtaSection
-        slot="cta"
-        heading={page.cta.title}
-        text={page.cta.lead}
-        primaryLabel={page.cta.label}
-        primaryHref={page.cta.href}
-        categories={categories}
+    {leadMentor && (
+      <LeadMentorCard
+        slot="mentor"
+        mentor={leadMentor}
+        href="/mentors/"
+        linkLabel={ui.mentorMoreLabel}
+        ui={ui}
       />
     )}
-  </AboutContent>
+  </ContentSections>
+  {page.cta && (
+    <CtaSection
+      heading={page.cta.title}
+      titleAccent={page.cta.titleAccent}
+      text={page.cta.lead}
+      primaryLabel={page.cta.label}
+      primaryHref={page.cta.href}
+      categories={categories}
+      background="stage"
+    />
+  )}
 </PageLayout>

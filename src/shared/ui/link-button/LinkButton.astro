@@ -22,7 +22,7 @@ interface Props {
 
 const {
   href,
-  variant = 'default',
+  variant = 'primary',
   size = 'md',
   class: className,
   ariaLabel,
@@ -43,14 +43,12 @@ const resolvedRel = external ? 'noopener noreferrer' : rel;
   aria-label={ariaLabel}
   target={resolvedTarget}
   rel={resolvedRel}
-  class={cn('group', buttonVariants({ variant, size }), className)}
+  class={cn('group', buttonVariants({ variant, size }), arrow && 'btn-chip-trailing', className)}
 >
   <slot />
   {arrow && (
-    <Icon
-      name="arrow-right"
-      size={18}
-      class="transition-transform duration-200 group-hover:translate-x-0.5"
-    />
+    <span class="btn-chip" aria-hidden="true">
+      <Icon name="arrow-right" size={18} />
+    </span>
   )}
 </a>

@@ -1,0 +1,67 @@
+---
+import type { ContentStepsSection } from '@/shared/api/content/types';
+import StepItem from '@/entities/step-item/StepItem.astro';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface Props {
+  section: ContentStepsSection;
+  embedded?: boolean;
+}
+
+const { section, embedded = false } = Astro.props;
+const titleClass = embedded
+  ? 'text-[clamp(1.75rem,1.2rem_+_2vw,3rem)] leading-[1.1] max-[359px]:text-[1.5rem]'
+  : undefined;
+const count = section.items.length;
+const reserveMedia = section.items.some((item) => Boolean(item.image));
+const gridClass =
+  count === 1
+    ? ''
+    : count === 2
+      ? 'md:grid-cols-2'
+      : count === 3
+        ? 'md:grid-cols-3'
+        : 'md:grid-cols-2 lg:grid-cols-4';
+---
+
+<div>
+  <SectionHeader
+    eyebrow={section.eyebrow}
+    title={section.title}
+    lead={section.lead}
+    align={embedded ? 'left' : 'center'}
+    class="content-section-heading mb-0"
+    titleClass={titleClass}
+    gapClass={embedded ? 'gap-8' : undefined}
+  />
+  <ol
+    class:list={[
+      'content-steps grid grid-cols-1 gap-11 md:gap-x-8 md:gap-y-12 lg:gap-8',
+      embedded ? 'mt-8' : 'mt-10',
+      gridClass,
+    ]}
+  >
+    {section.items.map((item) => (
+      <StepItem
+        title={item.title}
+        text={item.text}
+        image={item.image ? { ...item.image, alt: item.image.alt ?? '' } : undefined}
+        reserveMedia={reserveMedia}
+      />
+    ))}
+  </ol>
+  {section.cta && (
+    <div class:list={[embedded ? 'mt-8' : 'mt-10', 'flex', embedded ? 'justify-start' : 'justify-center']}>
+      <LinkButton href={section.cta.href} size="pill" arrow>
+        {section.cta.label}
+      </LinkButton>
+    </div>
+  )}
+</div>
+
+<style>
+  .content-steps {
+    counter-reset: step;
+  }
+</style>

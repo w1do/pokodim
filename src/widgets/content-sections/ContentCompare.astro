@@ -1,0 +1,140 @@
+---
+import type { ContentCompareSection } from '@/shared/api/content/types';
+import { linkifyEmails } from '@/shared/lib/email';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface Props {
+  section: ContentCompareSection;
+  embedded?: boolean;
+}
+
+const { section, embedded = false } = Astro.props;
+const titleClass = embedded
+  ? 'text-[clamp(1.75rem,1.2rem_+_2vw,3rem)] leading-[1.1] max-[359px]:text-[1.5rem]'
+  : undefined;
+---
+
+<div>
+  <SectionHeader
+    eyebrow={section.eyebrow}
+    title={section.title}
+    lead={section.lead}
+    align="left"
+    class="content-section-heading mb-0"
+    titleClass={titleClass}
+    gapClass={embedded ? 'gap-8' : undefined}
+  />
+  <div class:list={[embedded ? 'mt-8' : 'mt-10', 'overflow-hidden rounded-xl border border-line bg-card']}>
+    <table class="compare-table w-full table-fixed border-collapse text-left">
+      <caption class="sr-only">{section.title}</caption>
+      <thead class="bg-ink text-on-ink">
+        <tr>
+          {section.columns.map((column) => (
+            <th
+              scope="col"
+              class="px-3 py-3 text-base font-semibold leading-[1.45] text-on-ink md:px-5 md:py-4"
+              set:html={linkifyEmails(column)}
+            />
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {section.rows.map((row) => (
+          <tr class="border-t border-line">
+            <th
+              scope="row"
+              class="px-3 py-3 align-top text-base font-semibold leading-[1.45] text-foreground [&_a]:text-primary-ink [&_a]:underline [&_a]:underline-offset-2 md:px-5 md:py-4"
+              set:html={linkifyEmails(row.label)}
+            />
+            {row.values.map((value, valueIndex) => (
+              <td
+                data-label={section.columns[valueIndex + 1] ?? ''}
+                class="px-3 py-3 align-top text-base leading-[1.5] text-soft [&_a]:font-medium [&_a]:text-primary-ink [&_a]:underline [&_a]:underline-offset-2 md:px-5 md:py-4"
+                set:html={linkifyEmails(value)}
+              />
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  {section.note && (
+    <p
+      class:list={[
+        'mt-8',
+        'max-w-[704px] text-[17px] leading-[1.6] text-soft',
+      ]}
+      set:html={linkifyEmails(section.note)}
+    />
+  )}
+  {section.cta && (
+    <div class="mt-8">
+      <LinkButton href={section.cta.href} size="pill" arrow>
+        {section.cta.label}
+      </LinkButton>
+    </div>
+  )}
+</div>
+
+<style>
+  @media (min-width: 641px) and (max-width: 1023px) {
+    .compare-table {
+      table-layout: auto;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .compare-table {
+      display: block;
+      width: 100%;
+    }
+
+    .compare-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .compare-table tbody {
+      display: block;
+    }
+
+    .compare-table tr {
+      display: block;
+      padding: 16px 20px;
+    }
+
+    .compare-table tbody tr:first-child {
+      border-top: 0;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      display: block;
+      width: auto;
+      padding: 0;
+      border: 0;
+    }
+
+    .compare-table th[scope='row'] {
+      margin: 0 0 8px;
+    }
+
+    .compare-table td {
+      margin-top: 4px;
+    }
+
+    .compare-table td::before {
+      content: attr(data-label) ': ';
+      font-weight: 600;
+      color: var(--foreground);
+    }
+  }
+</style>

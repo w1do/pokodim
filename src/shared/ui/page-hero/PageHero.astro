@@ -1,66 +1,108 @@
 ---
+import { linkifyEmails } from '@/shared/lib/email';
+import { getIllustrationBounds } from '@/shared/lib/illustrations';
 import Breadcrumbs from '../breadcrumbs/Breadcrumbs.astro';
 import Container from '../container/Container.astro';
-import Icon from '../icon/Icon.astro';
+import { splitTitle } from '../heading';
+import TitleParts from '../heading/TitleParts.astro';
 
 interface BreadcrumbItem {
   label: string;
   href?: string;
 }
 
+interface HeroFigure {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+
 interface Props {
   title: string;
+  titleAccent?: string;
   lead?: string;
   breadcrumbs?: BreadcrumbItem[];
   breadcrumbsLabel: string;
   titleNowrap?: string;
+  align?: 'left' | 'center';
+  figure?: HeroFigure;
   class?: string;
 }
 
-const { title, lead, breadcrumbs, breadcrumbsLabel, titleNowrap, class: className } = Astro.props;
-const nowrapIndex = titleNowrap ? title.indexOf(titleNowrap) : -1;
-const hasNowrap = Boolean(titleNowrap) && nowrapIndex >= 0;
-const titleBefore = hasNowrap && titleNowrap ? title.slice(0, nowrapIndex) : '';
-const titleAfter = hasNowrap && titleNowrap ? title.slice(nowrapIndex + titleNowrap.length) : '';
+const {
+  title,
+  titleAccent,
+  lead,
+  breadcrumbs,
+  breadcrumbsLabel,
+  titleNowrap,
+  align = 'left',
+  figure,
+  class: className,
+} = Astro.props;
+const parts = splitTitle(title, titleAccent, titleNowrap);
+const crop = figure ? getIllustrationBounds(figure.src) : null;
+const cropStyle = crop
+  ? `width:${(crop.canvasWidth / crop.width) * 100}%;left:${-(crop.x / crop.width) * 100}%;top:${-(crop.y / crop.height) * 100}%`
+  : undefined;
 const hasBreadcrumbs = Array.isArray(breadcrumbs) && breadcrumbs.length > 0;
 ---
 
-<section class:list={['relative isolate overflow-hidden bg-hero-rays', className]}>
-  <div
-    aria-hidden="true"
-    class="pointer-events-none absolute right-6 top-1/2 -z-10 hidden size-[340px] -translate-y-1/2 lg:block"
-  >
-    <span class="absolute inset-0 rounded-full border border-primary/15"></span>
-    <span class="absolute inset-[46px] rounded-full border border-dashed border-primary/25"></span>
-    <span class="absolute inset-[116px] flex items-center justify-center rounded-full border border-primary/15 bg-card/80 text-primary shadow-card">
-      <Icon name="spark" size={34} />
-    </span>
-    <span class="absolute -left-10 top-8 size-3 rounded-full bg-primary/25"></span>
-    <span class="absolute bottom-6 right-2 size-2 rounded-full bg-primary/30"></span>
-  </div>
-  <Container class="relative z-10 flex min-h-[444px] flex-col justify-center pb-[56px] pt-[200px] max-[767px]:min-h-[407px] max-[767px]:pb-[48px] max-[767px]:pt-[180px]">
-    <div class="flex max-w-[900px] flex-col items-start">
-      <h1 class="text-[48px] font-semibold leading-[1.21] tracking-tight text-foreground text-balance max-[470px]:text-[40px]">
-        {hasNowrap && titleNowrap ? (
-          <>
-            {titleBefore}
-            <span class="whitespace-nowrap">{titleNowrap}</span>
-            {titleAfter}
-          </>
+<section
+  class:list={['page-hero', align === 'center' ? 'page-hero--center' : undefined, className]}
+>
+  <div aria-hidden="true" class="custom-glow"></div>
+  <Container>
+    {hasBreadcrumbs && (
+      <div class="page-hero__crumbs">
+        <Breadcrumbs items={breadcrumbs} ariaLabel={breadcrumbsLabel} />
+      </div>
+    )}
+    <h1 class="type-page-title page-hero__title">
+      <TitleParts parts={parts} />
+    </h1>
+    {lead && (
+      <p
+        class="type-lead page-hero__lead [&_a]:font-medium [&_a]:text-primary-ink [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-primary"
+        set:html={linkifyEmails(lead)}
+      ></p>
+    )}
+    {figure && (
+      <figure class="page-hero__figure">
+        {crop ? (
+          <div class="relative h-full w-full">
+            <div
+              class="absolute inset-y-0 left-1/2 -translate-x-1/2 overflow-hidden"
+              style={`aspect-ratio:${crop.width}/${crop.height}`}
+            >
+              <img
+                src={figure.src}
+                alt={figure.alt}
+                width={figure.width}
+                height={figure.height}
+                loading={figure.loading ?? 'lazy'}
+                fetchpriority={figure.fetchpriority}
+                decoding="async"
+                class="pointer-events-none absolute h-auto max-w-none"
+                style={cropStyle}
+              />
+            </div>
+          </div>
         ) : (
-          title
+          <img
+            src={figure.src}
+            alt={figure.alt}
+            width={figure.width}
+            height={figure.height}
+            loading={figure.loading ?? 'lazy'}
+            fetchpriority={figure.fetchpriority}
+            decoding="async"
+          />
         )}
-      </h1>
-      {hasBreadcrumbs && (
-        <Breadcrumbs
-          items={breadcrumbs}
-          ariaLabel={breadcrumbsLabel}
-          class="mt-5 max-[575px]:mt-[15px] [&_ol]:text-base [&_ol]:font-medium [&_ol]:leading-none"
-        />
-      )}
-      {lead && (
-        <p class="mt-3 max-w-[640px] text-base leading-[28px] text-muted-foreground">{lead}</p>
-      )}
-    </div>
+      </figure>
+    )}
   </Container>
 </section>

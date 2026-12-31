@@ -2,6 +2,7 @@
 import type { Category, UiCopy } from '@/shared/api/content/types';
 import { courseFilterPath } from '@/shared/config/routes';
 import { pluralRu } from '@/shared/lib/format';
+import Icon from '@/shared/ui/icon/Icon.astro';
 
 interface Props {
   category: Category;
@@ -12,7 +13,7 @@ interface Props {
   class?: string;
 }
 
-const { category, courseCount, ui, index = 0, headingLevel = 'h3', class: className } = Astro.props;
+const { category, courseCount, ui, headingLevel = 'h3', class: className } = Astro.props;
 const Heading = headingLevel;
 const href = courseFilterPath(category.slug);
 const coursesLabel = `${courseCount} ${pluralRu(courseCount, [
@@ -20,89 +21,44 @@ const coursesLabel = `${courseCount} ${pluralRu(courseCount, [
   ui.courseFew,
   ui.courseMany,
 ])}`;
-const tones = [
-  {
-    bg: 'bg-[#56755e]',
-    text: 'text-white',
-    filter: '[filter:brightness(0)_invert(1)]',
-    circle: 'border-white/70 bg-black/25 text-white',
-  },
-  {
-    bg: 'bg-[#9C87FF]',
-    text: 'text-foreground',
-    filter: '[filter:brightness(0)]',
-    circle: 'border-foreground/40 bg-white/40 text-foreground',
-  },
-  {
-    bg: 'bg-[#050520]',
-    text: 'text-white',
-    filter: '[filter:brightness(0)_invert(1)]',
-    circle: 'border-white/60 bg-white/10 text-white',
-  },
-  {
-    bg: 'bg-[#F977A1]',
-    text: 'text-foreground',
-    filter: '[filter:brightness(0)]',
-    circle: 'border-foreground/40 bg-white/40 text-foreground',
-  },
-  {
-    bg: 'bg-[#FDB662]',
-    text: 'text-foreground',
-    filter: '[filter:brightness(0)]',
-    circle: 'border-foreground/40 bg-white/40 text-foreground',
-  },
-  {
-    bg: 'bg-[#2BB9DD]',
-    text: 'text-foreground',
-    filter: '[filter:brightness(0)]',
-    circle: 'border-foreground/40 bg-white/40 text-foreground',
-  },
-  {
-    bg: 'bg-[#7A518F]',
-    text: 'text-white',
-    filter: '[filter:brightness(0)_invert(1)]',
-    circle: 'border-white/60 bg-black/20 text-white',
-  },
-];
-const tone = tones[index % tones.length] ?? tones[0];
 ---
 
 <a
   href={href}
   data-category-card
   data-category-slug={category.slug}
-  aria-label={`${category.title}. ${coursesLabel}`}
   class:list={[
-    'group flex h-[237px] w-[201px] shrink-0 flex-col justify-between rounded-[16px] p-[29px] transition duration-200 ease-out hover:-translate-y-1 hover:shadow-soft focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background max-[575px]:h-[215px] max-[575px]:w-[calc((100vw-42px)/2)] max-[575px]:p-5',
-    tone?.bg,
-    tone?.text,
+    'group flex h-full flex-col gap-6 rounded-xl border border-line bg-card p-[34.4px] text-card-foreground hover:border-primary max-md:p-6',
     className,
   ]}
 >
-  <span class="flex size-10 items-center justify-center max-[575px]:size-9">
-    <img
-      src={category.icon}
-      alt=""
-      aria-hidden="true"
-      width="40"
-      height="40"
-      loading="lazy"
-      decoding="async"
-      class:list={['size-10 object-contain max-[575px]:size-9', tone?.filter]}
-    />
-  </span>
-  <span class="flex flex-col">
-    <Heading class="text-[22px] font-semibold leading-[1.2] tracking-tight max-[575px]:text-[18px]">
-      {category.title}
-    </Heading>
+  <span class="flex items-start justify-between gap-4">
+    <span class="flex size-[60px] shrink-0 items-center justify-center rounded-full bg-stage">
+      <img
+        src={category.icon}
+        alt=""
+        aria-hidden="true"
+        width="28"
+        height="28"
+        loading="lazy"
+        decoding="async"
+        class="size-7 object-contain"
+      />
+    </span>
     <span
       aria-hidden="true"
-      class:list={[
-        'ml-auto mt-4 flex size-[30px] shrink-0 items-center justify-center rounded-full border text-sm font-semibold leading-none tabular-nums max-[575px]:mt-3',
-        tone?.circle,
-      ]}
+      class="flex size-11 shrink-0 items-center justify-center rounded-full border border-line text-primary-ink group-hover:border-primary"
     >
-      {index + 1}
+      <Icon name="arrow-up-right" size={18} />
     </span>
+  </span>
+  <span class="flex flex-col gap-2">
+    <Heading class="text-[23.4px] font-semibold leading-[1.2] tracking-[-0.01em] text-foreground">
+      {category.title}
+    </Heading>
+    <span class="text-[17px] leading-[1.55] text-soft">{category.intro}</span>
+  </span>
+  <span class="mt-auto text-base font-semibold leading-[1.4] text-primary-ink">
+    {coursesLabel}
   </span>
 </a>

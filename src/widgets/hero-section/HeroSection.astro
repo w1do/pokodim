@@ -1,168 +1,134 @@
 ---
-import type { HeroContent, UiCopy } from '@/shared/api/content/types';
+import type { Course, HeroContent, UiCopy } from '@/shared/api/content/types';
 import { routes } from '@/shared/config/routes';
+import { linkifyEmails } from '@/shared/lib/email';
 import { pluralRu } from '@/shared/lib/format';
 import Container from '@/shared/ui/container/Container.astro';
 import Eyebrow from '@/shared/ui/eyebrow/Eyebrow.astro';
-import Icon from '@/shared/ui/icon/Icon.astro';
+import { splitTitle } from '@/shared/ui/heading';
+import TitleParts from '@/shared/ui/heading/TitleParts.astro';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
-import HeroLessonsChart from './HeroLessonsChart.astro';
-
-interface LessonBar {
-  title: string;
-  value: number;
-}
 
 interface Props {
   hero: HeroContent;
   ui: UiCopy;
-  lessons?: LessonBar[];
-  image?: string;
+  courses: Course[];
+  priceText?: string;
 }
 
-const {
-  hero,
-  ui,
-  lessons = [],
-  image = '/assets/illustrations/hero-robot.svg',
-} = Astro.props;
-const lessonForms: [string, string, string] = [ui.lessonOne, ui.lessonFew, ui.lessonMany];
-const totalLessons = lessons.reduce((sum, item) => sum + item.value, 0);
-const totalLessonsText = `${totalLessons} ${pluralRu(totalLessons, lessonForms)}`;
-const chart = hero.lessons;
-const hasChart = Boolean(chart) && lessons.length > 0;
-const maxLesson = lessons.reduce((max, item) => Math.max(max, item.value), 1);
-const chartAriaLabel = chart
-  ? `${chart.chartTitle}: ${lessons
-      .map((item) => `${item.title} — ${item.value} ${pluralRu(item.value, lessonForms)}`)
-      .join('; ')}. ${chart.totalLabel} ${totalLessonsText}.`
-  : '';
+const { hero, ui, courses, priceText } = Astro.props;
+const parts = splitTitle(hero.title, hero.titleAccent, hero.titleNowrap);
+const covers = courses.map((course) => ({
+  src: course.cover.src,
+  width: course.cover.width ?? 800,
+  height: course.cover.height ?? 450,
+}));
+const strips = [0, 1]
+  .map((index) => covers.filter((_, coverIndex) => coverIndex % 2 === index))
+  .filter((strip) => strip.length > 0);
+const courseCount = courses.length;
+const lessonCount = courses.reduce((sum, course) => sum + course.lessonCount, 0);
+const courseLabel = pluralRu(courseCount, [ui.courseOne, ui.courseFew, ui.courseMany]);
+const lessonLabel = pluralRu(lessonCount, [ui.lessonOne, ui.lessonFew, ui.lessonMany]);
+const trackDurations = [
+  '[--marquee-duration:32s] lg:[--marquee-duration:44s]',
+  '[--marquee-duration:26s] lg:[--marquee-duration:36s] [animation-direction:reverse]',
+];
 ---
 
 <section
-  class="hero-3 relative isolate overflow-hidden bg-hero-rays pb-6 pt-[210px] max-[1199px]:pt-[150px] max-[575px]:pt-[104px]"
+  class="relative isolate overflow-x-clip bg-background pb-[var(--section-space)] pt-[clamp(2rem,4.1vw,3.7rem)] text-foreground"
 >
-  <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-0">
-    <svg
-      viewBox="0 0 1440 150"
-      preserveAspectRatio="none"
-      class="block h-[92px] w-full min-[992px]:h-[150px]"
-      fill="none"
-    >
-      <path
-        d="M0 96C110 42 210 18 330 52C450 86 520 138 660 118C780 100 830 34 1010 40C1140 44 1210 104 1330 86C1380 78 1415 46 1440 24V150H0Z"
-        fill="#ffffff"
-      />
-    </svg>
-  </div>
-  <Container
-    class="relative z-10 grid gap-8 min-[992px]:grid-cols-2 min-[992px]:items-start min-[992px]:gap-8"
-  >
+  <div aria-hidden="true" class="custom-glow"></div>
+  <Container class="relative z-10">
     <div
-      class="relative z-10 flex flex-col items-center pb-2 text-center min-[992px]:items-start min-[992px]:pb-[110px] min-[992px]:text-left"
+      class="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-[72px]"
     >
-      {hero.eyebrow && <Eyebrow text={hero.eyebrow} size="hero" class="mb-[15px]" />}
-      <h1 class="type-hero max-w-[13ch] text-foreground">{hero.title}</h1>
-      <p
-        class="mt-5 max-w-[500px] text-[20px] leading-[28px] text-muted-foreground max-[575px]:text-[18px] max-[575px]:leading-[26px]"
-      >
-        {hero.lead}
-      </p>
-      <div
-        class="mt-8 flex flex-wrap items-center justify-center gap-3 min-[992px]:mt-10 min-[992px]:justify-start"
-      >
-        <LinkButton href={routes.courses} size="pill" arrow>
-          {ui.chooseCourse}
-        </LinkButton>
+      <div class="flex flex-col items-start">
+        {hero.eyebrow && <Eyebrow text={hero.eyebrow} class="mb-5" />}
+        <h1 class="type-hero text-foreground">
+          <TitleParts parts={parts} />
+        </h1>
+        <p
+          class="type-lead mt-6 max-w-[528px] text-soft [&_a]:font-medium [&_a]:text-primary-ink [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-primary"
+          set:html={linkifyEmails(hero.lead)}
+        ></p>
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 lg:mt-10">
+          <LinkButton href={routes.courses} size="pill" arrow>{ui.chooseCourse}</LinkButton>
+          <a href={routes.pricing} class="btn-link-arrow">{ui.subscribe}</a>
+        </div>
       </div>
-    </div>
-    <div class="relative mx-auto w-full max-w-[520px] min-[992px]:max-w-none">
-      <span
-        aria-hidden="true"
-        class="absolute right-0 top-0 z-20 hidden size-12 items-center justify-center rounded-[14px] bg-primary text-primary-foreground shadow-soft min-[992px]:inline-flex"
+      <div
+        class="custom-marquee relative isolate h-[clamp(420px,120vw,560px)] w-full overflow-hidden rounded-2xl bg-stage lg:h-[656px]"
       >
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        >
-          <path d="M5 19v-8"></path>
-          <path d="M12 19V5"></path>
-          <path d="M19 19v-6"></path>
-        </svg>
-      </span>
-      <svg
-        aria-hidden="true"
-        class="pointer-events-none absolute left-[2%] top-[8%] z-20 hidden w-[78px] text-primary min-[992px]:block"
-        viewBox="0 0 92 62"
-        fill="none"
-      >
-        <path
-          d="M4 52C18 30 32 12 44 22C54 30 44 44 34 38C24 32 34 16 48 10C58 6 68 12 66 22C64 32 52 32 50 24C48 16 60 6 74 8C80 9 86 12 90 16"
-          stroke="currentColor"
-          stroke-width="3"
-          stroke-linecap="round"></path>
-      </svg>
-      <svg
-        aria-hidden="true"
-        class="pointer-events-none absolute right-[1%] top-[40%] z-20 hidden w-[88px] text-primary min-[992px]:block"
-        viewBox="0 0 104 58"
-        fill="none"
-      >
-        <path
-          d="M2 14C18 4 34 8 36 20C38 32 22 38 14 28C8 20 20 10 36 14C52 18 56 34 70 34C82 34 88 24 84 16C80 8 66 10 68 20C70 30 84 34 102 26"
-          stroke="currentColor"
-          stroke-width="3"
-          stroke-linecap="round"></path>
-      </svg>
-      <img
-        src={image}
-        alt=""
-        aria-hidden="true"
-        width="488"
-        height="838"
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
-        class="relative z-10 mx-auto h-auto w-full max-w-[330px] object-contain min-[576px]:max-w-[380px] min-[992px]:-mt-[56px] min-[992px]:h-[620px] min-[992px]:w-auto min-[992px]:max-w-none min-[1200px]:h-[720px]"
-      />
-      {hasChart && chart && (
-        <div
-          class="absolute left-[3%] top-[36%] z-20 hidden items-center gap-3 rounded-[18px] bg-card px-4 py-3 shadow-[0_12px_28px_rgb(17_17_17/0.10)] min-[992px]:flex"
-        >
-          <span
-            class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+        <div class="grid h-full grid-cols-2 gap-4 p-4">
+          {strips.map((strip, stripIndex) => (
+            <div
+              aria-hidden="true"
+              class="custom-marquee--vertical relative h-full overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)]"
+            >
+              <div
+                class:list={[
+                  'custom-marquee__track',
+                  trackDurations[stripIndex] ?? trackDurations[0],
+                ]}
+              >
+                {[0, 1].map(() => (
+                  <div class="custom-marquee__group">
+                    {strip.map((cover) => (
+                      <figure
+                        class="aspect-[9/16] w-full overflow-hidden rounded-lg bg-background"
+                      >
+                        <img
+                          src={cover.src}
+                          alt=""
+                          width={cover.width}
+                          height={cover.height}
+                          loading="lazy"
+                          decoding="async"
+                          class="block size-full object-cover"
+                        />
+                      </figure>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        {lessonCount > 0 && (
+          <div
+            class="custom-sticker custom-sticker--metric custom-sticker--left left-4 top-4"
           >
-            <Icon name="book" size={18} />
-          </span>
-          <span class="flex flex-col gap-1">
-            <span class="text-xl font-bold leading-none text-foreground">{totalLessonsText}</span>
-            <span class="text-sm leading-none text-muted-foreground">{chart.badgeLabel}</span>
-          </span>
-        </div>
-      )}
-      {hasChart && chart && (
-        <div
-          class="absolute bottom-[-84px] right-[-52px] z-20 hidden w-[calc(100%+52px)] max-w-[640px] rounded-[20px] border border-foreground/10 bg-card px-6 pt-5 shadow-[0_18px_40px_rgb(17_17_17/0.10)] max-[1399px]:right-0 max-[1399px]:w-full min-[992px]:block"
-        >
-          <div class="flex items-center justify-between gap-4">
-            <p class="text-base font-semibold leading-none text-foreground">{chart.chartTitle}</p>
-            <span class="text-sm font-medium leading-none text-muted-foreground">
-              {totalLessonsText}
-            </span>
+            <span class="custom-sticker__value">{lessonCount}</span>
+            <span class="custom-sticker__label">{lessonLabel}</span>
           </div>
-          <HeroLessonsChart
-            bars={lessons}
-            maxValue={maxLesson}
-            ariaLabel={chartAriaLabel}
-            class="mt-3"
-          />
-        </div>
-      )}
+        )}
+        {courseCount > 0 && (
+          <div
+            class="custom-sticker custom-sticker--metric custom-sticker--left bottom-5 left-4"
+          >
+            <span class="custom-sticker__value">{courseCount}</span>
+            <span class="custom-sticker__label">{courseLabel}</span>
+          </div>
+        )}
+        {priceText && (
+          <div
+            class="custom-sticker custom-sticker--metric custom-sticker--hot custom-sticker--right bottom-5 right-4"
+          >
+            <span class="custom-sticker__value">{priceText}</span>
+            <span class="custom-sticker__label">{ui.perMonth}</span>
+          </div>
+        )}
+        <button
+          type="button"
+          data-marquee-toggle
+          aria-pressed="false"
+          class="custom-marquee__toggle absolute right-4 top-4 z-10 w-auto min-w-11 px-4 text-base font-semibold"
+        >
+          {ui.marqueePause}
+        </button>
+      </div>
     </div>
   </Container>
 </section>

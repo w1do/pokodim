@@ -2,7 +2,7 @@ import type { ContentBundle } from '../shared/api/content/types';
 import { articles } from './articles';
 import { categories } from './categories';
 import { courses } from './courses';
-import { faq, generalFaq } from './faq';
+import { faq } from './faq';
 import { coursesHub } from './hub';
 import { mentors } from './mentors';
 import { pages } from './pages';
@@ -16,7 +16,6 @@ export {
   courses,
   coursesHub,
   faq,
-  generalFaq,
   mentors,
   pages,
   pricing,

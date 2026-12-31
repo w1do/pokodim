@@ -3,7 +3,6 @@ import type { Category, Course, UiCopy } from '@/shared/api/content/types';
 import CourseCard from '@/entities/course-card/CourseCard.astro';
 import { routes } from '@/shared/config/routes';
 import Container from '@/shared/ui/container/Container.astro';
-import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import Section from '@/shared/ui/section/Section.astro';
 import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 
@@ -44,18 +43,23 @@ function categoryFor(course: Course): Category | undefined {
 }
 ---
 
-<Section spacing="bottom">
+<Section background="background" spacing="both">
   <Container class="flex flex-col">
-    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} class="mb-[30px]" />
-    <div class="grid gap-6 min-[768px]:grid-cols-2 min-[1200px]:grid-cols-3">
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} />
+    <div
+      data-anim-stagger
+      class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
+    >
       {shownCourses.map((course) => (
-        <CourseCard course={course} category={categoryFor(course)} ui={ui} priceText={priceText} />
+        <div class="custom-reveal h-full" data-anim="fade-up">
+          <CourseCard course={course} category={categoryFor(course)} ui={ui} priceText={priceText} />
+        </div>
       ))}
     </div>
     <div class="mt-10 flex justify-center">
-      <LinkButton href={allHref} size="pill" arrow>
+      <a href={allHref} class="btn-link-arrow">
         {showAllLabel ?? `${ui.allCourses} (${courses.length})`}
-      </LinkButton>
+      </a>
     </div>
   </Container>
 </Section>

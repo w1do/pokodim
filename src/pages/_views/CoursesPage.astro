@@ -3,14 +3,15 @@ import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
 import { routes } from '@/shared/config/routes';
 import { catalogCountLabel } from '@/shared/lib/catalog';
-import { breadcrumbSchema, itemListSchema } from '@/shared/seo/jsonld';
+import { sectionFaqQuestions } from '@/shared/lib/content-sections';
+import { breadcrumbSchema, faqPageSchema, itemListSchema } from '@/shared/seo/jsonld';
 import Container from '@/shared/ui/container/Container.astro';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
 import Section from '@/shared/ui/section/Section.astro';
 import CatalogFilter from '@/features/catalog-filter';
 import CatalogSearch from '@/features/catalog-filter/CatalogSearch.astro';
 import CatalogGrid from '@/widgets/catalog-grid/CatalogGrid.astro';
-import SeoSection from '@/widgets/seo-section/SeoSection.astro';
+import ContentSections from '@/widgets/content-sections/ContentSections.astro';
 
 const repository = getContentRepository();
 const [site, pages, courses, categories, pricing] = await Promise.all([
@@ -27,9 +28,11 @@ if (!page) {
 const ui = site.ui;
 const plan = pricing[0];
 const breadcrumbs = [{ label: ui.homeLabel, href: routes.home }, { label: ui.catalogTitle }];
+const pageFaq = sectionFaqQuestions(page.sections);
 const jsonLd = [
   breadcrumbSchema(breadcrumbs, routes.courses),
   itemListSchema(courses, site.brand.name),
+  ...(pageFaq.length > 0 ? [faqPageSchema(pageFaq)] : []),
 ];
 const countLabel = catalogCountLabel(courses.length, courses.length, ui);
 const filterCourses = courses.map(({ slug, title, summary, description, level, categoryIds }) => ({
@@ -74,35 +77,31 @@ const filterUi = {
   ogImageAlt={page.hero.title}
   jsonLd={jsonLd}
   site={site}
-  categories={categories}
 >
   <PageHero
     title={page.hero.title}
+    titleAccent={page.hero.titleAccent}
     lead={page.hero.lead}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
   />
-  <Section>
-    <Container class="grid gap-10 lg:grid-cols-[416px_minmax(0,1fr)] lg:gap-6">
-      <div class="flex min-w-0 flex-col gap-[30px] lg:order-2">
-        <h2 class="sr-only">{ui.coursesListLabel}</h2>
-        <CatalogSearch
-          courses={filterCourses}
-          categories={filterCategories}
-          ui={filterUi}
-          countLabel={countLabel}
-        />
-        <CatalogGrid courses={courses} categories={categories} ui={ui} plan={plan} />
-      </div>
-      <aside aria-label={ui.filtersLabel} class="min-w-0 lg:order-1">
-        <CatalogFilter
-          client:visible
-          courses={filterCourses}
-          categories={filterCategories}
-          ui={filterUi}
-        />
-      </aside>
+  <Section background="card" spacing="both">
+    <Container class="flex flex-col gap-6 lg:gap-8">
+      <h2 class="sr-only">{ui.coursesListLabel}</h2>
+      <CatalogFilter
+        client:visible
+        courses={filterCourses}
+        categories={filterCategories}
+        ui={filterUi}
+      />
+      <CatalogSearch
+        courses={filterCourses}
+        categories={filterCategories}
+        ui={filterUi}
+        countLabel={countLabel}
+      />
+      <CatalogGrid courses={courses} categories={categories} ui={ui} plan={plan} />
     </Container>
   </Section>
-  <SeoSection html={page.seoText ?? ''} />
+  <ContentSections sections={page.sections} before="card" after="background" />
 </PageLayout>

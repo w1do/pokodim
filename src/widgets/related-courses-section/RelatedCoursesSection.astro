@@ -4,6 +4,7 @@ import CourseCard from '@/entities/course-card/CourseCard.astro';
 import { formatPrice } from '@/shared/lib/format';
 import Container from '@/shared/ui/container/Container.astro';
 import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 
 interface Props {
   heading: string;
@@ -27,12 +28,10 @@ function categoryFor(course: Course): Category | undefined {
 ---
 
 {courses.length > 0 && (
-  <Section spacing="bottom">
-    <Container class="flex flex-col gap-10">
-      <h2 class="text-center text-h2 font-semibold leading-[1.12] tracking-tight text-muted-foreground text-balance">
-        {heading}
-      </h2>
-      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+  <Section background="stage" spacing="both">
+    <Container>
+      <SectionHeader title={heading} align="left" />
+      <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         {courses.map((course) => (
           <CourseCard
             course={course}

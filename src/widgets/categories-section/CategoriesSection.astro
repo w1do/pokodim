@@ -24,22 +24,22 @@ for (const course of courses) {
 }
 ---
 
-<Section>
+<Section background="card" spacing="both">
   <Container class="flex flex-col">
-    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} class="mb-[30px]" />
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} />
     <ul
       role="list"
-      tabindex="0"
       aria-label={ui.categoriesListLabel}
-      class="scroll-rail flex snap-x snap-mandatory gap-[18px] overflow-x-auto pb-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      data-anim-stagger
+      class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3"
     >
-      {sortedCategories.map((category, index) => (
-        <li class="shrink-0 snap-start">
+      {sortedCategories.map((category) => (
+        <li class="custom-reveal h-full" data-anim="fade-up">
           <CategoryCard
             category={category}
             courseCount={countByCategory.get(category.id) ?? 0}
             ui={ui}
-            index={index}
+            class="h-full"
           />
         </li>
       ))}

@@ -1,0 +1,22 @@
+---
+import type { TitlePart } from './title-parts';
+import { groupTitleParts } from './title-parts';
+
+interface Props {
+  parts: TitlePart[];
+  keyClass?: string;
+}
+
+const { parts, keyClass } = Astro.props;
+const segments = groupTitleParts(parts);
+---
+
+{segments.map((part) =>
+  part.accent ? (
+    <span class="whitespace-nowrap"><span class:list={['custom-key', keyClass]}>{part.text}</span>{part.punctuation}</span>
+  ) : part.nowrap ? (
+    <span class="whitespace-nowrap">{part.text}</span>
+  ) : (
+    part.text
+  ),
+)}

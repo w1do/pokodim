@@ -14,32 +14,27 @@ const { review, courseTitle, ui, class: className } = Astro.props;
 <article
   data-review-card
   data-review-status={review.verification}
-  class:list={[
-    'flex h-full w-full flex-col rounded-[14px] border border-[rgb(17_17_17/0.1)] p-[30px] min-[1400px]:p-[45px]',
-    className,
-  ]}
+  class:list={['custom-card flex h-full w-full flex-col gap-5 px-6 pt-6 pb-7', className]}
 >
-  {review.verification === 'draft' && (
-    <span class="mb-5 inline-flex w-fit items-center rounded-full bg-accent px-3 py-1 text-sm font-medium leading-5 text-accent-foreground">
-      {ui.reviewExampleLabel}
-    </span>
-  )}
-  <p class="text-[17px] leading-[1.66] text-muted-foreground">{review.text}</p>
-  <div class="mt-auto flex items-center gap-[15px] pt-[45px] max-[1399px]:pt-[20px]">
-    <span class="flex size-[50px] shrink-0 items-center justify-center rounded-full bg-accent">
+  <div class="flex items-start justify-between gap-3">
+    <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-stage">
       <img
-        src="/assets/icons/user.svg"
+        src="/assets/icons/chat.svg"
         alt=""
         aria-hidden="true"
         width="24"
         height="24"
+        loading="lazy"
         decoding="async"
         class="size-6"
       />
     </span>
-    <div class="min-w-0">
-      <p class="text-[20px] font-semibold leading-[25px] text-foreground">{review.author}</p>
-      <p class="text-base leading-[28px] text-muted-foreground">{courseTitle}</p>
-    </div>
+    {review.verification === 'draft' && (
+      <span class="badge badge--accent">{ui.reviewExampleLabel}</span>
+    )}
   </div>
+  <p class="text-[17px] leading-[1.6] text-soft">{review.text}</p>
+  {courseTitle && (
+    <p class="mt-auto text-base font-semibold leading-[1.5] text-primary-ink">{courseTitle}</p>
+  )}
 </article>

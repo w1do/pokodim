@@ -81,11 +81,9 @@ export interface ContactInfo {
 
 export interface UiCopy {
   skipToContent: string;
-  openMenu: string;
-  closeMenu: string;
-  categoriesLabel: string;
   mainNavLabel: string;
   mobileNavLabel: string;
+  menuLabel: string;
   breadcrumbsLabel: string;
   homeLabel: string;
   chooseCourse: string;
@@ -94,6 +92,9 @@ export interface UiCopy {
   relatedCoursesTitle: string;
   subscribe: string;
   readFaq: string;
+  allPlans: string;
+  marqueePause: string;
+  askQuestion: string;
   writeTelegram: string;
   writeEmail: string;
   aboutTabAbout: string;
@@ -152,8 +153,6 @@ export interface UiCopy {
   reviewsEmptyText: string;
   reviewExampleLabel: string;
   reviewsExampleNote: string;
-  reviewPrevLabel: string;
-  reviewNextLabel: string;
   faqTitle: string;
   faqListLabel: string;
   contactsTitle: string;
@@ -173,6 +172,11 @@ export interface UiCopy {
   footerSectionsTitle: string;
   errorMessage: string;
   retry: string;
+  mentorRoleTitle: string;
+  mentorApplicationsTitle: string;
+  mentorExperienceTitle: string;
+  mentorCoursesTitle: string;
+  mentorMoreLabel: string;
 }
 
 export interface SiteSettings {
@@ -212,6 +216,7 @@ export interface Course {
   id: string;
   slug: string;
   title: string;
+  titleAccent?: string;
   summary: string;
   description: string;
   categoryIds: string[];
@@ -222,9 +227,12 @@ export interface Course {
   cover: ImageRef;
   mentorIds: string[];
   program: CourseProgramModule[];
+  programTitle?: string;
+  programLead?: string;
+  instructorLead?: string;
   outcomes?: string[];
+  sections?: ContentSection[];
   seo: SeoMeta;
-  seoText: string;
   faq: FaqItem[];
   keywords: string[];
   lessonCount: number;
@@ -246,8 +254,6 @@ export interface Category {
   order: number;
   seoTitle: string;
   seoDescription: string;
-  seoText: string;
-  faq: FaqItem[];
   keywords: string[];
   verification: Verification;
   updatedAt: string;
@@ -310,11 +316,16 @@ export interface PricingPlan {
   sourceRef?: string;
 }
 
-export interface FaqItem {
-  id: string;
+export interface FaqQuestion {
+  id?: string;
   question: string;
   answer: string;
   category?: string;
+  group?: string;
+}
+
+export interface FaqItem extends FaqQuestion {
+  id: string;
   verification: Verification;
   sourceRef?: string;
 }
@@ -346,23 +357,19 @@ export interface Article {
   sourceRef?: string;
 }
 
-export interface HeroLessons {
-  chartTitle: string;
-  badgeLabel: string;
-  totalLabel: string;
-}
-
 export interface HeroContent {
   eyebrow?: string;
   title: string;
+  titleAccent?: string;
+  titleNowrap?: string;
   lead: string;
-  benefits?: string[];
-  lessons?: HeroLessons;
 }
 
 export interface SectionHeading {
   eyebrow?: string;
   title: string;
+  titleAccent?: string;
+  titleNowrap?: string;
   lead?: string;
 }
 
@@ -377,13 +384,94 @@ export interface PageSection extends SectionHeading {
   items?: PageSectionItem[];
 }
 
+export interface SectionImage {
+  src: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+}
+
+export interface ContentSectionBase {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  image?: SectionImage;
+  cta?: CtaLink;
+}
+
+export interface ContentTextBlock {
+  heading?: string;
+  html: string;
+}
+
+export interface ContentTextSection extends ContentSectionBase {
+  kind: 'text';
+  icon?: string;
+  group?: string;
+  paragraphs: ContentTextBlock[];
+}
+
+export interface ContentCardItem {
+  title: string;
+  text: string;
+  href?: string;
+  icon?: string;
+  image?: SectionImage;
+}
+
+export interface ContentCardsSection extends ContentSectionBase {
+  kind: 'cards';
+  items: ContentCardItem[];
+  note?: string;
+}
+
+export interface ContentStepItem {
+  title: string;
+  text: string;
+  image?: SectionImage;
+}
+
+export interface ContentStepsSection extends ContentSectionBase {
+  kind: 'steps';
+  items: ContentStepItem[];
+}
+
+export interface ContentCompareRow {
+  label: string;
+  values: string[];
+}
+
+export interface ContentCompareSection extends ContentSectionBase {
+  kind: 'compare';
+  columns: string[];
+  rows: ContentCompareRow[];
+  note?: string;
+}
+
+export interface ContentFaqSection extends ContentSectionBase {
+  kind: 'faq';
+  items: FaqQuestion[];
+}
+
+export type ContentSection =
+  | ContentTextSection
+  | ContentCardsSection
+  | ContentStepsSection
+  | ContentCompareSection
+  | ContentFaqSection;
+
+export type ContentSectionKind = ContentSection['kind'];
+
 export interface FeatureItem {
   title: string;
   text: string;
+  image?: ImageRef;
 }
 
 export interface FeaturesSection extends SectionHeading {
   items: FeatureItem[];
+  image?: ImageRef;
 }
 
 export interface AboutSection extends SectionHeading {
@@ -396,7 +484,7 @@ export interface CounterItem {
   label: string;
 }
 
-export interface CountersSection {
+export interface CountersSection extends SectionHeading {
   items: CounterItem[];
 }
 
@@ -407,6 +495,7 @@ export interface TeachersSection extends SectionHeading {
 export interface StepItem {
   title: string;
   description: string;
+  image?: ImageRef;
 }
 
 export interface StepsSection extends SectionHeading {
@@ -415,6 +504,7 @@ export interface StepsSection extends SectionHeading {
 
 export interface FaqSection extends SectionHeading {
   items: FaqItem[];
+  image?: ImageRef;
 }
 
 export interface NewsContent extends SectionHeading {
@@ -429,6 +519,7 @@ export interface TestimonialsSection extends SectionHeading {
 
 export interface CtaSection {
   title: string;
+  titleAccent?: string;
   lead?: string;
   label: string;
   href: string;
@@ -445,12 +536,12 @@ export interface PageContent {
   teachers?: TeachersSection;
   features?: FeaturesSection;
   steps?: StepsSection;
+  pricing?: SectionHeading;
   faq?: FaqSection;
   news?: NewsContent;
   testimonials?: TestimonialsSection;
   cta?: CtaSection;
-  sections?: PageSection[];
-  seoText?: string;
+  sections?: Array<ContentSection | PageSection>;
   seo: SeoMeta;
   updatedAt: string;
   verification: Verification;

@@ -7,32 +7,19 @@ import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 interface Props {
   groups: NavGroup[];
   ui: UiCopy;
-  className?: string;
-  tone?: 'default' | 'inverse';
 }
 
-const { groups, ui, className, tone = 'default' } = Astro.props;
+const { groups, ui } = Astro.props;
 const panelId = 'mobile-menu-panel';
-const focusRing =
-  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card';
-const linkClassName = `flex min-h-12 items-center rounded-[14px] px-3 text-base font-medium text-foreground transition-colors hover:bg-accent hover:text-primary ${focusRing}`;
-const summaryToneClass =
-  tone === 'inverse'
-    ? 'text-primary-foreground hover:bg-black/10 focus-visible:ring-white focus-visible:ring-offset-primary'
-    : 'border border-border bg-card text-foreground hover:border-primary hover:text-primary focus-visible:ring-offset-background';
+const linkClass =
+  'flex min-h-[52px] items-center rounded-sm px-1 py-[14px] text-[17px] font-semibold leading-[1.4] text-foreground transition-colors hover:bg-primary/8 hover:text-primary-ink';
 ---
 
-<details data-mobile-menu class:list={['group/mobile relative', className]}>
+<details data-mobile-menu class="group/mobile">
   <summary
-    aria-label={ui.openMenu}
+    aria-label={ui.menuLabel}
     aria-controls={panelId}
-    aria-expanded="false"
-    data-label-open={ui.openMenu}
-    data-label-close={ui.closeMenu}
-    class:list={[
-      'relative z-[70] flex size-11 cursor-pointer list-none items-center justify-center rounded-full transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 [&::-webkit-details-marker]:hidden',
-      summaryToneClass,
-    ]}
+    class="inline-flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-control-border bg-card text-foreground transition-colors hover:border-primary hover:text-primary-ink [&::-webkit-details-marker]:hidden"
   >
     <Icon name="menu" size={22} class="group-open/mobile:hidden" />
     <Icon name="close" size={22} class="hidden group-open/mobile:block" />
@@ -40,36 +27,39 @@ const summaryToneClass =
   <div
     id={panelId}
     data-mobile-panel
-    class="fixed inset-0 z-[60] overflow-y-auto bg-card px-4 pb-10 pt-[112px] text-foreground"
+    class="absolute inset-x-0 top-[124px] max-h-[calc(100dvh-var(--header-h)-2.5rem)] overflow-y-auto overscroll-contain border-b border-line bg-card text-foreground shadow-[var(--shadow-hover)]"
   >
-    <nav aria-label={ui.mobileNavLabel} class="mx-auto flex w-full max-w-[560px] flex-col gap-2">
-      <ul role="list" class="flex flex-col gap-1">
+    <nav
+      aria-label={ui.mobileNavLabel}
+      class="mx-auto flex w-full max-w-[1320px] flex-col gap-4 px-5 pb-6 pt-2 lg:px-[60px]"
+    >
+      <ul role="list" class="flex max-w-[560px] flex-col divide-y divide-line">
         {groups.map((group) => (
           <li>
             {group.items && group.items.length > 0 ? (
               <details class="group/sub">
                 <summary
                   class:list={[
-                    'flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-[14px] px-3 text-base font-medium text-foreground transition-colors hover:bg-accent hover:text-primary [&::-webkit-details-marker]:hidden',
-                    focusRing,
+                    linkClass,
+                    'cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden',
                   ]}
                 >
                   <span>{group.label}</span>
                   <Icon
                     name="chevron-down"
                     size={18}
-                    class="text-muted-foreground transition-transform duration-200 group-open/sub:rotate-180"
+                    class="text-soft transition-transform duration-200 group-open/sub:rotate-180"
                   />
                 </summary>
-                <ul role="list" class="mt-1 flex flex-col gap-1 border-l border-border pl-3">
+                <ul role="list" class="mb-2 ml-1 flex flex-col border-l border-line pl-3">
                   <li>
-                    <a href={group.href} class={linkClassName}>
-                      {group.label}
+                    <a href={group.href} class={linkClass}>
+                      {ui.allCourses}
                     </a>
                   </li>
                   {group.items.map((item) => (
                     <li>
-                      <a href={item.href} class={linkClassName}>
+                      <a href={item.href} class={linkClass}>
                         {item.label}
                       </a>
                     </li>
@@ -77,14 +67,14 @@ const summaryToneClass =
                 </ul>
               </details>
             ) : (
-              <a href={group.href} class={linkClassName}>
+              <a href={group.href} class={linkClass}>
                 {group.label}
               </a>
             )}
           </li>
         ))}
       </ul>
-      <LinkButton href={routes.courses} size="pill" arrow class="mt-4 w-full">
+      <LinkButton href={routes.courses} size="pill" arrow class="w-full sm:w-auto sm:self-start">
         {ui.chooseCourse}
       </LinkButton>
     </nav>
@@ -93,39 +83,47 @@ const summaryToneClass =
 <script>
   const menus = document.querySelectorAll<HTMLDetailsElement>('details[data-mobile-menu]');
   for (const details of menus) {
-    const summary = details.querySelector<HTMLElement>('summary');
+    const summary = details.querySelector<HTMLElement>(':scope > summary');
     const panel = details.querySelector<HTMLElement>('[data-mobile-panel]');
-    if (!summary) continue;
-    let previousOverflow = '';
-
+    if (!summary || !panel) continue;
     const focusable = (): HTMLElement[] => {
       const nodes: HTMLElement[] = [summary];
-      if (panel) {
-        for (const node of panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), summary')) {
-          nodes.push(node);
+      for (const node of panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), summary',
+      )) {
+        if (node.getClientRects().length > 0) nodes.push(node);
+      }
+      return nodes;
+    };
+    const sync = () => {
+      const open = details.open;
+      summary.setAttribute('aria-expanded', String(open));
+      if (!open) {
+        for (const nested of panel.querySelectorAll<HTMLDetailsElement>('details[open]')) {
+          nested.open = false;
         }
       }
-      return nodes.filter((node) => node.getClientRects().length > 0);
     };
-
-    const sync = (open: boolean) => {
-      summary.setAttribute('aria-expanded', String(open));
-      const label = open ? summary.dataset.labelClose : summary.dataset.labelOpen;
-      if (label) summary.setAttribute('aria-label', label);
-      if (open) {
-        previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-      } else {
-        document.body.style.overflow = previousOverflow;
+    details.addEventListener('toggle', sync);
+    sync();
+    window.matchMedia('(min-width: 1280px)').addEventListener('change', () => {
+      for (const item of menus) {
+        item.open = false;
+        for (const nested of item.querySelectorAll<HTMLDetailsElement>('details[open]')) {
+          nested.open = false;
+        }
       }
-    };
-
-    details.addEventListener('toggle', () => sync(details.open));
-
+    });
     document.addEventListener('keydown', (event) => {
       if (!details.open) return;
       if (event.key === 'Escape') {
         event.preventDefault();
+        const nested = panel.querySelector<HTMLDetailsElement>('details[open]');
+        if (nested) {
+          nested.open = false;
+          nested.querySelector<HTMLElement>(':scope > summary')?.focus();
+          return;
+        }
         details.open = false;
         summary.focus();
         return;
@@ -147,17 +145,13 @@ const summaryToneClass =
         first.focus();
       }
     });
-
     document.addEventListener('pointerdown', (event) => {
       if (!details.open) return;
-      if (event.target instanceof Node && !details.contains(event.target)) {
-        details.open = false;
-      }
+      if (event.target instanceof Node && !details.contains(event.target)) details.open = false;
     });
-
-    panel?.addEventListener('click', (event) => {
-      const target = event.target instanceof Element ? event.target.closest('a[href]') : null;
-      if (target) details.open = false;
+    panel.addEventListener('click', (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (link) details.open = false;
     });
   }
 </script>

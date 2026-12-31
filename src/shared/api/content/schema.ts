@@ -9,12 +9,19 @@ import {
   type ContactEmail,
   type ContactInfo,
   type ContentBundle,
+  type ContentCardsSection,
+  type ContentCompareSection,
+  type ContentFaqSection,
+  type ContentSection,
+  type ContentStepsSection,
+  type ContentTextSection,
   type CountersSection,
   type Course,
   type CoursePrice,
   type CourseProgramModule,
   type CtaLink,
   type FaqItem,
+  type FaqQuestion,
   type HeroContent,
   type ImageRef,
   type LegalInfo,
@@ -26,6 +33,7 @@ import {
   type PricingPlan,
   type PromoBanner,
   type Review,
+  type SectionImage,
   type SeoMeta,
   type SiteSettings,
   type StepItem,
@@ -35,6 +43,7 @@ import {
   type UiCopy,
   type Verification,
 } from './types';
+import { uiCopyFallbacks } from './ui-copy-defaults';
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ROUTE_PATTERN = /^\/(?:[a-z0-9-]+\/)*$/;
@@ -43,6 +52,22 @@ function nonEmpty(field: string) {
   return z
     .string()
     .refine((value) => value.trim().length > 0, `${field}: значение не может быть пустым`);
+}
+
+function checkTitleFragment(
+  value: { title: string; titleAccent?: string; titleNowrap?: string },
+  ctx: z.RefinementCtx,
+): void {
+  for (const key of ['titleAccent', 'titleNowrap'] as const) {
+    const fragment = value[key];
+    if (fragment !== undefined && !value.title.includes(fragment)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `${key}: должен входить в заголовок`,
+        path: [key],
+      });
+    }
+  }
 }
 
 const verificationSchema = z.enum(['verified', 'draft']) satisfies z.ZodType<Verification>;
@@ -144,11 +169,9 @@ const levelLabelsSchema = z.strictObject({
 
 const uiCopySchema = z.strictObject({
   skipToContent: nonEmpty('skipToContent'),
-  openMenu: nonEmpty('openMenu'),
-  closeMenu: nonEmpty('closeMenu'),
-  categoriesLabel: nonEmpty('categoriesLabel'),
   mainNavLabel: nonEmpty('mainNavLabel'),
   mobileNavLabel: nonEmpty('mobileNavLabel'),
+  menuLabel: nonEmpty('menuLabel'),
   breadcrumbsLabel: nonEmpty('breadcrumbsLabel'),
   homeLabel: nonEmpty('homeLabel'),
   chooseCourse: nonEmpty('chooseCourse'),
@@ -157,6 +180,9 @@ const uiCopySchema = z.strictObject({
   relatedCoursesTitle: nonEmpty('relatedCoursesTitle'),
   subscribe: nonEmpty('subscribe'),
   readFaq: nonEmpty('readFaq'),
+  allPlans: nonEmpty('allPlans'),
+  marqueePause: nonEmpty('marqueePause'),
+  askQuestion: nonEmpty('askQuestion'),
   writeTelegram: nonEmpty('writeTelegram'),
   writeEmail: nonEmpty('writeEmail'),
   aboutTabAbout: nonEmpty('aboutTabAbout'),
@@ -215,8 +241,6 @@ const uiCopySchema = z.strictObject({
   reviewsEmptyText: nonEmpty('reviewsEmptyText'),
   reviewExampleLabel: nonEmpty('reviewExampleLabel'),
   reviewsExampleNote: nonEmpty('reviewsExampleNote'),
-  reviewPrevLabel: nonEmpty('reviewPrevLabel'),
-  reviewNextLabel: nonEmpty('reviewNextLabel'),
   faqTitle: nonEmpty('faqTitle'),
   faqListLabel: nonEmpty('faqListLabel'),
   contactsTitle: nonEmpty('contactsTitle'),
@@ -236,7 +260,39 @@ const uiCopySchema = z.strictObject({
   footerSectionsTitle: nonEmpty('footerSectionsTitle'),
   errorMessage: nonEmpty('errorMessage'),
   retry: nonEmpty('retry'),
+  mentorRoleTitle: nonEmpty('mentorRoleTitle'),
+  mentorApplicationsTitle: nonEmpty('mentorApplicationsTitle'),
+  mentorExperienceTitle: nonEmpty('mentorExperienceTitle'),
+  mentorCoursesTitle: nonEmpty('mentorCoursesTitle'),
+  mentorMoreLabel: nonEmpty('mentorMoreLabel'),
 }) satisfies z.ZodType<UiCopy>;
+
+const cmsUiCopySchema = z
+  .object({
+    ...uiCopySchema.shape,
+    allPlans: nonEmpty('allPlans').optional(),
+    marqueePause: nonEmpty('marqueePause').optional(),
+    askQuestion: nonEmpty('askQuestion').optional(),
+    menuLabel: nonEmpty('menuLabel').optional(),
+    mentorRoleTitle: nonEmpty('mentorRoleTitle').optional(),
+    mentorApplicationsTitle: nonEmpty('mentorApplicationsTitle').optional(),
+    mentorExperienceTitle: nonEmpty('mentorExperienceTitle').optional(),
+    mentorCoursesTitle: nonEmpty('mentorCoursesTitle').optional(),
+    mentorMoreLabel: nonEmpty('mentorMoreLabel').optional(),
+  })
+  .transform((copy) => ({
+    ...copy,
+    allPlans: copy.allPlans ?? uiCopyFallbacks.allPlans,
+    marqueePause: copy.marqueePause ?? uiCopyFallbacks.marqueePause,
+    askQuestion: copy.askQuestion ?? uiCopyFallbacks.askQuestion,
+    menuLabel: copy.menuLabel ?? uiCopyFallbacks.menuLabel,
+    mentorRoleTitle: copy.mentorRoleTitle ?? uiCopyFallbacks.mentorRoleTitle,
+    mentorApplicationsTitle:
+      copy.mentorApplicationsTitle ?? uiCopyFallbacks.mentorApplicationsTitle,
+    mentorExperienceTitle: copy.mentorExperienceTitle ?? uiCopyFallbacks.mentorExperienceTitle,
+    mentorCoursesTitle: copy.mentorCoursesTitle ?? uiCopyFallbacks.mentorCoursesTitle,
+    mentorMoreLabel: copy.mentorMoreLabel ?? uiCopyFallbacks.mentorMoreLabel,
+  })) satisfies z.ZodType<UiCopy>;
 
 export const siteSettingsSchema = z.strictObject({
   id: idSchema,
@@ -249,6 +305,10 @@ export const siteSettingsSchema = z.strictObject({
   ui: uiCopySchema,
   verification: verificationSchema,
   sourceRef: sourceRefSchema,
+}) satisfies z.ZodType<SiteSettings>;
+
+export const cmsSiteSettingsSchema = siteSettingsSchema.extend({
+  ui: cmsUiCopySchema,
 }) satisfies z.ZodType<SiteSettings>;
 
 const coursePriceSchema = z.strictObject({
@@ -269,6 +329,7 @@ export const faqItemSchema = z.strictObject({
   question: nonEmpty('question'),
   answer: nonEmpty('answer'),
   category: nonEmpty('category').optional(),
+  group: nonEmpty('group').optional(),
   verification: verificationSchema,
   sourceRef: sourceRefSchema,
 }) satisfies z.ZodType<FaqItem>;
@@ -280,34 +341,7 @@ const courseProgramModuleSchema = z.strictObject({
   isFree: z.boolean().optional(),
 }) satisfies z.ZodType<CourseProgramModule>;
 
-export const courseSchema = z.strictObject({
-  id: idSchema,
-  slug: slugSchema,
-  title: nonEmpty('title'),
-  summary: nonEmpty('summary'),
-  description: nonEmpty('description'),
-  categoryIds: z.array(nonEmpty('categoryIds[]')).min(1),
-  format: z.enum(COURSE_FORMATS),
-  level: z.enum(['beginner', 'middle', 'advanced']),
-  duration: z.number().int().positive().nullable().optional(),
-  price: coursePriceSchema.nullable(),
-  cover: contentImageSchema,
-  mentorIds: z.array(nonEmpty('mentorIds[]')),
-  program: z.array(courseProgramModuleSchema).min(1, 'program: программа не может быть пустой'),
-  outcomes: z.array(nonEmpty('outcomes[]')).min(1).optional(),
-  seo: seoMetaSchema,
-  seoText: nonEmpty('seoText'),
-  faq: z.array(faqItemSchema).min(1, 'faq: нужен хотя бы один вопрос'),
-  keywords: z.array(nonEmpty('keywords[]')).min(1),
-  lessonCount: z.number().int().positive(),
-  totalMinutes: z.number().int().positive(),
-  order: z.number().int().nonnegative(),
-  updatedAt: isoDateSchema,
-  verification: verificationSchema,
-  sourceRef: sourceRefSchema,
-}) satisfies z.ZodType<Course>;
-
-export const categorySchema = z.strictObject({
+export const categorySchema = z.object({
   id: idSchema,
   slug: slugSchema,
   title: nonEmpty('title'),
@@ -318,8 +352,6 @@ export const categorySchema = z.strictObject({
   order: z.number().int().nonnegative(),
   seoTitle: nonEmpty('seoTitle'),
   seoDescription: nonEmpty('seoDescription'),
-  seoText: nonEmpty('seoText'),
-  faq: z.array(faqItemSchema).min(1, 'faq: нужен хотя бы один вопрос'),
   keywords: z.array(nonEmpty('keywords[]')).min(1),
   verification: verificationSchema,
   updatedAt: isoDateSchema,
@@ -411,103 +443,297 @@ export const articleSchema = z.strictObject({
   sourceRef: sourceRefSchema,
 }) satisfies z.ZodType<Article>;
 
-const heroLessonsSchema = z.strictObject({
-  chartTitle: nonEmpty('chartTitle'),
-  badgeLabel: nonEmpty('badgeLabel'),
-  totalLabel: nonEmpty('totalLabel'),
-});
+const heroContentSchema = z
+  .strictObject({
+    eyebrow: nonEmpty('eyebrow').optional(),
+    title: nonEmpty('title'),
+    titleAccent: nonEmpty('titleAccent').optional(),
+    titleNowrap: nonEmpty('titleNowrap').optional(),
+    lead: nonEmpty('lead'),
+  })
+  .superRefine(checkTitleFragment) satisfies z.ZodType<HeroContent>;
 
-const heroContentSchema = z.strictObject({
-  eyebrow: nonEmpty('eyebrow').optional(),
-  title: nonEmpty('title'),
-  lead: nonEmpty('lead'),
-  benefits: z.array(nonEmpty('benefits[]')).min(1).optional(),
-  lessons: heroLessonsSchema.optional(),
-}) satisfies z.ZodType<HeroContent>;
+const cmsHeroContentSchema = z
+  .object({
+    eyebrow: nonEmpty('eyebrow').optional(),
+    title: nonEmpty('title'),
+    titleAccent: nonEmpty('titleAccent').optional(),
+    titleNowrap: nonEmpty('titleNowrap').optional(),
+    lead: nonEmpty('lead'),
+  })
+  .superRefine(checkTitleFragment) satisfies z.ZodType<HeroContent>;
 
 const sectionHeadingShape = {
   eyebrow: nonEmpty('eyebrow').optional(),
   title: nonEmpty('title'),
+  titleAccent: nonEmpty('titleAccent').optional(),
+  titleNowrap: nonEmpty('titleNowrap').optional(),
   lead: nonEmpty('lead').optional(),
 };
+
+const sectionHeadingSchema = z
+  .strictObject(sectionHeadingShape)
+  .superRefine(checkTitleFragment);
 
 const pageSectionItemSchema = z.strictObject({
   title: nonEmpty('title'),
   text: nonEmpty('text'),
 }) satisfies z.ZodType<PageSectionItem>;
 
-const pageSectionSchema = z.strictObject({
-  ...sectionHeadingShape,
+const pageSectionSchema = z
+  .strictObject({
+    ...sectionHeadingShape,
+    id: idSchema,
+    text: nonEmpty('text').optional(),
+    items: z.array(pageSectionItemSchema).min(1).optional(),
+  })
+  .superRefine(checkTitleFragment) satisfies z.ZodType<PageSection>;
+
+const assetPathSchema = z
+  .string()
+  .regex(
+    /^\/assets\/[a-z0-9][a-z0-9/_-]*\.(?:svg|png|webp)$/,
+    'src: путь к файлу из public/assets',
+  );
+const iconPathSchema = z
+  .string()
+  .regex(/^\/assets\/icons\/[a-z0-9-]+\.svg$/, 'icon: путь к SVG из public/assets/icons');
+const sectionImageSchema = z.strictObject({
+  src: assetPathSchema,
+  alt: z.string().optional(),
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
+}) satisfies z.ZodType<SectionImage>;
+
+const contentSectionBaseShape = {
   id: idSchema,
-  text: nonEmpty('text').optional(),
-  items: z.array(pageSectionItemSchema).min(1).optional(),
-}) satisfies z.ZodType<PageSection>;
+  eyebrow: nonEmpty('eyebrow').optional(),
+  title: nonEmpty('title'),
+  lead: nonEmpty('lead').optional(),
+  image: sectionImageSchema.optional(),
+  cta: ctaLinkSchema.optional(),
+};
+
+const contentTextBlockSchema = z.strictObject({
+  heading: nonEmpty('heading').optional(),
+  html: nonEmpty('html'),
+});
+
+const contentTextSectionSchema = z.strictObject({
+  ...contentSectionBaseShape,
+  kind: z.literal('text'),
+  icon: iconPathSchema.optional(),
+  group: nonEmpty('group').optional(),
+  paragraphs: z.array(contentTextBlockSchema).min(1),
+}) satisfies z.ZodType<ContentTextSection>;
+
+const contentCardItemSchema = z
+  .strictObject({
+    title: nonEmpty('title'),
+    text: nonEmpty('text'),
+    href: hrefSchema.optional(),
+    icon: iconPathSchema.optional(),
+    image: sectionImageSchema.optional(),
+  })
+  .superRefine((item, ctx) => {
+    if (!item.icon && !item.image) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'cards[]: нужна иконка или картинка',
+        path: ['icon'],
+      });
+    }
+  });
+
+const contentCardsSectionSchema = z.strictObject({
+  ...contentSectionBaseShape,
+  kind: z.literal('cards'),
+  items: z.array(contentCardItemSchema).min(3).max(6),
+  note: nonEmpty('note').optional(),
+}) satisfies z.ZodType<ContentCardsSection>;
+
+const contentStepItemSchema = z.strictObject({
+  title: nonEmpty('title'),
+  text: nonEmpty('text'),
+  image: sectionImageSchema.optional(),
+});
+
+const contentStepsSectionSchema = z.strictObject({
+  ...contentSectionBaseShape,
+  kind: z.literal('steps'),
+  items: z.array(contentStepItemSchema).min(1),
+}) satisfies z.ZodType<ContentStepsSection>;
+
+const contentCompareRowSchema = z.strictObject({
+  label: nonEmpty('label'),
+  values: z.array(nonEmpty('values[]')).min(1),
+});
+
+const contentCompareSectionSchema = z
+  .strictObject({
+    ...contentSectionBaseShape,
+    kind: z.literal('compare'),
+    columns: z.array(z.string()).min(2),
+    rows: z.array(contentCompareRowSchema).min(1),
+    note: nonEmpty('note').optional(),
+  })
+  .superRefine((section, ctx) => {
+    const expected = section.columns.length - 1;
+    section.rows.forEach((row, index) => {
+      if (row.values.length !== expected) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `values: нужно ${expected} значений по числу колонок без первой`,
+          path: ['rows', index, 'values'],
+        });
+      }
+    });
+  }) satisfies z.ZodType<ContentCompareSection>;
+
+const contentFaqItemSchema = z.strictObject({
+  id: nonEmpty('id').optional(),
+  question: nonEmpty('question'),
+  answer: nonEmpty('answer'),
+  category: nonEmpty('category').optional(),
+  group: nonEmpty('group').optional(),
+}) satisfies z.ZodType<FaqQuestion>;
+
+const contentFaqSectionSchema = z.strictObject({
+  ...contentSectionBaseShape,
+  kind: z.literal('faq'),
+  items: z.array(contentFaqItemSchema).min(1),
+}) satisfies z.ZodType<ContentFaqSection>;
+
+const contentSectionSchema = z.discriminatedUnion('kind', [
+  contentTextSectionSchema,
+  contentCardsSectionSchema,
+  contentStepsSectionSchema,
+  contentCompareSectionSchema,
+  contentFaqSectionSchema,
+]) satisfies z.ZodType<ContentSection>;
+
+export const courseSchema = z.object({
+  id: idSchema,
+  slug: slugSchema,
+  title: nonEmpty('title'),
+  titleAccent: nonEmpty('titleAccent').optional(),
+  summary: nonEmpty('summary'),
+  description: nonEmpty('description'),
+  categoryIds: z.array(nonEmpty('categoryIds[]')).min(1),
+  format: z.enum(COURSE_FORMATS),
+  level: z.enum(['beginner', 'middle', 'advanced']),
+  duration: z.number().int().positive().nullable().optional(),
+  price: coursePriceSchema.nullable(),
+  cover: contentImageSchema,
+  mentorIds: z.array(nonEmpty('mentorIds[]')),
+  program: z.array(courseProgramModuleSchema).min(1, 'program: программа не может быть пустой'),
+  programTitle: nonEmpty('programTitle').optional(),
+  programLead: nonEmpty('programLead').optional(),
+  instructorLead: nonEmpty('instructorLead').optional(),
+  outcomes: z.array(nonEmpty('outcomes[]')).min(1).optional(),
+  sections: z.array(contentSectionSchema).min(1).optional(),
+  seo: seoMetaSchema,
+  faq: z.array(faqItemSchema).min(1, 'faq: нужен хотя бы один вопрос'),
+  keywords: z.array(nonEmpty('keywords[]')).min(1),
+  lessonCount: z.number().int().positive(),
+  totalMinutes: z.number().int().positive(),
+  order: z.number().int().nonnegative(),
+  updatedAt: isoDateSchema,
+  verification: verificationSchema,
+  sourceRef: sourceRefSchema,
+})
+  .superRefine(checkTitleFragment) satisfies z.ZodType<Course>;
+
 
 const featureItemSchema = z.strictObject({
   title: nonEmpty('title'),
   text: nonEmpty('text'),
+  image: imageRefSchema.optional(),
 });
 
-const featuresSectionSchema = z.strictObject({
-  ...sectionHeadingShape,
-  items: z.array(featureItemSchema).min(1),
-});
+const featuresSectionSchema = z
+  .strictObject({
+    ...sectionHeadingShape,
+    items: z.array(featureItemSchema).min(1),
+    image: imageRefSchema.optional(),
+  })
+  .superRefine(checkTitleFragment);
 
-const aboutSectionSchema = z.strictObject({
-  ...sectionHeadingShape,
-  items: z.array(featureItemSchema).min(1),
-  cta: ctaLinkSchema.optional(),
-}) satisfies z.ZodType<AboutSection>;
+const aboutSectionSchema = z
+  .strictObject({
+    ...sectionHeadingShape,
+    items: z.array(featureItemSchema).min(1),
+    cta: ctaLinkSchema.optional(),
+  })
+  .superRefine(checkTitleFragment) satisfies z.ZodType<AboutSection>;
 
 const counterItemSchema = z.strictObject({
   value: nonEmpty('value'),
   label: nonEmpty('label'),
 });
 
-const countersSectionSchema = z.strictObject({
-  items: z.array(counterItemSchema).min(1),
-}) satisfies z.ZodType<CountersSection>;
+const countersSectionSchema = z
+  .strictObject({
+    ...sectionHeadingShape,
+    items: z.array(counterItemSchema).min(1),
+  })
+  .superRefine(checkTitleFragment) satisfies z.ZodType<CountersSection>;
 
-const teachersSectionSchema = z.strictObject({
-  ...sectionHeadingShape,
-  cta: ctaLinkSchema,
-}) satisfies z.ZodType<TeachersSection>;
+const teachersSectionSchema = z
+  .strictObject({
+    ...sectionHeadingShape,
+    cta: ctaLinkSchema,
+  })
+  .superRefine(checkTitleFragment) satisfies z.ZodType<TeachersSection>;
 
 const stepItemSchema = z.strictObject({
   title: nonEmpty('title'),
   description: nonEmpty('description'),
+  image: imageRefSchema.optional(),
 }) satisfies z.ZodType<StepItem>;
 
-const stepsSectionSchema = z.strictObject({
-  ...sectionHeadingShape,
-  items: z.array(stepItemSchema).min(1),
-});
+const stepsSectionSchema = z
+  .strictObject({
+    ...sectionHeadingShape,
+    items: z.array(stepItemSchema).min(1),
+  })
+  .superRefine(checkTitleFragment);
 
-const faqSectionSchema = z.strictObject({
-  ...sectionHeadingShape,
-  items: z.array(faqItemSchema).min(1),
-});
+const faqSectionSchema = z
+  .strictObject({
+    ...sectionHeadingShape,
+    items: z.array(faqItemSchema).min(1),
+    image: imageRefSchema.optional(),
+  })
+  .superRefine(checkTitleFragment);
 
-const newsContentSchema = z.strictObject({
-  ...sectionHeadingShape,
-  text: nonEmpty('news.text'),
-});
+const newsContentSchema = z
+  .strictObject({
+    ...sectionHeadingShape,
+    text: nonEmpty('news.text'),
+  })
+  .superRefine(checkTitleFragment);
 
-const testimonialsSectionSchema = z.strictObject({
-  ...sectionHeadingShape,
-  text: nonEmpty('testimonials.text'),
-  cta: ctaLinkSchema.optional(),
-  secondary: ctaLinkSchema.optional(),
-}) satisfies z.ZodType<TestimonialsSection>;
+const testimonialsSectionSchema = z
+  .strictObject({
+    ...sectionHeadingShape,
+    text: nonEmpty('testimonials.text'),
+    cta: ctaLinkSchema.optional(),
+    secondary: ctaLinkSchema.optional(),
+  })
+  .superRefine(checkTitleFragment) satisfies z.ZodType<TestimonialsSection>;
 
-const ctaSectionSchema = z.strictObject({
-  title: nonEmpty('title'),
-  lead: nonEmpty('lead').optional(),
-  label: nonEmpty('label'),
-  href: hrefSchema,
-});
+const ctaSectionSchema = z
+  .strictObject({
+    title: nonEmpty('title'),
+    titleAccent: nonEmpty('titleAccent').optional(),
+    lead: nonEmpty('lead').optional(),
+    label: nonEmpty('label'),
+    href: hrefSchema,
+  })
+  .superRefine(checkTitleFragment);
 
-export const pageContentSchema = z.strictObject({
+export const pageContentSchema = z.object({
   id: idSchema,
   route: z
     .string()
@@ -516,23 +742,41 @@ export const pageContentSchema = z.strictObject({
       'route: маршрут начинается и заканчивается слешем, только латиница в нижнем регистре, цифры и дефисы',
     ),
   hero: heroContentSchema,
-  categories: z.strictObject(sectionHeadingShape).optional(),
-  courses: z.strictObject(sectionHeadingShape).optional(),
+  categories: sectionHeadingSchema.optional(),
+  courses: sectionHeadingSchema.optional(),
   about: aboutSectionSchema.optional(),
   counters: countersSectionSchema.optional(),
   teachers: teachersSectionSchema.optional(),
   features: featuresSectionSchema.optional(),
   steps: stepsSectionSchema.optional(),
+  pricing: sectionHeadingSchema.optional(),
   faq: faqSectionSchema.optional(),
   news: newsContentSchema.optional(),
   testimonials: testimonialsSectionSchema.optional(),
   cta: ctaSectionSchema.optional(),
-  sections: z.array(pageSectionSchema).min(1).optional(),
-  seoText: nonEmpty('seoText').optional(),
+  sections: z.array(z.union([contentSectionSchema, pageSectionSchema])).min(1).optional(),
   seo: seoMetaSchema,
   updatedAt: isoDateSchema,
   verification: verificationSchema,
   sourceRef: sourceRefSchema,
+}) satisfies z.ZodType<PageContent>;
+
+const cmsCountersSectionSchema = z
+  .strictObject({
+    ...countersSectionSchema.shape,
+    title: nonEmpty('title').optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.title) {
+      checkTitleFragment({ title: value.title, titleAccent: value.titleAccent, titleNowrap: value.titleNowrap }, ctx);
+    }
+  })
+  .transform((section) => ({ ...section, title: section.title ?? '' })) satisfies z.ZodType<CountersSection>;
+
+export const cmsPageContentSchema = z.object({
+  ...pageContentSchema.shape,
+  hero: cmsHeroContentSchema,
+  counters: cmsCountersSectionSchema.optional(),
 }) satisfies z.ZodType<PageContent>;
 
 export const contentBundleSchema = z.strictObject({
@@ -726,14 +970,6 @@ export function validateContent(data: ContentBundle): void {
       category.sourceRef,
       issues,
     );
-    for (const item of category.faq) {
-      checkVerifiedSource(
-        `categories.${category.slug}.faq.${item.id}`,
-        item.verification,
-        item.sourceRef,
-        issues,
-      );
-    }
   }
 
   for (const course of bundle.courses) {

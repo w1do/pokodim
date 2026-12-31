@@ -4,7 +4,6 @@ import { routes } from '@/shared/config/routes';
 import { formatDuration, formatPrice } from '@/shared/lib/format';
 import Container from '@/shared/ui/container/Container.astro';
 import Icon from '@/shared/ui/icon/Icon.astro';
-import type { IconName } from '@/shared/ui/icon/icons';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import Section from '@/shared/ui/section/Section.astro';
 
@@ -15,78 +14,98 @@ interface Props {
 }
 
 interface Detail {
-  icon: IconName;
   label: string;
   value: string;
 }
 
 const { course, plan, ui } = Astro.props;
 const hasFreeLesson = course.program.some((module) => module.isFree === true);
-const priceLabel = plan?.price
-  ? `${formatPrice(plan.price.amount, plan.price.currency)}${ui.perMonthShort}`
-  : ui.priceTbd;
+const priceValue = plan?.price ? formatPrice(plan.price.amount, plan.price.currency) : undefined;
+const coverWidth = course.cover.width ?? 800;
+const coverHeight = course.cover.height ?? 450;
 const details: Detail[] = [
-  { icon: 'layers', label: ui.levelLabel, value: ui.levelLabels[course.level] },
-  { icon: 'book', label: ui.lessonsCountLabel, value: String(course.lessonCount) },
-  { icon: 'clock', label: ui.durationLabel, value: formatDuration(course.totalMinutes) },
-  { icon: 'play', label: ui.formatLabel, value: course.format },
+  { label: ui.levelLabel, value: ui.levelLabels[course.level] },
+  { label: ui.lessonsCountLabel, value: String(course.lessonCount) },
+  { label: ui.durationLabel, value: formatDuration(course.totalMinutes) },
+  { label: ui.formatLabel, value: course.format },
   {
-    icon: 'check-circle',
     label: ui.freeLessonLabel,
     value: hasFreeLesson ? ui.freeLessonBadge : ui.accessSubscription,
   },
 ];
 ---
 
-<Section>
+<Section background="card" spacing="both">
   <Container>
-    <div class="relative aspect-[414/236] overflow-hidden rounded-[18px] bg-highlight md:aspect-[1296/725]">
-      <img
-        src={course.cover.src}
-        alt={course.cover.alt}
-        width={1296}
-        height={725}
-        loading="eager"
-        decoding="async"
-        fetchpriority="high"
-        class="absolute inset-0 h-full w-full object-cover"
-      />
-    </div>
-    <div class="grid gap-10 pt-6 lg:grid-cols-12 lg:gap-6 lg:pt-0">
-      <div class="relative z-10 lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:-mt-20 lg:mr-5">
-        <div class="rounded-[14px] border border-border bg-card px-6 py-[30px] shadow-[0_1px_14px_rgb(17_17_17/0.12)] xl:px-10">
-          <dl class="mb-[30px] flex flex-col">
-            {details.map((detail) => (
-              <div class="flex items-center justify-between gap-4 border-b border-border py-[15px] last:border-b-0">
-                <dt class="flex shrink-0 items-center gap-2.5 text-base text-muted-foreground">
-                  <Icon name={detail.icon} size={18} class="text-primary" />
-                  {detail.label}
-                </dt>
-                <dd class="text-right text-base font-medium leading-snug text-foreground">
-                  {detail.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <div class="flex flex-col gap-[15px]">
-            <LinkButton href={routes.pricing} size="pill" class="w-full px-4 text-lg xl:text-xl">
-              {priceLabel}
-            </LinkButton>
-            <LinkButton
-              href={routes.pricing}
-              size="pill"
-              class="w-full bg-foreground px-4 text-lg hover:bg-primary xl:text-xl"
-            >
-              {ui.subscribe}
-            </LinkButton>
-            <p class="text-center text-sm leading-snug text-muted-foreground">
-              {ui.firstLessonFreeNote}
-            </p>
+    <div class="flex flex-col gap-8 lg:gap-12">
+      <figure class="aspect-[4/3] overflow-hidden rounded-2xl bg-stage md:aspect-[16/7]">
+        <img
+          src={course.cover.src}
+          alt={course.cover.alt}
+          width={coverWidth}
+          height={coverHeight}
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+          class="block h-full w-full object-cover"
+        />
+      </figure>
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-6 xl:gap-8">
+        <div class="lg:sticky lg:top-[calc(var(--header-h)_+_2rem)] lg:order-2 lg:col-span-4">
+          <div class="flex flex-col gap-6 rounded-xl border border-line bg-card p-7 xl:p-[38px]">
+            <dl class="grid grid-cols-2 gap-x-5 gap-y-5">
+              {details.map((detail, index) => (
+                <div
+                  class:list={[
+                    'flex flex-col gap-1 border-t border-line pt-4',
+                    index === details.length - 1 && details.length % 2 === 1 && 'col-span-2',
+                  ]}
+                >
+                  <dt class="text-base leading-snug text-soft">{detail.label}</dt>
+                  <dd class="text-base font-semibold leading-snug text-foreground">
+                    {detail.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div class="flex flex-col gap-5 border-t border-line pt-6">
+              {priceValue ? (
+                <div class="flex flex-col gap-3">
+                  <div class="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      class="flex size-11 items-center justify-center rounded-full bg-stage text-primary-ink"
+                    >
+                      <Icon name="spark" size={22} />
+                    </span>
+                    <span class="text-base font-semibold text-soft">{ui.priceLabel}</span>
+                  </div>
+                  <p class="flex flex-wrap items-baseline">
+                    <span
+                      class="font-display text-[clamp(2.75rem,0.94rem_+_3.125vw,3.75rem)] font-medium leading-none tracking-[-0.03em] text-foreground [word-spacing:0.12em]"
+                    >
+                      {priceValue}
+                    </span>
+                    <span class="text-base text-soft">{ui.perMonthShort}</span>
+                  </p>
+                </div>
+              ) : (
+                <p
+                  class="font-display text-[clamp(1.75rem,1.4rem_+_1.4vw,2.25rem)] font-medium leading-tight tracking-[-0.03em] text-foreground"
+                >
+                  {ui.priceTbd}
+                </p>
+              )}
+              <LinkButton href={routes.pricing} size="pill" arrow class="w-full whitespace-normal">
+                {ui.subscribe}
+              </LinkButton>
+              <p class="text-base leading-relaxed text-soft">{ui.firstLessonFreeNote}</p>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="min-w-0 lg:col-span-8 lg:col-start-1 lg:row-start-1 lg:pt-[30px]">
-        <slot />
+        <div class="min-w-0 lg:order-1 lg:col-span-8">
+          <slot />
+        </div>
       </div>
     </div>
   </Container>

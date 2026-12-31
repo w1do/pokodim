@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import type { Category, SeoMeta, SiteSettings } from '@/shared/api/content/types';
+import type { SeoMeta, SiteSettings } from '@/shared/api/content/types';
 import type { JsonLd } from '@/shared/seo/jsonld';
 import SiteFooter from '@/widgets/site-footer/SiteFooter.astro';
 import SiteHeader from '@/widgets/site-header/SiteHeader.astro';
@@ -12,20 +12,9 @@ interface Props {
   ogImageAlt?: string;
   jsonLd?: JsonLd[];
   site: SiteSettings;
-  categories: Category[];
-  headerVariant?: 'default' | 'floating';
 }
 
-const {
-  seo,
-  path,
-  ogImage,
-  ogImageAlt,
-  jsonLd = [],
-  site,
-  categories,
-  headerVariant = 'default',
-} = Astro.props;
+const { seo, path, ogImage, ogImageAlt, jsonLd = [], site } = Astro.props;
 ---
 
 <BaseLayout
@@ -37,7 +26,7 @@ const {
   ui={site.ui}
   siteName={site.brand.name}
 >
-  <SiteHeader slot="header" site={site} categories={categories} variant={headerVariant} />
+  <SiteHeader slot="header" site={site} />
   <slot />
   <SiteFooter slot="footer" site={site} />
 </BaseLayout>

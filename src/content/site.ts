@@ -1,13 +1,12 @@
 import type { SiteSettings, UiCopy } from '../shared/api/content/types';
+import { uiCopyFallbacks } from '../shared/api/content/ui-copy-defaults';
 import { categories } from './categories';
 
 export const uiCopy = {
   skipToContent: 'Перейти к содержимому',
-  openMenu: 'Открыть меню',
-  closeMenu: 'Закрыть меню',
-  categoriesLabel: 'Категории',
   mainNavLabel: 'Основная навигация',
   mobileNavLabel: 'Мобильная навигация',
+  menuLabel: uiCopyFallbacks.menuLabel,
   breadcrumbsLabel: 'Хлебные крошки',
   homeLabel: 'Главная',
   chooseCourse: 'Выбрать курс',
@@ -16,6 +15,9 @@ export const uiCopy = {
   relatedCoursesTitle: 'Похожие курсы',
   subscribe: 'Оформить подписку',
   readFaq: 'Все вопросы и ответы',
+  allPlans: uiCopyFallbacks.allPlans,
+  marqueePause: uiCopyFallbacks.marqueePause,
+  askQuestion: uiCopyFallbacks.askQuestion,
   writeTelegram: 'Написать в Telegram',
   writeEmail: 'Написать на почту',
   aboutTabAbout: 'О школе',
@@ -75,12 +77,10 @@ export const uiCopy = {
   mentorsEmptyTitle: 'Руководитель ПоКОДим.РФ',
   mentorsEmptyText: 'Данные о руководителе пока не добавлены.',
   reviewsEmptyTitle: 'Отзывы',
-  reviewsEmptyText: 'Опубликованных отзывов пока нет.',
+  reviewsEmptyText: 'Отзывы пополняются: публикуем только подтверждённые, с указанием курса.',
   reviewExampleLabel: 'Пример отзыва',
   reviewsExampleNote:
-    'Пока это примеры: так будут выглядеть отзывы о курсах. Заменим их настоящими, когда ученики закончат обучение.',
-  reviewPrevLabel: 'Предыдущий отзыв',
-  reviewNextLabel: 'Следующий отзыв',
+    'Отзывы учеников пополняются: подтверждённые публикуем с указанием курса, а примеры показывают формат.',
   faqTitle: 'Вопросы и ответы',
   faqListLabel: 'Вопросы и ответы',
   contactsTitle: 'Контакты',
@@ -100,6 +100,11 @@ export const uiCopy = {
   footerSectionsTitle: 'Разделы',
   errorMessage: 'Не удалось загрузить данные. Попробуйте обновить страницу.',
   retry: 'Повторить',
+  mentorRoleTitle: uiCopyFallbacks.mentorRoleTitle,
+  mentorApplicationsTitle: uiCopyFallbacks.mentorApplicationsTitle,
+  mentorExperienceTitle: uiCopyFallbacks.mentorExperienceTitle,
+  mentorCoursesTitle: uiCopyFallbacks.mentorCoursesTitle,
+  mentorMoreLabel: uiCopyFallbacks.mentorMoreLabel,
 } satisfies UiCopy;
 
 const courseMenuLinks = categories

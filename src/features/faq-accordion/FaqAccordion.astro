@@ -1,10 +1,10 @@
 ---
-import type { FaqItem } from '@/shared/api/content/types';
+import type { FaqQuestion } from '@/shared/api/content/types';
 import FaqRow from '@/entities/faq-row/FaqRow.astro';
 
 interface Props {
-  items: FaqItem[];
-  ariaLabel: string;
+  items: FaqQuestion[];
+  ariaLabel?: string;
   name?: string;
   openFirst?: boolean;
   headingLevel?: 'h2' | 'h3' | 'h4';
@@ -21,7 +21,7 @@ const {
 } = Astro.props;
 ---
 
-<ul role="list" aria-label={ariaLabel} class:list={['flex flex-col gap-[17px]', className]}>
+<ul role="list" aria-label={ariaLabel} class:list={['flex flex-col gap-3', className]}>
   {items.map((item, index) => (
     <li>
       <FaqRow item={item} name={name} open={openFirst && index === 0} headingLevel={headingLevel} />

@@ -1,0 +1,146 @@
+---
+import type { ContentTextSection } from '@/shared/api/content/types';
+import { getIllustrationBounds, isFullBleedIllustration } from '@/shared/lib/illustrations';
+import FramedImage from '@/shared/ui/framed-image/FramedImage.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+import ContentTextContent from './ContentTextContent.astro';
+
+interface Props {
+  section: ContentTextSection;
+  imageLeft?: boolean;
+  embedded?: boolean;
+  mediaSlot?: boolean;
+}
+
+const { section, imageLeft = false, embedded = false, mediaSlot = false } = Astro.props;
+const image = section.image;
+const hasMedia = Boolean(image) || mediaSlot;
+const plainText = section.paragraphs
+  .map((block) => block.html.replace(/<[^>]+>/g, ' '))
+  .join(' ')
+  .trim();
+const isShort = !embedded && !hasMedia && plainText.length <= 400;
+const titleClass = embedded
+  ? 'text-[clamp(1.75rem,1.2rem_+_2vw,3rem)] leading-[1.1] max-[359px]:text-[1.5rem]'
+  : isShort
+    ? 'text-[clamp(1.75rem,1.2rem_+_2vw,3rem)] leading-[1.06] max-[359px]:text-[1.5rem]'
+    : undefined;
+const fullBleed = image ? isFullBleedIllustration(image.src) : false;
+const crop = image ? getIllustrationBounds(image.src) : null;
+const cropStyle = crop
+  ? `width:${(crop.canvasWidth / crop.width) * 100}%;left:${-(crop.x / crop.width) * 100}%;top:${-(crop.y / crop.height) * 100}%`
+  : undefined;
+const cropWide = crop ? crop.width / crop.height >= 16 / 9 : false;
+const width = image?.width ?? crop?.canvasWidth ?? 800;
+const height = image?.height ?? crop?.canvasHeight ?? 450;
+---
+
+{embedded ? (
+  <div class="flex flex-col gap-8">
+    {hasMedia && (
+      <div>
+        {mediaSlot ? (
+          <slot name="media" />
+        ) : image ? (
+          fullBleed ? (
+            <div class="aspect-video w-full overflow-hidden rounded-2xl">
+              <img
+                src={image.src}
+                alt={image.alt ?? ''}
+                width={width}
+                height={height}
+                loading="lazy"
+                decoding="async"
+                class="block h-full w-full object-cover"
+              />
+            </div>
+          ) : (
+            <div class="custom-stage flex aspect-video w-full items-center justify-center overflow-hidden">
+              {crop ? (
+                <div
+                  class:list={['relative overflow-hidden', cropWide ? 'w-full' : 'h-full']}
+                  style={`aspect-ratio:${crop.width}/${crop.height}`}
+                >
+                  <img
+                    src={image.src}
+                    alt={image.alt ?? ''}
+                    width={width}
+                    height={height}
+                    loading="lazy"
+                    decoding="async"
+                    class="pointer-events-none absolute h-auto max-w-none"
+                    style={cropStyle}
+                  />
+                </div>
+              ) : (
+                <img
+                  src={image.src}
+                  alt={image.alt ?? ''}
+                  width={width}
+                  height={height}
+                  loading="lazy"
+                  decoding="async"
+                  class="block h-full w-full object-contain"
+                />
+              )}
+            </div>
+          )
+        ) : null}
+      </div>
+    )}
+    <ContentTextContent section={section} embedded titleClass={titleClass} />
+  </div>
+) : (
+  <div class="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
+    {hasMedia ? (
+      <>
+        <div class:list={['lg:col-span-7', imageLeft ? 'lg:order-2' : undefined]}>
+          <ContentTextContent section={section} titleClass={titleClass} />
+        </div>
+        <div
+          class:list={[
+            'lg:sticky lg:top-[calc(var(--header-h)_+_2rem)] lg:col-span-5 lg:self-start',
+            imageLeft ? 'lg:order-1' : undefined,
+            fullBleed || mediaSlot ? undefined : 'custom-stage p-4 sm:p-6',
+          ]}
+        >
+          {mediaSlot ? (
+            <slot name="media" />
+          ) : image ? (
+            fullBleed ? (
+              <div class="overflow-hidden rounded-2xl">
+                <img
+                  src={image.src}
+                  alt={image.alt ?? ''}
+                  width={width}
+                  height={height}
+                  loading="lazy"
+                  decoding="async"
+                  class="block h-auto w-full object-cover"
+                />
+              </div>
+            ) : (
+              <FramedImage image={image} class="w-full" />
+            )
+          ) : null}
+        </div>
+      </>
+    ) : (
+      <>
+        <div class="lg:col-span-5">
+          <SectionHeader
+            eyebrow={section.eyebrow}
+            title={section.title}
+            lead={section.lead}
+            align="left"
+            class="content-section-heading mb-0"
+            titleClass={titleClass}
+          />
+        </div>
+        <div class="lg:col-span-7">
+          <ContentTextContent section={section} showHeader={false} />
+        </div>
+      </>
+    )}
+  </div>
+)}

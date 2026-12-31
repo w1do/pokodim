@@ -1,0 +1,42 @@
+---
+import type { ContentTextSection } from '@/shared/api/content/types';
+import { linkifyEmails } from '@/shared/lib/email';
+
+interface Props {
+  sections: ContentTextSection[];
+}
+
+const { sections } = Astro.props;
+const gridClass = sections.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2';
+---
+
+<ul role="list" class:list={['grid grid-cols-1 gap-6', gridClass]}>
+  {sections.map((section) => (
+    <li id={section.id} class="flex">
+      <article class="custom-card flex h-full w-full flex-col gap-3 p-6">
+        {section.icon && (
+          <span class="flex size-12 items-center justify-center rounded-full bg-stage text-primary-ink">
+            <img
+              src={section.icon}
+              alt=""
+              width={24}
+              height={24}
+              loading="lazy"
+              decoding="async"
+              class="size-6"
+            />
+          </span>
+        )}
+        <h2 class="text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] font-semibold leading-[1.25] text-foreground">
+          {section.title}
+        </h2>
+        {section.paragraphs.map((block) => (
+          <div
+            class="text-[17px] leading-[1.55] text-soft [&_a]:font-medium [&_a]:text-primary-ink [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-primary"
+            set:html={linkifyEmails(block.html)}
+          />
+        ))}
+      </article>
+    </li>
+  ))}
+</ul>

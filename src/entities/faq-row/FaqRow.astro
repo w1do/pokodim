@@ -1,9 +1,10 @@
 ---
-import type { FaqItem } from '@/shared/api/content/types';
+import type { FaqQuestion } from '@/shared/api/content/types';
+import { linkifyEmails } from '@/shared/lib/email';
 import Icon from '@/shared/ui/icon/Icon.astro';
 
 interface Props {
-  item: FaqItem;
+  item: FaqQuestion;
   name?: string;
   open?: boolean;
   headingLevel?: 'h2' | 'h3' | 'h4';
@@ -18,29 +19,26 @@ const Heading = headingLevel;
   name={name}
   open={open}
   data-faq-row
-  class:list={[
-    'group rounded-[14px] border border-[#16333b]/10 bg-card text-foreground transition-colors open:border-primary open:bg-primary open:text-primary-foreground',
-    className,
-  ]}
+  class:list={['group rounded-xl border border-line bg-card text-foreground', className]}
 >
-  <summary class="block cursor-pointer list-none rounded-[14px] p-[25px_20px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:p-[28.5px_25px] [&::-webkit-details-marker]:hidden">
-    <Heading class="relative block pr-10 text-[24px] font-semibold leading-[1.35] text-foreground group-open:text-primary-foreground">
+  <summary
+    class="flex cursor-pointer list-none items-center gap-6 rounded-xl p-[18px_18px_18px_20px] [&::-webkit-details-marker]:hidden md:p-[22px_24px_22px_28px]"
+  >
+    <Heading class="flex-1 text-[19px] font-semibold leading-[1.6] text-foreground">
       {item.question}
-      <span
-        aria-hidden="true"
-        class="absolute right-0 top-[-7px] flex size-[35px] items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors group-open:bg-white group-open:text-foreground"
-      >
-        <Icon
-          name="plus"
-          size={16}
-          class="transition-transform duration-300 group-open:rotate-45"
-        />
-      </span>
     </Heading>
+    <span
+      aria-hidden="true"
+      class="flex size-10 shrink-0 items-center justify-center rounded-full bg-stage text-primary-ink group-open:bg-hot group-open:text-accent-foreground"
+    >
+      <Icon
+        name="plus"
+        size={18}
+        class="transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
+      />
+    </span>
   </summary>
-  <div class="mt-[22px] px-[20px] pb-[25px] max-md:mt-[10px] md:px-[25px] md:pb-[28.5px]">
-    <p class="max-w-[1190px] whitespace-pre-line text-base font-normal leading-[175%] text-primary-foreground">
-      {item.answer}
-    </p>
+  <div class="pl-[20px] pr-[20px] pb-[20px] pt-0 md:pl-[28px] md:pr-[72px] md:pb-[24px]">
+    <p class="whitespace-pre-line text-[17px] leading-[1.6] text-soft [&_a]:font-medium [&_a]:text-primary-ink [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-primary" set:html={linkifyEmails(item.answer)}></p>
   </div>
 </details>

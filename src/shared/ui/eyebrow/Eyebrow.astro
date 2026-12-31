@@ -1,22 +1,12 @@
 ---
-import Icon from '../icon/Icon.astro';
-
 interface Props {
   text?: string;
-  size?: 'default' | 'hero';
   class?: string;
 }
 
-const { text, size = 'default', class: className } = Astro.props;
+const { text, class: className } = Astro.props;
 ---
 
-<span
-  class:list={[
-    'inline-flex items-center gap-2 whitespace-nowrap rounded-[38px] border border-foreground/15 bg-white px-4 text-base font-semibold uppercase leading-none text-primary',
-    size === 'hero' ? 'h-10 rounded-[40px] px-[17px]' : 'h-[38px]',
-    className,
-  ]}
->
-  <Icon name="spark" size={14} class="text-primary" />
+<span class:list={['custom-eyebrow', className]}>
   {text ?? <slot />}
 </span>

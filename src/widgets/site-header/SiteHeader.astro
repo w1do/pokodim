@@ -1,42 +1,101 @@
 ---
-import type { Category, SiteSettings } from '@/shared/api/content/types';
+import type { SiteSettings } from '@/shared/api/content/types';
 import MobileMenu from '@/features/mobile-menu/MobileMenu.astro';
-import { courseFilterPath, routes } from '@/shared/config/routes';
+import { routes } from '@/shared/config/routes';
+import { toAsciiEmail } from '@/shared/lib/email';
 import Icon from '@/shared/ui/icon/Icon.astro';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import Logo from '@/shared/ui/logo/Logo.astro';
 
 interface Props {
   site: SiteSettings;
-  categories: Category[];
-  variant?: 'default' | 'floating';
 }
 
-const { site, categories, variant = 'default' } = Astro.props;
+const { site } = Astro.props;
 const ui = site.ui;
-const sortedCategories = categories.slice().sort((first, second) => first.order - second.order);
 const currentPath = Astro.url.pathname;
-const isFloating = variant === 'floating';
-const focusRing =
-  'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
-const dropdownLinkClass = `flex min-h-11 items-center gap-3 rounded-[14px] px-3 text-[15px] font-medium text-foreground transition-colors hover:bg-accent hover:text-primary ${focusRing}`;
+const contacts = site.contacts;
+const primaryEmail = contacts.emails[0];
+const navLinkClass =
+  'inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-[17px] py-[7.2px] text-base font-semibold leading-[1.5] text-foreground transition-colors hover:bg-primary/8 hover:text-primary-ink aria-[current=page]:bg-primary/8 aria-[current=page]:text-primary-ink';
+const dropdownLinkClass =
+  'flex min-h-11 items-center gap-2.5 rounded-sm px-3 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-primary/8 hover:text-primary-ink';
+const topbarLinkClass =
+  'inline-flex min-h-11 items-center gap-2 text-base text-soft transition-colors hover:text-primary-ink';
+const motionClass = 'transition-transform duration-300 ease-[var(--ease-out)]';
 ---
 
-{isFloating ? (
-  <header data-site-header class="site-header site-header-floating">
-    <div class="mx-auto w-full max-w-[var(--container-page)] px-3">
-      <div class="site-header-bar gap-4 px-[30px] max-[1199px]:gap-3 max-[1199px]:px-4">
-        <Logo href={routes.home} brand={site.brand} tone="inverse" />
-        <nav aria-label={ui.mainNavLabel} class="hidden min-w-0 flex-1 pl-4 min-[1200px]:block">
-          <ul role="list" class="flex items-center gap-1 min-[1400px]:gap-2">
+<header
+  data-site-header
+  data-collapsed="false"
+  data-hidden="false"
+  data-menu-open="false"
+  class="group pointer-events-none sticky top-0 z-50 h-[124px] data-[collapsed=true]:[--header-h:76px]"
+>
+  <div
+    class:list={[
+      'flex flex-col',
+      motionClass,
+      'group-data-[hidden=true]:-translate-y-full group-data-[menu-open=true]:transition-none',
+    ]}
+  >
+    <div
+      data-header-topbar
+      class:list={[
+        'pointer-events-auto flex h-12 shrink-0 items-center bg-stage text-soft',
+        motionClass,
+        'group-data-[collapsed=true]:-translate-y-full group-data-[menu-open=true]:transition-none',
+      ]}
+    >
+      <div class="mx-auto flex h-12 w-full max-w-[1320px] items-center justify-between gap-5 px-5 lg:px-[60px]">
+        <p class="min-w-0 text-base leading-[1.3] lg:leading-[1.7]">
+          {site.promo.text}{' '}
+          <span class="badge badge--ink min-h-0 px-2.5 py-0 align-middle lg:min-h-8 lg:px-3 lg:py-1">
+            {site.promo.badge}
+          </span>
+        </p>
+        <div class="hidden shrink-0 items-center gap-5 lg:flex">
+          {primaryEmail && (
+            <a href={`mailto:${toAsciiEmail(primaryEmail.email)}`} class={topbarLinkClass}>
+              <Icon name="mail" size={18} class="text-primary-ink" />
+              <span>{primaryEmail.email}</span>
+            </a>
+          )}
+          {contacts.telegram && (
+            <a
+              href={contacts.telegram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={topbarLinkClass}
+            >
+              <Icon name="send" size={18} class="text-primary-ink" />
+              <span>{ui.telegramLabel}</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+    <div
+      class:list={[
+        'pointer-events-auto h-[76px] border-b border-line bg-card',
+        motionClass,
+        'group-data-[collapsed=true]:-translate-y-12 group-data-[collapsed=true]:shadow-[var(--shadow-hover)] group-data-[menu-open=true]:transition-none',
+      ]}
+    >
+      <div class="mx-auto grid h-full w-full max-w-[1320px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-5 lg:gap-8 lg:px-[60px]">
+        <div class="col-start-1 row-start-1">
+          <Logo href={routes.home} brand={site.brand} />
+        </div>
+        <nav aria-label={ui.mainNavLabel} class="col-start-2 row-start-1 hidden xl:block">
+          <ul role="list" class="flex items-center gap-1">
             {site.nav.map((group) => (
               <li>
                 {group.items && group.items.length > 0 ? (
                   <details data-header-menu class="group/nav relative">
                     <summary
                       class:list={[
-                        'flex h-12 cursor-pointer list-none items-center gap-1.5 rounded-full px-3 text-base font-medium text-primary-foreground transition-colors hover:bg-black/10 [&::-webkit-details-marker]:hidden',
-                        focusRing,
+                        navLinkClass,
+                        'cursor-pointer list-none [&::-webkit-details-marker]:hidden',
                       ]}
                     >
                       <span>{group.label}</span>
@@ -46,11 +105,15 @@ const dropdownLinkClass = `flex min-h-11 items-center gap-3 rounded-[14px] px-3 
                         class="transition-transform duration-200 group-open/nav:rotate-180"
                       />
                     </summary>
-                    <div class="absolute left-0 top-full z-50 mt-2 w-[340px] max-w-[calc(100vw-2rem)] rounded-[18px] border border-border bg-card p-2 text-foreground shadow-soft">
+                    <div class="absolute left-0 top-[calc(100%+0.5rem)] z-50 w-max min-w-[230px] max-w-[min(340px,calc(100vw-2rem))] rounded-sm border border-line bg-card p-2 shadow-soft">
                       <ul role="list" class="flex flex-col">
                         <li>
-                          <a href={group.href} class={dropdownLinkClass}>
-                            <Icon name="layers" size={18} class="text-primary" />
+                          <a
+                            href={group.href}
+                            aria-current={group.href === currentPath ? 'page' : undefined}
+                            class={dropdownLinkClass}
+                          >
+                            <Icon name="layers" size={18} class="text-primary-ink" />
                             <span>{ui.allCourses}</span>
                           </a>
                         </li>
@@ -68,12 +131,7 @@ const dropdownLinkClass = `flex min-h-11 items-center gap-3 rounded-[14px] px-3 
                   <a
                     href={group.href}
                     aria-current={group.href === currentPath ? 'page' : undefined}
-                    class:list={[
-                      'inline-flex h-12 items-center rounded-full px-3 text-base font-medium text-primary-foreground transition-colors hover:bg-black/10',
-                      group.href === currentPath &&
-                        'font-semibold underline decoration-2 underline-offset-[10px]',
-                      focusRing,
-                    ]}
+                    class={navLinkClass}
                   >
                     {group.label}
                   </a>
@@ -82,164 +140,134 @@ const dropdownLinkClass = `flex min-h-11 items-center gap-3 rounded-[14px] px-3 
             ))}
           </ul>
         </nav>
-        <div class="ml-auto hidden items-center gap-3 min-[1200px]:flex">
+        <div class="col-start-3 row-start-1 flex items-center justify-end gap-2 lg:gap-3">
           <a
             href={routes.courses}
             aria-label={ui.searchLabel}
-            class:list={[
-              'inline-flex size-[47px] shrink-0 items-center justify-center rounded-full border border-white/40 text-primary-foreground transition-colors hover:bg-card hover:text-primary',
-              focusRing,
-            ]}
+            class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-card text-foreground transition-colors hover:border-primary hover:text-primary-ink max-[359px]:hidden"
           >
             <Icon name="search" size={20} />
           </a>
-          <LinkButton
-            href={routes.courses}
-            size="pill"
-            class="h-12 bg-card px-6 text-base text-foreground hover:bg-card hover:text-primary"
-          >
-            {ui.chooseCourse}
-          </LinkButton>
-        </div>
-        <div class="ml-auto min-[1200px]:hidden">
-          <MobileMenu groups={site.nav} ui={ui} tone="inverse" />
-        </div>
-      </div>
-    </div>
-  </header>
-) : (
-  <header
-    data-site-header
-    class="site-header relative z-50 h-[134px] bg-card max-[575px]:h-[140px]"
-  >
-    <div class="site-header-promo bg-primary text-primary-foreground">
-      <div class="mx-auto flex min-h-[45px] w-full max-w-[1820px] items-center justify-center px-3 text-center">
-        <p class="text-base font-semibold leading-[1.4]">
-          {site.promo.text}{' '}
-          <span class="inline-flex h-[29px] items-center rounded-[10px] bg-white px-[11px] align-middle text-base font-semibold leading-none text-primary">
-            {site.promo.badge}
-          </span>
-        </p>
-      </div>
-    </div>
-    <div class="site-header-main border-b border-border bg-card">
-      <div class="mx-auto flex h-[88px] w-full max-w-[1820px] items-center gap-3 px-3 min-[1200px]:gap-4">
-        <Logo href={routes.home} brand={site.brand} />
-        <div class="hidden shrink-0 min-[1200px]:block">
-          <details data-header-menu class="group/category relative">
-            <summary
-              class:list={[
-                'flex h-12 cursor-pointer list-none items-center gap-2 rounded-full bg-primary pl-4 pr-5 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-hover [&::-webkit-details-marker]:hidden',
-                focusRing,
-              ]}
-            >
-              <Icon name="menu" size={18} />
-              <span>{ui.categoriesLabel}</span>
-              <Icon
-                name="chevron-down"
-                size={16}
-                class="transition-transform duration-200 group-open/category:rotate-180"
-              />
-            </summary>
-            <div class="absolute left-0 top-full z-50 mt-2 w-[340px] max-w-[calc(100vw-2rem)] rounded-[18px] border border-border bg-card p-2 text-foreground shadow-soft">
-              <ul role="list" class="flex flex-col">
-                <li>
-                  <a href={routes.courses} class={dropdownLinkClass}>
-                    <Icon name="layers" size={18} class="text-primary" />
-                    <span>{ui.allCourses}</span>
-                  </a>
-                </li>
-                {sortedCategories.map((category) => (
-                  <li>
-                    <a href={courseFilterPath(category.slug)} class={dropdownLinkClass}>
-                      <img
-                        src={category.icon}
-                        alt=""
-                        width="20"
-                        height="20"
-                        loading="lazy"
-                        decoding="async"
-                        class="size-5 shrink-0"
-                      />
-                      <span>{category.title}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </details>
-        </div>
-        <nav aria-label={ui.mainNavLabel} class="hidden min-w-0 flex-1 min-[1200px]:flex">
-          <ul role="list" class="flex items-center">
-            {site.nav.map((group) => (
-              <li>
-                <a
-                  href={group.href}
-                  aria-current={group.href === currentPath ? 'page' : undefined}
-                  class:list={[
-                    'inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2 text-base font-medium transition-colors hover:text-primary min-[1400px]:px-3',
-                    group.href === currentPath ? 'text-primary' : 'text-foreground',
-                    focusRing,
-                  ]}
-                >
-                  {group.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div class="ml-auto flex shrink-0 items-center gap-2 min-[1200px]:gap-3 min-[1400px]:gap-[25px]">
-          <a
-            href={routes.courses}
-            aria-label={ui.searchLabel}
-            class:list={[
-              'inline-flex size-[47px] shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground',
-              focusRing,
-            ]}
-          >
-            <Icon name="search" size={20} />
-          </a>
-          <div class="hidden min-[1200px]:block">
-            <LinkButton href={routes.courses} size="pill" arrow class="px-6 min-[1400px]:px-9">
+          <div class="hidden lg:block">
+            <LinkButton href={routes.courses} size="pill" arrow>
               {ui.chooseCourse}
             </LinkButton>
           </div>
-          <div class="min-[1200px]:hidden">
+          <div class="xl:hidden">
             <MobileMenu groups={site.nav} ui={ui} />
           </div>
         </div>
       </div>
     </div>
-  </header>
-)}
+  </div>
+</header>
 <script>
   const header = document.querySelector<HTMLElement>('[data-site-header]');
   if (header) {
-    const syncHeader = () => {
-      header.classList.toggle('is-compact', window.scrollY > 250);
+    const topbar = header.querySelector<HTMLElement>('[data-header-topbar]');
+    let lastY = window.scrollY;
+    let frame = 0;
+    const menuOpen = () =>
+      Array.from(header.querySelectorAll<HTMLDetailsElement>('details[open]')).some(
+        (details) => details.getClientRects().length > 0,
+      );
+    const focusInside = () =>
+      document.activeElement instanceof Element && header.contains(document.activeElement);
+    const topbarFocused = () =>
+      topbar !== null && topbar.contains(document.activeElement);
+    const apply = () => {
+      frame = 0;
+      const y = Math.max(window.scrollY, 0);
+      const open = menuOpen();
+      const collapsed = !open && y > 60 && !topbarFocused();
+      header.dataset.menuOpen = String(open);
+      header.dataset.collapsed = String(collapsed);
+      topbar?.toggleAttribute('inert', collapsed);
+      if (!collapsed || focusInside()) {
+        header.dataset.hidden = 'false';
+        lastY = y;
+        return;
+      }
+      if (y - lastY > 6) {
+        header.dataset.hidden = 'true';
+        lastY = y;
+      } else if (lastY - y > 6) {
+        header.dataset.hidden = 'false';
+        lastY = y;
+      }
     };
-    syncHeader();
-    window.addEventListener('scroll', syncHeader, { passive: true });
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.matchMedia('(min-width: 1280px)').addEventListener('change', () => {
+      for (const details of header.querySelectorAll<HTMLDetailsElement>('details[open]')) {
+        details.open = false;
+      }
+      schedule();
+    });
+    header.addEventListener('toggle', schedule, true);
+    header.addEventListener('focusin', () => {
+      if (header.dataset.hidden === 'true') header.dataset.hidden = 'false';
+      schedule();
+    });
+    header.addEventListener('focusout', schedule);
+    apply();
   }
 
   const menus = document.querySelectorAll<HTMLDetailsElement>('details[data-header-menu]');
   for (const details of menus) {
     const summary = details.querySelector<HTMLElement>('summary');
-    details.addEventListener('toggle', () => {
-      if (!details.open) return;
+    if (!summary) continue;
+    let suppressFocus = false;
+    let hoverOpened = false;
+    const open = () => {
+      if (details.open) return;
       for (const other of menus) {
         if (other !== details) other.open = false;
       }
+      details.open = true;
+    };
+    const close = () => {
+      hoverOpened = false;
+      if (details.open) details.open = false;
+    };
+    details.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse' || details.open) return;
+      open();
+      hoverOpened = true;
+    });
+    details.addEventListener('pointerleave', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      if (!details.contains(document.activeElement)) close();
+    });
+    summary.addEventListener('click', (event) => {
+      if (!hoverOpened) return;
+      hoverOpened = false;
+      event.preventDefault();
+    });
+    details.addEventListener('focusin', (event) => {
+      if (suppressFocus) return;
+      if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) open();
+    });
+    details.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && details.contains(event.relatedTarget)) return;
+      if (hoverOpened) return;
+      close();
     });
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !details.open) return;
       event.preventDefault();
-      details.open = false;
-      summary?.focus();
+      suppressFocus = true;
+      close();
+      summary.focus();
+      queueMicrotask(() => {
+        suppressFocus = false;
+      });
     });
     document.addEventListener('pointerdown', (event) => {
       if (!details.open) return;
-      if (event.target instanceof Node && !details.contains(event.target)) details.open = false;
+      if (event.target instanceof Node && !details.contains(event.target)) close();
     });
   }
 </script>

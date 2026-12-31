@@ -2,16 +2,16 @@
 import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
 import { routes } from '@/shared/config/routes';
+import { breadcrumbSchema } from '@/shared/seo/jsonld';
 import Container from '@/shared/ui/container/Container.astro';
 import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
 import Section from '@/shared/ui/section/Section.astro';
 
 const repository = getContentRepository();
-const [site, pages, categories] = await Promise.all([
+const [site, pages] = await Promise.all([
   repository.getSite(),
   repository.listPages(),
-  repository.listCategories(),
 ]);
 const page = pages.find((item) => item.route === routes.notFound);
 if (!page) {
@@ -19,6 +19,7 @@ if (!page) {
 }
 const ui = site.ui;
 const breadcrumbs = [{ label: ui.homeLabel, href: routes.home }, { label: page.hero.title }];
+const jsonLd = [breadcrumbSchema(breadcrumbs, routes.notFound)];
 ---
 
 <PageLayout
@@ -26,30 +27,27 @@ const breadcrumbs = [{ label: ui.homeLabel, href: routes.home }, { label: page.h
   path={routes.notFound}
   ogImage="/og/notFound.png"
   ogImageAlt={page.hero.title}
+  jsonLd={jsonLd}
   site={site}
-  categories={categories}
 >
   <PageHero
     title={page.hero.title}
+    titleAccent={page.hero.titleAccent}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
+    align="center"
   />
-  <Section>
-    <Container>
-      <div class="text-center">
-        <h2 class="text-[100px] font-semibold leading-none text-primary min-[576px]:text-[130px] min-[992px]:text-[140px] min-[1200px]:text-[350px]">
-          404
-        </h2>
-        <div class="mx-auto mt-[10px] max-w-[760px] text-center">
-          <p class="mx-auto max-w-[500px] text-base leading-[28px] text-muted-foreground">
-            {page.hero.lead}
-          </p>
-          <div class="mt-[30px] flex justify-center">
-            <LinkButton href={routes.home} size="pill" arrow>
-              {ui.notFoundCtaHome}
-            </LinkButton>
-          </div>
-        </div>
+  <Section background="card" spacing="both">
+    <Container class="flex flex-col items-center text-center">
+      <p
+        aria-hidden="true"
+        class="font-display text-[clamp(10rem,18vw,18rem)] font-normal leading-[0.9] tracking-[-0.1em] text-primary max-[379px]:text-[8.75rem]"
+      >
+        404
+      </p>
+      <p class="type-lead-sm mt-6 max-w-[560px] text-soft">{page.hero.lead}</p>
+      <div class="mt-8">
+        <LinkButton href={routes.home} size="pill" arrow>{ui.notFoundCtaHome}</LinkButton>
       </div>
     </Container>
   </Section>

@@ -12,22 +12,23 @@ interface Props {
 
 const { id = 'info', heading, course, ui } = Astro.props;
 const hasHtmlDescription = /<[a-z][\s\S]*>/i.test(course.description);
-const hasSeoText = course.seoText.trim().length > 0;
 ---
 
-<section id={id} class="flex flex-col gap-5">
-  <h2 class="text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-[28px]">
+<section id={id} class="flex flex-col gap-8">
+  <h2 class="text-[clamp(1.75rem,1.2rem_+_2vw,3rem)] leading-[1.1] text-foreground text-balance">
     {heading}
   </h2>
-  {hasHtmlDescription ? (
-    <SeoText html={course.description} ariaLabel={ui.tabInfo} />
-  ) : (
-    <p class="text-base leading-[28px] text-muted-foreground">{course.description}</p>
-  )}
-  {hasSeoText && <SeoText html={course.seoText} />}
+  <div class="flex flex-col gap-6">
+    {hasHtmlDescription ? (
+      <SeoText html={course.description} ariaLabel={ui.tabInfo} />
+    ) : (
+      <p class="text-prose text-soft">{course.description}</p>
+    )}
+  </div>
+  <slot />
   {course.faq.length > 0 && (
-    <div class="mt-5 flex flex-col gap-5">
-      <h2 class="text-2xl font-semibold leading-tight tracking-tight text-foreground md:text-[28px]">
+    <div class="mt-4 flex flex-col gap-8">
+      <h2 class="text-[clamp(1.75rem,1.2rem_+_2vw,3rem)] leading-[1.1] text-foreground text-balance">
         {ui.faqTitle}
       </h2>
       <FaqAccordion items={course.faq} ariaLabel={ui.faqListLabel} openFirst />

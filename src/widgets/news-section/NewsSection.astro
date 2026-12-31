@@ -2,7 +2,6 @@
 import type { UiCopy } from '@/shared/api/content/types';
 import { routes } from '@/shared/config/routes';
 import Container from '@/shared/ui/container/Container.astro';
-import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
 import Section from '@/shared/ui/section/Section.astro';
 import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 
@@ -17,18 +16,32 @@ interface Props {
 const { eyebrow, heading, lead, text, ui } = Astro.props;
 ---
 
-<Section spacing="bottom">
+<Section background="stage" spacing="both">
   <Container class="flex flex-col">
-    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} class="mb-[30px]" />
-    <div class="flex flex-col items-center gap-6 rounded-[23px] bg-secondary p-[30px] text-center">
-      <p class="max-w-3xl text-[18px] leading-[28px] text-muted-foreground">{text}</p>
-      <div class="flex flex-wrap items-center justify-center gap-3">
-        <LinkButton href={routes.courses} size="pill" arrow>
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} />
+    <div data-anim="fade-up" class="custom-card flex flex-col gap-6 p-6 md:p-9">
+      <div class="flex flex-col gap-5 md:flex-row md:items-start md:gap-6">
+        <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-stage">
+          <img
+            src="/assets/icons/list-boxes.svg"
+            alt=""
+            aria-hidden="true"
+            width="24"
+            height="24"
+            loading="lazy"
+            decoding="async"
+            class="size-6"
+          />
+        </span>
+        <p class="max-w-3xl text-[17px] leading-[1.6] text-soft">{text}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-8 gap-y-2 md:pl-[68px]">
+        <a href={routes.courses} class="btn-link-arrow">
           {ui.chooseCourse}
-        </LinkButton>
-        <LinkButton href={routes.faq} variant="outline" size="pill">
+        </a>
+        <a href={routes.faq} class="btn-link-arrow">
           {ui.readFaq}
-        </LinkButton>
+        </a>
       </div>
     </div>
   </Container>

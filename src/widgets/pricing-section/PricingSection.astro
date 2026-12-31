@@ -1,28 +1,54 @@
 ---
-import type { PricingPlan, UiCopy } from '@/shared/api/content/types';
+import type { PricingPlan, SectionHeading, UiCopy } from '@/shared/api/content/types';
+import { routes } from '@/shared/config/routes';
 import PlanCard from '@/entities/plan-card/PlanCard.astro';
 import Container from '@/shared/ui/container/Container.astro';
 import Section from '@/shared/ui/section/Section.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+type SectionBackground = 'background' | 'card' | 'stage';
 
 interface Props {
   plans: PricingPlan[];
   ui: UiCopy;
   featuresTitle?: string;
+  heading?: SectionHeading;
+  background?: SectionBackground;
+  action?: { label: string; href: string };
 }
 
-const { plans, ui, featuresTitle } = Astro.props;
+const { plans, ui, featuresTitle, heading, background, action } = Astro.props;
+const resolvedAction = action ?? (heading ? { label: ui.moreDetails, href: routes.pricing } : undefined);
+const cardHeadingLevel = heading ? 'h3' : 'h2';
+const spacing = background === 'card' || background === 'stage' ? 'both' : 'default';
 ---
 
-<Section>
+<Section background={background} spacing={spacing}>
   <Container>
-    <div class="mx-auto grid w-full max-w-[856px] grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2 md:gap-y-0">
+    {heading && (
+      <SectionHeader
+        eyebrow={heading.eyebrow}
+        title={heading.title}
+        titleAccent={heading.titleAccent}
+        titleNowrap={heading.titleNowrap}
+        lead={heading.lead}
+        align="left"
+      >
+        {resolvedAction && (
+          <a slot="actions" href={resolvedAction.href} class="btn-link-arrow">
+            {resolvedAction.label}
+          </a>
+        )}
+      </SectionHeader>
+    )}
+    <div class="grid grid-cols-1 items-stretch gap-x-6 gap-y-10 md:grid-cols-2">
       {plans.map((plan, index) => (
         <PlanCard
           plan={plan}
           ui={ui}
           featuresTitle={featuresTitle}
-          headingLevel="h2"
-          variant={index === 0 ? 'default' : 'accent'}
+          headingLevel={cardHeadingLevel}
+          variant={index === 0 ? 'light' : 'ink'}
         />
       ))}
     </div>

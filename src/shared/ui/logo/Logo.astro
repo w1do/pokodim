@@ -4,39 +4,26 @@ import type { BrandInfo } from '@/shared/api/content/types';
 interface Props {
   href: string;
   brand: BrandInfo;
-  tone?: 'default' | 'inverse';
   size?: 'header' | 'footer';
   class?: string;
 }
 
-const { href, brand, tone = 'default', size = 'header', class: className } = Astro.props;
-const toneClasses = {
-  default: 'text-foreground',
-  inverse: 'text-primary-foreground',
-};
-const accentClasses = {
-  default: 'text-primary',
-  inverse: 'text-mint',
-};
+const { href, brand, size = 'header', class: className } = Astro.props;
 const sizeClasses = {
-  header: 'text-[23px] md:text-[28px]',
-  footer: 'text-[32px]',
+  header: 'text-[1.4rem]',
+  footer: 'text-[1.75rem]',
 };
 ---
 
 <a
   href={href}
   aria-label={brand.name}
-  class:list={[
-    'inline-flex min-h-11 shrink-0 items-center rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-    className,
-  ]}
+  class:list={['inline-flex min-h-11 shrink-0 items-center rounded-full', className]}
 >
   <span
     class:list={[
-      'font-bold leading-none tracking-[-0.02em] whitespace-nowrap',
+      'font-display font-extrabold leading-none tracking-[-0.03em] whitespace-nowrap text-foreground',
       sizeClasses[size],
-      toneClasses[tone],
     ]}
-  >{brand.parts.lead}<span class={accentClasses[tone]}>{brand.parts.accent}</span>{brand.parts.tail}</span>
+  >{brand.parts.lead}<span class="text-primary">{brand.parts.accent}</span>{brand.parts.tail}</span>
 </a>

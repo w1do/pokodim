@@ -1,0 +1,97 @@
+---
+import type { ContentCardsSection } from '@/shared/api/content/types';
+import { linkifyEmails } from '@/shared/lib/email';
+import FramedImage from '@/shared/ui/framed-image/FramedImage.astro';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface Props {
+  section: ContentCardsSection;
+  embedded?: boolean;
+}
+
+const { section, embedded = false } = Astro.props;
+const titleClass = embedded
+  ? 'text-[clamp(1.75rem,1.2rem_+_2vw,3rem)] leading-[1.1] max-[359px]:text-[1.5rem]'
+  : undefined;
+const count = section.items.length;
+const gridClass = embedded
+  ? 'md:grid-cols-2'
+  : count === 3
+    ? 'md:grid-cols-3'
+    : count === 4
+      ? 'md:grid-cols-2 xl:grid-cols-4'
+      : 'md:grid-cols-2 lg:grid-cols-3';
+---
+
+<div>
+  <SectionHeader
+    eyebrow={section.eyebrow}
+    title={section.title}
+    lead={section.lead}
+    align="left"
+    class="content-section-heading mb-0"
+    titleClass={titleClass}
+    gapClass={embedded ? 'gap-8' : undefined}
+  />
+  <ul role="list" class:list={[embedded ? 'mt-8' : 'mt-10', 'grid grid-cols-1 gap-6', gridClass]}>
+    {section.items.map((item) => {
+      const Wrapper = item.href ? 'a' : 'div';
+      return (
+        <li class="custom-card flex h-full flex-col p-4">
+          <Wrapper
+            href={item.href}
+            class:list={[
+              'flex flex-1 flex-col text-inherit',
+              item.href && 'group/card',
+            ]}
+          >
+            {item.image && (
+              <div class="custom-media w-full">
+                <FramedImage image={item.image} class="w-full" />
+              </div>
+            )}
+            <div class="flex flex-1 flex-col items-start gap-3 px-2 pb-4 pt-5">
+              {item.icon && (
+                <span class="flex size-12 items-center justify-center rounded-full bg-stage text-primary-ink">
+                  <img
+                    src={item.icon}
+                    alt=""
+                    width={24}
+                    height={24}
+                    decoding="async"
+                    class="size-6"
+                  />
+                </span>
+              )}
+              <h3
+                class:list={[
+                  'text-[20px] font-semibold leading-[1.3] text-foreground',
+                  item.href && 'group-hover/card:text-primary-ink',
+                ]}
+              >
+                {item.title}
+              </h3>
+              <p class="text-[17px] leading-[1.55] text-soft [&_a]:font-medium [&_a]:text-primary-ink [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-primary" set:html={linkifyEmails(item.text)}></p>
+            </div>
+          </Wrapper>
+        </li>
+      );
+    })}
+  </ul>
+  {section.note && (
+    <p
+      class:list={[
+        'mt-8 max-w-[704px] text-[17px] leading-[1.6] text-soft',
+      ]}
+      set:html={linkifyEmails(section.note)}
+    />
+  )}
+  {section.cta && (
+    <div class="mt-8">
+      <LinkButton href={section.cta.href} size="pill" arrow>
+        {section.cta.label}
+      </LinkButton>
+    </div>
+  )}
+</div>

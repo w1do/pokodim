@@ -2,6 +2,7 @@
 import type { Category, Course, PricingPlan, UiCopy } from '@/shared/api/content/types';
 import CourseCard from '@/entities/course-card/CourseCard.astro';
 import { formatPrice } from '@/shared/lib/format';
+import Icon from '@/shared/ui/icon/Icon.astro';
 
 interface Props {
   courses: Course[];
@@ -24,7 +25,10 @@ function categoryFor(course: Course): Category | undefined {
 ---
 
 <div>
-  <div data-catalog-grid class="grid gap-6 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+  <div
+    data-catalog-grid
+    class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8"
+  >
     {courses.map((course, index) => (
       <CourseCard
         course={course}
@@ -33,15 +37,22 @@ function categoryFor(course: Course): Category | undefined {
         priceText={priceText}
         priority={index === 0}
         pricePeriod={ui.perMonthShort}
+        showSummary
       />
     ))}
   </div>
   <div
     data-catalog-empty
     hidden
-    class="rounded-[18px] border border-border bg-card p-8 text-center text-card-foreground shadow-card md:p-10"
+    class="custom-card flex flex-col items-center gap-3 px-6 py-10 text-center md:px-10"
   >
-    <p class="text-lg font-semibold tracking-tight text-foreground">{ui.nothingFound}</p>
-    <p class="mt-2 text-base leading-relaxed text-muted-foreground">{ui.nothingFoundHint}</p>
+    <span
+      aria-hidden="true"
+      class="flex size-12 items-center justify-center rounded-full bg-stage text-primary-ink"
+    >
+      <Icon name="search" size={22} />
+    </span>
+    <p class="text-xl font-semibold leading-snug text-foreground">{ui.nothingFound}</p>
+    <p class="max-w-md text-base leading-relaxed text-soft">{ui.nothingFoundHint}</p>
   </div>
 </div>

@@ -32,40 +32,38 @@ const hasDuration = typeof durationMinutes === 'number' && durationMinutes > 0;
 
 <li
   class:list={[
-    'flex list-none flex-col gap-3 rounded-[14px] border border-border bg-card p-4 text-card-foreground md:p-5',
+    'list-none rounded-xl border border-line bg-card p-6 text-card-foreground md:p-7',
     className,
   ]}
 >
-  <div class="flex items-start gap-3">
+  <div class="flex items-start gap-4">
     <span
       aria-hidden="true"
-      class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold tabular-nums text-primary-foreground"
+      class="flex size-11 shrink-0 items-center justify-center rounded-full bg-stage font-display text-base font-medium leading-none text-primary-ink"
     >
       {number}
     </span>
-    <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-      <div class="flex flex-wrap items-center gap-2">
-        <Heading class="text-lg font-semibold leading-snug tracking-tight text-foreground md:text-xl">
-          <span class="sr-only">
-            {ui.lessonLabel} {index}:{' '}
-          </span>
+    <div class="flex min-w-0 flex-1 flex-col gap-2">
+      <div class="flex flex-wrap items-center gap-3">
+        <Heading class="text-[19px] font-semibold leading-[1.35] tracking-[-0.01em] text-foreground">
+          <span class="sr-only">{ui.lessonLabel} {index}: </span>
           {title}
         </Heading>
-        {isFree && <Badge variant="highlight">{ui.freeLessonBadge}</Badge>}
+        {isFree && <Badge variant="accent">{ui.freeLessonBadge}</Badge>}
       </div>
       {hasDuration && typeof durationMinutes === 'number' && (
-        <p class="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Icon name="clock" size={14} />
+        <p class="inline-flex items-center gap-1.5 text-base leading-snug text-soft">
+          <Icon name="clock" size={18} class="text-primary-ink" />
           <span>{formatDuration(durationMinutes)}</span>
         </p>
       )}
+      {topics.length > 0 && (
+        <ul class="mt-1 flex list-disc flex-col gap-1 pl-5 text-[17px] leading-[1.55] text-soft marker:text-primary">
+          {topics.map((topic) => (
+            <li>{topic}</li>
+          ))}
+        </ul>
+      )}
     </div>
   </div>
-  {topics.length > 0 && (
-    <ul class="flex list-disc flex-col gap-1 pl-5 text-base leading-[26px] text-muted-foreground marker:text-primary">
-      {topics.map((topic) => (
-        <li>{topic}</li>
-      ))}
-    </ul>
-  )}
 </li>

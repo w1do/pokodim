@@ -1,0 +1,46 @@
+---
+import type { SectionImage } from '@/shared/api/content/types';
+import { getIllustrationBounds } from '@/shared/lib/illustrations';
+
+interface Props {
+  image: SectionImage;
+  class?: string;
+}
+
+const { image, class: className } = Astro.props;
+const crop = getIllustrationBounds(image.src);
+const alt = image.alt ?? '';
+const width = image.width ?? crop?.canvasWidth;
+const height = image.height ?? crop?.canvasHeight;
+const imageStyle = crop
+  ? `width:${(crop.canvasWidth / crop.width) * 100}%;left:${-(crop.x / crop.width) * 100}%;top:${-(crop.y / crop.height) * 100}%`
+  : undefined;
+---
+
+{crop ? (
+  <div
+    class:list={['relative overflow-hidden', className]}
+    style={`aspect-ratio:${crop.width}/${crop.height}`}
+  >
+    <img
+      src={image.src}
+      alt={alt}
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+      class="pointer-events-none absolute h-auto max-w-none"
+      style={imageStyle}
+    />
+  </div>
+) : (
+  <img
+    src={image.src}
+    alt={alt}
+    width={width}
+    height={height}
+    loading="lazy"
+    decoding="async"
+    class:list={['block h-auto w-full', className]}
+  />
+)}

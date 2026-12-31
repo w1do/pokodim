@@ -1,73 +1,66 @@
 ---
+import type { CounterItem, SectionHeading } from '@/shared/api/content/types';
 import Container from '@/shared/ui/container/Container.astro';
-
-interface CounterItem {
-  value: string;
-  label: string;
-}
+import Eyebrow from '@/shared/ui/eyebrow/Eyebrow.astro';
+import Section from '@/shared/ui/section/Section.astro';
 
 interface Props {
   items: CounterItem[];
+  heading?: SectionHeading;
+  background?: 'background' | 'card' | 'stage';
   class?: string;
 }
 
-const { items, class: className } = Astro.props;
+const { items, heading, background = 'card', class: className } = Astro.props;
+const headingTitle = heading?.title;
 ---
 
-<section class:list={['section-pad-top bg-background text-foreground', className]}>
+<Section background={background} spacing="both" class={className}>
   <Container>
-    <div class="relative isolate overflow-hidden rounded-[24px] bg-band text-white min-[576px]:rounded-[30px]">
-      <img
-        src="/assets/backgrounds/counters-waves.webp"
-        alt=""
-        aria-hidden="true"
-        width="685"
-        height="378"
-        loading="lazy"
-        decoding="async"
-        class="pointer-events-none absolute inset-0 -z-10 size-full object-cover object-[68%_78%]"
-      />
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-band/55 via-band/62 to-band/72 min-[1200px]:hidden"
-      ></div>
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-0 -z-10 hidden bg-linear-to-r from-band/30 via-band/42 to-band/62 min-[1200px]:block"
-      ></div>
-      <div class="grid grid-cols-2 gap-x-5 gap-y-9 px-6 py-7 min-[576px]:gap-x-8 min-[576px]:gap-y-10 min-[576px]:px-8 min-[576px]:py-10 min-[768px]:grid-cols-3 min-[1200px]:grid-cols-11 min-[1200px]:gap-x-0 min-[1200px]:gap-y-0 min-[1200px]:px-14 min-[1200px]:py-16">
-        {items.map((item, index) => {
-          const isLong = item.value.length > 4;
-          const isFirst = index === 0;
-          const isLast = index === items.length - 1;
-          return (
-            <div
-              class:list={[
-                'flex min-w-0 flex-col items-start min-[1200px]:px-5',
-                isLong
-                  ? 'max-[575px]:col-span-2 max-[575px]:order-last min-[1200px]:col-span-3'
-                  : 'max-[575px]:col-span-1 min-[1200px]:col-span-2',
-                isFirst
-                  ? 'min-[1200px]:pl-0'
-                  : 'min-[1200px]:border-l min-[1200px]:border-white/15',
-                isLast && 'min-[1200px]:pr-0',
-              ]}
-            >
-              <span aria-hidden="true" class="mb-2.5 flex items-center gap-1">
-                <span class="size-2 rounded-full bg-accent"></span>
-                <span class="size-2 rounded-full bg-accent/60"></span>
-                <span class="size-2 rounded-full bg-accent/30"></span>
-              </span>
-              <p class="whitespace-nowrap text-[clamp(2.25rem,6.5vw,2.8125rem)] font-semibold leading-[1.21] tracking-tight text-white tabular-nums min-[1200px]:text-[clamp(2.75rem,1rem+2.6vw,3.75rem)]">
-                {item.value}
-              </p>
-              <p class="mt-4 inline-flex h-[34px] items-center rounded-full border border-white/20 bg-white/10 px-[14px] text-sm font-semibold leading-none whitespace-nowrap text-white min-[1200px]:mt-5">
-                {item.label}
-              </p>
+    <div>
+      <div class="custom-ink" data-anim="fade-up">
+        <div
+          class:list={[
+            'grid gap-10 px-6 py-11 min-[768px]:px-10 min-[768px]:py-14 min-[1200px]:px-[65.6px] min-[1200px]:py-[81.6px]',
+            headingTitle &&
+              'min-[1024px]:grid-cols-[4fr_7fr] min-[1024px]:items-center min-[1024px]:gap-16',
+          ]}
+        >
+          {headingTitle && heading && (
+            <div class="flex flex-col items-start gap-4">
+              {heading.eyebrow && <Eyebrow text={heading.eyebrow} />}
+              <h2 class="type-h2 text-balance text-on-ink">{heading.title}</h2>
+              {heading.lead && (
+                <p class="type-lead-sm max-w-md text-on-ink-muted">{heading.lead}</p>
+              )}
             </div>
-          );
-        })}
+          )}
+          <ul
+            role="list"
+            class="grid grid-cols-2 gap-x-6 gap-y-10 min-[768px]:gap-x-12 min-[768px]:gap-y-14"
+          >
+            {items.map((item, index) => {
+              const isLastOdd = index === items.length - 1 && items.length % 2 === 1;
+              return (
+                <li
+                  class:list={[
+                    'flex min-w-0 flex-col border-t border-on-ink/[0.14] pt-5',
+                    isLastOdd && 'col-span-2',
+                  ]}
+                >
+                  <p
+                    data-counter
+                    class="whitespace-nowrap font-display text-[clamp(2.125rem,1.25rem+3.4vw,4.3rem)] max-[479px]:text-[clamp(1.5rem,8.2vw,2.125rem)] font-medium leading-[0.96] tracking-[-0.03em] text-on-ink tabular-nums"
+                  >
+                    {item.value}
+                  </p>
+                  <p class="mt-3 text-base leading-[1.5] text-on-ink-muted">{item.label}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </div>
   </Container>
-</section>
+</Section>

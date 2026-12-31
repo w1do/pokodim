@@ -1,0 +1,41 @@
+---
+import type { ContentFaqSection } from '@/shared/api/content/types';
+import FaqAccordion from '@/features/faq-accordion/FaqAccordion.astro';
+import LinkButton from '@/shared/ui/link-button/LinkButton.astro';
+import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
+
+interface Props {
+  section: ContentFaqSection;
+  embedded?: boolean;
+}
+
+const { section, embedded = false } = Astro.props;
+const titleClass = embedded
+  ? 'text-[clamp(1.75rem,1.2rem_+_2vw,3rem)] leading-[1.1] max-[359px]:text-[1.5rem]'
+  : undefined;
+---
+
+<div class:list={[embedded ? 'flex flex-col gap-8' : 'grid grid-cols-1 gap-x-[86.4px] gap-y-10 lg:grid-cols-[5fr_7fr]']}>
+  <div class="flex flex-col items-start gap-4">
+    <SectionHeader
+      eyebrow={section.eyebrow}
+      title={section.title}
+      lead={section.lead}
+      align="left"
+      class="content-section-heading mb-0"
+      titleClass={titleClass}
+      gapClass={embedded ? 'gap-8' : undefined}
+    />
+    {section.cta && (
+      <LinkButton href={section.cta.href} size="pill" arrow>
+        {section.cta.label}
+      </LinkButton>
+    )}
+  </div>
+  <FaqAccordion
+    items={section.items}
+    ariaLabel={section.title}
+    headingLevel="h3"
+    class="w-full min-w-0"
+  />
+</div>

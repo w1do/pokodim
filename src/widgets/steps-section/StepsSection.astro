@@ -1,13 +1,14 @@
 ---
+import type { ImageRef } from '@/shared/api/content/types';
 import StepItem from '@/entities/step-item/StepItem.astro';
 import Container from '@/shared/ui/container/Container.astro';
-import type { IconName } from '@/shared/ui/icon/icons';
 import Section from '@/shared/ui/section/Section.astro';
 import SectionHeader from '@/shared/ui/section-header/SectionHeader.astro';
 
 interface StepEntry {
   title: string;
   text: string;
+  image?: ImageRef;
 }
 
 interface Props {
@@ -19,27 +20,21 @@ interface Props {
 }
 
 const { id = 'steps', eyebrow, heading, lead, items } = Astro.props;
-const stepIcons: readonly IconName[] = ['layers', 'book', 'clock', 'spark'];
-const stepTones = ['mint', 'gray', 'lavender', 'sand'] as const;
 ---
 
-<Section id={id} spacing="bottom">
+<Section id={id} background="card" spacing="both">
   <Container class="flex flex-col">
-    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} class="mb-[30px]" />
-    <div class="flex justify-center">
-      <ol class="grid w-full grid-cols-1 gap-5 min-[768px]:grid-cols-2 min-[992px]:grid-cols-3 min-[1400px]:flex min-[1400px]:w-max min-[1400px]:items-center min-[1400px]:justify-center min-[1400px]:gap-0">
-        {items.map((item, index) => (
-          <StepItem
-            index={index + 1}
-            title={item.title}
-            text={item.text}
-            icon={stepIcons[index % stepIcons.length] ?? 'spark'}
-            tone={stepTones[index % stepTones.length] ?? 'mint'}
-            overlap={index < items.length - 1}
-            class={index > 0 ? 'min-[1400px]:-ml-[123px]' : undefined}
-          />
-        ))}
-      </ol>
-    </div>
+    <SectionHeader eyebrow={eyebrow} title={heading} lead={lead} />
+    <ol class="steps-list grid grid-cols-1 gap-11 md:grid-cols-2 md:gap-x-8 md:gap-y-12 lg:grid-cols-4 lg:gap-8">
+      {items.map((item) => (
+        <StepItem title={item.title} text={item.text} image={item.image} />
+      ))}
+    </ol>
   </Container>
 </Section>
+
+<style>
+  .steps-list {
+    counter-reset: step;
+  }
+</style>

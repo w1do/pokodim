@@ -2,17 +2,17 @@
 import PageLayout from '@/layouts/PageLayout.astro';
 import { getContentRepository } from '@/shared/api/content';
 import { routes } from '@/shared/config/routes';
-import { breadcrumbSchema, mentorPersonSchema } from '@/shared/seo/jsonld';
+import { sectionFaqQuestions } from '@/shared/lib/content-sections';
+import { breadcrumbSchema, faqPageSchema, mentorPersonSchema } from '@/shared/seo/jsonld';
 import PageHero from '@/shared/ui/page-hero/PageHero.astro';
-import MentorsContent from '@/widgets/mentors-content/MentorsContent.astro';
+import ContentSections from '@/widgets/content-sections/ContentSections.astro';
+import CtaSection from '@/widgets/cta-section/CtaSection.astro';
 
 const repository = getContentRepository();
-const [site, pages, categories, mentors, courses] = await Promise.all([
+const [site, pages, mentors] = await Promise.all([
   repository.getSite(),
   repository.listPages(),
-  repository.listCategories(),
   repository.listMentors(),
-  repository.listCourses(),
 ]);
 const page = pages.find((item) => item.route === routes.mentors);
 if (!page) {
@@ -24,8 +24,10 @@ const breadcrumbs = [
   { label: ui.homeLabel, href: routes.home },
   { label: page.hero.eyebrow ?? page.hero.title },
 ];
+const pageFaq = sectionFaqQuestions(page.sections);
 const jsonLd = [
   breadcrumbSchema(breadcrumbs, routes.mentors),
+  ...(pageFaq.length > 0 ? [faqPageSchema(pageFaq)] : []),
   ...(leadMentor
     ? [mentorPersonSchema(leadMentor, site, `${routes.mentors}#${leadMentor.id}`)]
     : []),
@@ -39,14 +41,23 @@ const jsonLd = [
   ogImageAlt={page.hero.title}
   jsonLd={jsonLd}
   site={site}
-  categories={categories}
 >
   <PageHero
     title={page.hero.title}
-    titleNowrap="AI-инженер"
+    titleAccent={page.hero.titleAccent}
+    titleNowrap={page.hero.titleNowrap}
     lead={page.hero.lead}
     breadcrumbs={breadcrumbs}
     breadcrumbsLabel={ui.breadcrumbsLabel}
   />
-  <MentorsContent mentors={mentors} courses={courses} />
+  <ContentSections sections={page.sections} before="background" after="stage" />
+  {page.cta && (
+    <CtaSection
+      heading={page.cta.title}
+      text={page.cta.lead}
+      primaryLabel={page.cta.label}
+      primaryHref={page.cta.href}
+      background="stage"
+    />
+  )}
 </PageLayout>
