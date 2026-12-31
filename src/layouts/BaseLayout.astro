@@ -4,6 +4,7 @@ import SkipLink from '@/shared/ui/skip-link/SkipLink.astro';
 import type { SeoMeta, UiCopy } from '@/shared/api/content/types';
 import { buildMeta } from '@/shared/seo/meta';
 import { serializeJsonLd } from '@/shared/seo/jsonld';
+import CookieBanner from '@/widgets/cookie-banner/CookieBanner.astro';
 
 interface Props {
   seo: SeoMeta;
@@ -73,8 +74,12 @@ const meta = buildMeta({ seo, path, siteName, ogImage, ogImageAlt });
       <slot />
     </main>
     <slot name="footer" />
+    <CookieBanner />
     <script>
       import '@/shared/lib/motion';
+      import { initAnalyticsRuntime } from '@/shared/lib/analytics';
+
+      initAnalyticsRuntime();
     </script>
   </body>
 </html>
